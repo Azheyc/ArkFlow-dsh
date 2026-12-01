@@ -285,7 +285,9 @@ globalThis.fetch = (input, init) => {
       })
       expect(promptResponse.status).toBe(200)
       const { builtIn, custom } = await promptResponse.json() as { builtIn: { categories: { name: string }[] }; custom: unknown }
-      expect(builtIn.categories.map(group => group.name)).toEqual(['办公文档', '数据调研', '内容平台', '销售与客户', '采购与合同', '项目管理', '人事行政', 'CAD 与建模'])
+      expect(builtIn.categories.map(group => group.name)).toEqual([
+        '办公文档', '数据调研', '内容平台', '视频剪辑', '销售与客户', '采购与合同', '项目管理', '人事行政', 'CAD 与建模',
+      ])
       expect(custom).toEqual({ categories: [], featured: [] })
       const skillResponse = await fetch(`${hostOrigin}/api/michengai/dsh-skills-manager/state`, { headers: { cookie } })
       expect(skillResponse.status).toBe(200)
