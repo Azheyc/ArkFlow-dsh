@@ -1,0 +1,13 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write apps/desktop/preinstalled/jianying-draft/README.md
+/jianying-drafts:
+  en: 753ffcffad5680ac
+  zh: 42aeefb889668828
+/jianying-drafts/create-a-draft-in-a-conversation:
+  en: c6879ac219d73be3
+  zh: e42590b514dc851f
+/jianying-drafts/desktop-packaging-and-maintenance:
+  en: 1d3b839a5ffd9f1b
+  zh: abda3d8cf6678485

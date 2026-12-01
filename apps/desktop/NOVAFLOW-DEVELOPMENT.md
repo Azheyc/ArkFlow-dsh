@@ -2,7 +2,7 @@
 
 English | [中文](NOVAFLOW-DEVELOPMENT.zh.md)
 
-This reference maps NovaFlow customization to its owning source and validation. Start with the repository AGENTS.md and use the workspace's develop.ps1 and start-novaflow.ps1 when available. The fork uses upstream [`dsh-v0.2.2-rc.5`](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.5). Source lives in the independent deepseek-harness checkout.
+This reference maps NovaFlow customization to its owning source and validation. The client uses upstream [`dsh-v0.2.2-rc.5`](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.5) and lives in the independent deepseek-harness checkout. Read [`AGENTS.md`](../../AGENTS.md) before making changes.
 
 ## Feature ownership
 
@@ -12,7 +12,9 @@ This reference maps NovaFlow customization to its owning source and validation. 
 | Account, balance, model synchronization | apps/novaflow-plugin; [integration](../novaflow-plugin/INTEGRATION.md) takes precedence over historical standalone-plugin instructions |
 | Offline plugin seeding | preinstalled/package.json, scripts/prepare-novaflow-preinstalled.ts, src/novaflow-preinstalled.ts |
 | Plugin market account access | The account plugin uses the platform’s `identity_scope` to control market activation. Enterprise sign-in removes the market routes and client entry. Account changes re-evaluate access. |
-| Connect phone | `prepareLocalIm()` adapts the [`@xmanrui/dsh-im`](https://github.com/xmanrui/dsh-im) client for the offline seed. The plugin always registers its sidebar entry when enabled. Desktop updates replace the bundled files with the same package name and bot configuration. |
+| Built-in plugins in Settings | `apps/novaflow-plugin/cordis.patch.yml` leaves the built-in inventory section unmounted. Official plugin configuration remains in the sidebar Plugins page. |
+| Archived conversations | `prepareLocalArchiveManager()` removes the GitHub and issue links from the built-in archive page header. |
+| Connect phone | `prepareLocalIm()` adapts the [`@xmanrui/dsh-im`](https://github.com/xmanrui/dsh-im) client for the offline seed. The plugin registers its sidebar entry when enabled and omits the IM bots section from desktop Settings. Desktop updates replace the bundled files with the same package name and bot configuration. |
 | NovaFlow Media Desk | Desktop builds compile `novaflow-media-desk` from `preinstalled/media-desk/source/` for offline installation. The source is based on [dsh-media-desk v2.7.2](https://github.com/woniuniuniu/dsh-media-desk/tree/v2.7.2) and ships its MIT license. |
 | Shared skills and legacy presets | [NovaFlow skills and presets](../novaflow-modes/README.md) |
 | Home prompts and settings | [Prompt presets](../../plugins/prompt-presets/README.md). Edit `catalog.js` to release built-ins shared by every mode. `index.js` saves the custom library. `client.jsx` shows suggestions in new conversations and opens the custom editor in Settings. |
@@ -25,7 +27,7 @@ Paths in the table are relative to apps/desktop unless prefixed with apps/ or pa
 
 ## Development workflow
 
-Use the repository's pinned pnpm and Node version requirements. The workspace wrapper provides install, build and check commands. build produces Host, Client and Desktop artifacts and checks their types. Run tests for the affected feature, rebuild stale artifacts, then restart only this workspace's development processes and confirm the new Host is ready.
+Use the repository's pinned pnpm and required Node version. On Windows, use the workspace's `develop.ps1` to prepare and build, then `start-novaflow.ps1` to launch. `build` produces Host, Client and Desktop artifacts and checks their types. Run tests for the affected feature, rebuild stale artifacts, then restart only this workspace's development processes and confirm the new Host is ready.
 
 The workspace review launcher preserves .desktop-build/novaflow-review and uses debugger ports 9329, 9322 and 9330. Ordinary upstream development uses .desktop-build/development and ports 9229, 9222 and 9230. Test fresh installation with a separate home, never by clearing an existing user's login, conversations or model settings. Logs can contain local authentication tokens and must remain private.
 
@@ -39,9 +41,12 @@ The build caches a separate seed for each target OS and architecture. Only the m
 
 | Plugin | Behavior and source to preserve when merging upstream |
 | --- | --- |
-| Team mode | Signing in from the welcome page opens the standard interface. Enter team mode opens DS Bot. Its shell withdraws the standard home's prompt categories and recommendations until the user returns to standard mode. DSH-IM provides channel setup and team Bot selection. |
+| Company skill sync | `preinstalled/skills-manager/company-panel.js` adds the company tab to the pinned Skills Manager. The account Host uses the device grant for `/skill-sync`, verifies ZIP and file hashes, and registers installed skills only for the active membership and company. Run `test/company-skills.test.js` in the account plugin and `welcome-flow.e2e.ts` when changing this integration. |
+| FFmpeg | The seed installs `dsh-ffmpeg` and its npm dependencies. Audio and video tools use the system `ffmpeg` and `ffprobe` on PATH or configured through `ffmpegPath` and `ffprobePath` in the plugin config. Run `ffmpeg_health` to check both executables. |
+| Jianying drafts | NovaFlow preinstalls `novaflow-jianying-draft`, and the desktop runtime supplies its pinned Python dependencies. [Tool and packaging reference](preinstalled/jianying-draft/README.md) |
+| Team mode | The `ds-bot@0.4.2` patch keeps the standard interface and its Settings after sign-in. Enter team mode creates the team workspace only when needed. DS Bot uses the NovaFlow model catalog and leaves local agents and its own connection pages unavailable. DSH-IM handles channel setup and team Bot selection. The default web providers remain Exa and HTTP. DS Bot does not check for DS Bot or DSH updates; NovaFlow checks for desktop updates separately. |
 | Persistent memory | The bundled dsh-auto-memory patch creates its data directory before acquiring the settings lock. The default Companion preset uses a 32 KB budget and minimum importance 1. Existing user overrides take precedence. |
-| Plugin market | `preinstalled/patches/dshmarket@<version>.patch` keeps the online catalog live, hides the sponsor area and top-level update-check notice, and ships market updates with the desktop. The Plugins page tab is available by default. The sidebar entry is opt-in. Route requests return the install or update result after a Host remount. |
+| Plugin market | The `dshmarket@1.85.0` patch keeps paged catalog loading and host-compatible update selection. It removes sponsor placement and the top-level update-check notice, protects desktop bundles, and keeps the sidebar entry opt-in. The market is unavailable for enterprise accounts. In-flight install and update requests still return their result after a Host remount. |
 | Connect phone | `prepareLocalIm()` retains the package name and bot settings, removes the GitHub and self-update actions, and always registers the sidebar entry while the plugin is enabled. The page subtitle is “NovaFlow at your fingertips”. |
 | Media Desk | Preserve the separate Infinite canvas entry, per-canvas DSH sessions and NovaFlow Image integration. The default directory is `$DSH_HOME/media-desk/files`. Users can change or restore it, and older files resolve to their original roots. Image nodes offer 1K and 2K and use the image model selected in client settings. |
 | Prompt presets | `plugins/prompt-presets/` supplies one built-in library across all modes and shows only custom presets in Settings. Desktop updates replace built-ins and retain user presets. |
@@ -49,7 +54,7 @@ The build caches a separate seed for each target OS and architecture. Only the m
 
 Media Desk opens Inspiration on first use. The separate Infinite canvas entry opens the last-used canvas, falling back to the first item if needed. `POST /media-desk/canvas/open` checks the list in the save queue and creates one Untitled canvas when the list is empty. Preserve node and toolbar interactions in `preinstalled/media-desk/source/client/board/` and canvas sessions, generation jobs and storage in `src/canvas*.js` when merging upstream.
 
-1. Update the manifest and lockfile together for third-party version changes. Port the market patch and check the IM and Media Desk adaptations against the new packages. Regenerate the seed and resolve any patch or adaptation failures before packaging.
+1. Check the latest npm versions before release with the [plugin version check](scripts/check-novaflow-plugin-versions.ts). Update the manifest and lockfile for unmodified plugins. For customized plugins, review upstream features and local changes, obtain merge approval, then port patches and run regression checks. Regenerate the seed and resolve patch or adaptation failures before packaging.
 2. Before packaging, run `novaflow-preinstalled.spec.ts`, `welcome-flow.e2e.ts` and `novaflow-market-install.e2e.ts`. Check offline seeding in a fresh profile, settings and enabled states in an existing profile, and operation results after a market remount. Run the prompt or image plugin tests when those features change.
 
 ## Validation by change
@@ -70,11 +75,19 @@ Run commands from the repository root. Prefix Vitest commands with node node_mod
 | Prompt presets | `node --test plugins/prompt-presets/catalog.test.mjs` covers read-only built-ins, migration across modes and concurrent saves. `novaflow-preinstalled.spec.ts` checks that seed upgrades preserve custom files. `welcome-flow.e2e.ts` checks the shared library on first launch. |
 | Model synchronization | `native-models.test.js` covers endpoint migration, renamed groups, custom titles and explicit refresh. `media-service.test.js` covers media catalog metadata and stable selections. `model-bridge.test.js` covers destinations, authentication and group headers. `welcome-flow.e2e.ts` covers Host login and discovery. |
 | Preinstallation | novaflow-preinstalled.spec.ts, project-manager.spec.ts, runtime-manifests.spec.ts; actual packaged first-profile initialization offline |
+| Jianying drafts | `novaflow-jianying-draft.e2e.ts` uses a fresh profile and bundled Python to check tool discovery by the model, draft creation, overwrite protection, and conversation write permissions. |
 | Plugin market | `novaflow-market-install.e2e.ts` installs and updates against a local test registry. After a market remount, the active Host supplies activation state and the original request completes version validation and returns its result. |
 | Shared skills and retired presets | `novaflow-mode-isolation.spec.ts`, `novaflow-client-identity.e2e.ts` and the Host preset roster |
 | Infinite canvas | The Media Desk plugin’s `test/*.test.js` covers documents and nodes. `novaflow-board-interaction.spec.tsx` covers node and toolbar interactions. `novaflow-board.e2e.ts` covers default storage, concurrent first opens, assistant edits and reopening after restart. |
 | Updates | `novaflow-distribution.spec.ts` checks asset names, hashes and release notes in both channels. `novaflow-dmg.spec.ts` covers progress, checksum and partial files. `update-coordinator.spec.ts` checks download and installer handoff. `fixtures/update-dialogs.mjs` exercises the renderer. Check packaged `app-update.yml`, mirrored feeds and upgrades on both target systems. |
 | Installer | scripts/test-windows-installer.mjs; complete package-target build including its packaged-runtime smoke |
+
+Build the desktop artifacts and prepare the desktop runtime before running the Jianying draft test. Set `DSH_JIANYING_TEST_RUNTIME` to the target platform's `primary-runtime` directory containing `runtime.json`. The following command runs on macOS Apple Silicon. For release validation, also open a generated draft on each target system and check its timeline and media paths.
+
+```sh
+DSH_JIANYING_TEST_RUNTIME="$PWD/apps/desktop/.desktop-build/targets/mac-arm64/runtime/primary-runtime" \
+  node node_modules/pnpm/bin/pnpm.mjs exec vitest run -c vitest.e2e.config.ts apps/desktop/tests/novaflow-jianying-draft.e2e.ts
+```
 
 Preinstalled packages inside ASAR require recursive read/write copying, not native cpSync. Apply archive manifest cleanup before sealing the runtime inventory. Preserve these checks when changing seeding or packaging. Mock-platform tests do not establish real account or paid-model availability.
 

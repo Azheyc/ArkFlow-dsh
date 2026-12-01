@@ -1,5 +1,6 @@
 /** Built Desktop Host acceptance with synthetic NovaFlow authorization; no production requests. */
 import { createHash, randomUUID } from 'node:crypto'
+import { zipSync } from 'fflate'
 import { createServer } from 'node:http'
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -25,6 +26,13 @@ async function mockPlatform() {
   let identityScope = 'personal'
   let exchanged = false
   const imageRequests: Array<{ group: string | undefined; model: string; size: string }> = []
+  const skillText = Buffer.from('---\nname: novaflow-company-fixture\ndescription: Company test skill\n---\nAn instruction.')
+  const archive = Buffer.from(zipSync({ 'SKILL.md': skillText }))
+  const hash = (data: Buffer) => createHash('sha256').update(data).digest('hex')
+  const item = { skill_id: 'skl_0000000000000003', display_name: 'Company fixture', slug: 'novaflow-company-fixture',
+    description: 'Company test skill', current_version: 1, sync_mode: 'automatic', package_hash: 'sha256:' + hash(archive), size_bytes: archive.length }
+  const revision = 'sha256:' + hash(Buffer.from(JSON.stringify(item))), delivery = randomUUID()
+  const skillReceipts: Record<string, unknown>[] = []
   const server = createServer((req, res) => {
     req.setEncoding('utf8')
     let body = ''
@@ -51,6 +59,22 @@ async function mockPlatform() {
         res.writeHead(503).end(); return
       } else {
         if (rejectAuthorization || req.headers.authorization !== `Bearer ${access}`) { res.writeHead(401).end(); return }
+        if (req.url?.startsWith(prefix + '/skill-sync/')) {
+          if (identityScope !== 'enterprise:42') { res.writeHead(403).end(); return }
+          if (req.url.endsWith('/catalog')) {
+            res.setHeader('x-novaflow-delivery', delivery)
+            data = { schema_version: 1, scope: 'company:18', revision, categories: [], skills: [item] }
+          } else if (req.url.endsWith('/skills/' + item.skill_id)) {
+            data = { ...item, versions: [{ version: 1, package_hash: item.package_hash, size_bytes: archive.length,
+              files: [{ path: 'SKILL.md', size: skillText.length, sha256: hash(skillText) }] }] }
+          } else if (req.url.endsWith('/versions/1/download')) {
+            res.writeHead(200, { 'content-type': 'application/zip', 'content-length': archive.length, 'x-novaflow-package-hash': item.package_hash }).end(archive); return
+          } else if (req.url.endsWith('/receipts')) {
+            skillReceipts.push(input); data = { accepted: true }
+          } else { res.writeHead(404).end(); return }
+          res.setHeader('content-type', 'application/json')
+          res.end(JSON.stringify({ code: 0, data })); return
+        }
         if (req.url?.startsWith('/v1/videos')) {
           if (decodeURIComponent(String(req.headers['x-novaflow-group'])) !== 'Video group') { res.writeHead(403).end(); return }
           if (req.url.endsWith('/content')) { res.writeHead(200, { 'content-type': 'video/mp4' }).end(Buffer.from('000000146674797069736f6d', 'hex')); return }
@@ -72,6 +96,8 @@ async function mockPlatform() {
           { model_id: 'gpt-6.2-astra', group_id: 'Fixture group', kind: 'text', supported_endpoint_types: ['openai-response'] },
           { model_id: 'claude-fixture', group_id: 'Fixture group', kind: 'text', supported_endpoint_types: ['anthropic'] },
         ] }
+        else if (req.url === `${prefix}/plugin/bootstrap`) data = { role: 'member' }
+        else if (req.url?.startsWith(`${prefix}/plugin/skills?`)) data = { items: [{ ...item, owner_display_name: 'Fixture member', is_mine: true }] }
         else if (req.url === `${prefix}/plugin/usage`) data = { schema_version: 1, account_mode: identityScope === 'personal' ? 'personal' : 'enterprise',
           [identityScope === 'personal' ? 'personal' : 'company']: { balance: '10', frozen: '0', available: '10', unit: 'CNY' }, limits: identityScope === 'personal' ? null : { daily_mode: 'unlimited', monthly_mode: 'unlimited', daily_used: 0, monthly_used: 0, daily_remaining: null, monthly_remaining: null, daily_limit: null, monthly_limit: null, can_use: true, block_reason: '' }, as_of: new Date().toISOString() }
         else { res.writeHead(404).end(); return }
@@ -84,7 +110,7 @@ async function mockPlatform() {
   const address = server.address()
   if (address === null || typeof address === 'string') throw new Error('missing mock listener')
   return {
-    imageRequests,
+    imageRequests, skillReceipts,
     origin: `http://127.0.0.1:${String(address.port)}`,
     setScope: (scope: string) => { identityScope = scope },
     failExchange: (value: boolean) => { failExchange = value },
@@ -159,7 +185,15 @@ globalThis.fetch = (input, init) => {
       expect(await readMemorySettings()).toMatchObject({ effective: companion, overrides: {} })
       await saveMemorySettings(focus)
       expect(await readMemorySettings()).toMatchObject({ effective: focus, overrides: focus })
-      expect(seedManifest.dependencies['ds-bot']).toBeDefined()
+      const teamState = async (bootstrap: boolean) => {
+        const response = await fetch(`${hostOrigin}/api/bot`, { method: 'POST',
+          headers: { cookie, origin: hostOrigin, 'content-type': 'application/json' }, body: JSON.stringify({ endpoint: 'state', payload: { bootstrap } }) })
+        expect(response.status).toBe(200)
+        const result = await response.json()
+        expect(result.ok, JSON.stringify(result.error)).toBe(true)
+        return result.value
+      }
+      expect(await teamState(false)).toMatchObject({ workspaceId: null, mainBotId: null, bots: [] })
       const marketListing = await fetch(`${hostOrigin}/dsh-market/installed`, { headers: { cookie } })
       expect(marketListing.status).toBe(200)
       const sidebarEntry = `${hostOrigin}/dsh-market/sidebar-entry`
@@ -396,6 +430,12 @@ globalThis.fetch = (input, init) => {
       const marketStatus = async () => (await fetch(`${hostOrigin}/dsh-market/installed`, { headers: { cookie } })).status
       const clientOffersMarket = async () => (await (await fetch(hostOrigin, { headers: { cookie } })).text()).includes('"id":"dshmarket"')
       expect(await clientOffersMarket()).toBe(true)
+      const session = await rpc<{ sessionId: string }>('session/create', { request: { cwd: root } })
+      const firstTeam = await teamState(true)
+      expect(firstTeam).toMatchObject({ workspaceId: expect.any(String), mainBotId: expect.any(String) })
+      const companySkillVisible = async () => (await rpc<{ skills: { name: string }[] }>('skills/list', { request: { sessionId: session.sessionId } }))
+        .skills.some(skill => skill.name === 'novaflow-company-fixture')
+      expect(await companySkillVisible()).toBe(false)
       platform.setScope('enterprise:42')
       expect((await refresh('refresh')).status).toBe(200)
       const checkEnterpriseMarket = async () => {
@@ -405,14 +445,18 @@ globalThis.fetch = (input, init) => {
         expect([404, 405]).toContain(attempt.status)
       }
       await checkEnterpriseMarket()
+      await expect.poll(() => platform.skillReceipts.at(-1), { timeout: 10_000 }).toMatchObject({ sequence: 1, status: 'success', client_version: '1.2.3' })
+      expect(await companySkillVisible()).toBe(true)
       await restart()
       expect((await mediaState()).account.role).toBe('enterprise:42')
+      expect(await teamState(false)).toMatchObject({ workspaceId: firstTeam.workspaceId, mainBotId: firstTeam.mainBotId })
       await checkEnterpriseMarket()
       await backend!.account.signOut(desktopClientMetadata('en'))
       await backend!.account.start(desktopClientMetadata('en'))
       expect((await fetch(platform.callback())).status).toBe(200)
       await checkEnterpriseMarket()
       await backend!.account.signOut(desktopClientMetadata('en'))
+      expect(await companySkillVisible()).toBe(false)
       platform.setScope('personal')
       await backend!.account.start(desktopClientMetadata('en'))
       expect((await fetch(platform.callback())).status).toBe(200)

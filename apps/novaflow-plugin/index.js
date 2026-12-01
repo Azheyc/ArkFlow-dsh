@@ -7,10 +7,12 @@ import { createMediaService } from './src/media-service.js'
 import { createMediaContexts } from './src/media-context.js'
 import { createMediaMcp } from './src/media-mcp.js'
 import { createMarketAccess } from './src/market-access.js'
+import { createCompanySkills } from './src/company-skills.js'
+import { companySkillRuntime } from './src/company-skill-runtime.js'
 import { clientDelivery } from './src/release.js'
 
 export const name = 'novaflow-account'
-export const inject = ['credentials', 'connection', 'webServer', 'llm', 'agentDefaultModel', 'tools', 'configEditor', 'mcpManager', 'workingDirectory']
+export const inject = ['credentials', 'connection', 'webServer', 'llm', 'agentDefaultModel', 'tools', 'configEditor', 'mcpManager', 'workingDirectory', 'skills']
 export const Config = Schema.object({
   enableAllCapabilities: Schema.boolean().default(true).description('首次开启图片输入与原生推理档位；Claude采用Anthropic Messages，其他模型采用OpenAI Responses；迁移后保留原生模型编辑'),
   modelsRefreshInterval: Schema.number().min(60000).max(86400000).default(86400000).description('账户与模型目录刷新间隔（毫秒）'),
@@ -20,7 +22,7 @@ export async function apply(ctx, rawConfig) {
   const config = Config(rawConfig)
   const origin = callbackOrigin(ctx.webServer.getOrigin())
   const libraries = await loadNativeLibraries()
-  let binding, media
+  let binding, media, companySkills
   const modelStartup = Promise.withResolvers()
   ctx.effect(() => () => modelStartup.resolve())
   const marketAccess = createMarketAccess(ctx)
@@ -28,7 +30,13 @@ export async function apply(ctx, rawConfig) {
   const syncMarket = state => marketAccess.set(identityReady && (state.hasCredential
     ? state.account?.role === 'personal'
     : state.attempt?.phase !== 'exchanging'))
-  const account = new NovaAccount({ credentials: ctx.credentials, api: new NovaApi(), origin, onState: syncMarket, onCatalog: (...args) => binding.update(...args), onClear: (...args) => {media?.clear();return binding?.clear(...args)} })
+  const account = new NovaAccount({ credentials: ctx.credentials, api: new NovaApi(), origin, onState: state => { companySkills?.observe(state); syncMarket(state) }, onCatalog: (...args) => binding.update(...args), onClear: (...args) => {media?.clear();return binding?.clear(...args)} })
+  companySkills = createCompanySkills({ account, runtime: companySkillRuntime(ctx) })
+  ctx.effect(() => {
+    const timer = setInterval(() => { void companySkills.refresh() }, 15 * 60_000)
+    timer.unref?.()
+    return () => { clearInterval(timer); companySkills.dispose() }
+  })
   binding = await createModelBinding(ctx, account, config, libraries, {whenReady:()=>modelStartup.promise})
   ctx.provide('novaFlowModelTransport', { async fetch(provider, key, input, init) {
     await modelStartup.promise
@@ -73,6 +81,10 @@ export async function apply(ctx, rawConfig) {
   }})
   async function operation(action, input = {}, user = false) {
     await ready
+    if (user && action === 'company_skills_state') return companySkills.state()
+    if (user && action === 'company_skills_refresh') return companySkills.refresh()
+    if (user && action === 'company_skills_install') return companySkills.install(input)
+    if (user && ['company_skills_sources','company_skills_preview','company_skills_publish'].includes(action)) return companySkills.share(action.slice('company_skills_'.length), input)
     if (action === 'state') return view({...account.snapshot(),nativeProviders:binding.summary()})
     if (action === 'set_media_model' && user) {
       await media.setModel(input)
@@ -107,7 +119,7 @@ export async function apply(ctx, rawConfig) {
         const text = await request.text()
         if (text.length > 4096) throw new NovaError('INVALID_REQUEST')
         let input; try { input = JSON.parse(text) } catch { throw new NovaError('INVALID_REQUEST') }
-        if (!input || typeof input !== 'object' || typeof input.action !== 'string' || Object.keys(input).some(k => !(input.action === 'set_media_model' ? ['action','kind','model','group','owner'] : ['action','attemptId','confirmationId']).includes(k)) || (input.attemptId !== undefined && typeof input.attemptId !== 'string') || (input.confirmationId !== undefined && typeof input.confirmationId !== 'string')) throw new NovaError('INVALID_REQUEST')
+        if (!input || typeof input !== 'object' || typeof input.action !== 'string' || Object.keys(input).some(k => !(input.action.startsWith('company_skills_') ? ['action','scope','owner','revision','id','version','name','ticket'] : input.action === 'set_media_model' ? ['action','kind','model','group','owner'] : ['action','attemptId','confirmationId']).includes(k)) || (input.attemptId !== undefined && typeof input.attemptId !== 'string') || (input.confirmationId !== undefined && typeof input.confirmationId !== 'string')) throw new NovaError('INVALID_REQUEST')
         return json({ok:true,value:await operation(input.action,input,true)})
       } catch (error) { return json({ok:false,error:{code:safeCode(error)}},400) }
     },

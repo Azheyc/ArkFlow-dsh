@@ -7,7 +7,7 @@ import { parseDocument, isMap, isSeq } from 'yaml'
 
 const source = resolve(import.meta.dirname, '../preinstalled')
 const registry = 'https://registry.npmjs.org'
-const customized = new Set(['dshmarket', '@xmanrui/dsh-im', 'dsh-media-desk', 'ds-bot', 'dsh-auto-memory'])
+const customized = new Set(['@michengai/dsh-skills-manager', 'dshmarket', '@xmanrui/dsh-im', 'dsh-media-desk', 'ds-bot', 'dsh-auto-memory'])
 
 /** Compare all registry plugins and optionally refresh only unmodified package pins and their lockfile. */
 export async function checkNovaFlowPluginVersions(refresh = false): Promise<void> {

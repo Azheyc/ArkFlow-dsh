@@ -7,6 +7,28 @@ const ENDPOINTS = Object.freeze({
   'openai-responses': '/v1/responses',
   'anthropic-messages': '/v1/messages',
 })
+
+/** Project Jianying's object unions for Responses without changing its MCP tool definitions. */
+function responsesBody(api, payload, original) {
+  if (api !== 'openai-responses' || !Array.isArray(payload.tools)) return original
+  let changed = false
+  const tools = payload.tools.map(tool => {
+    const schema = tool?.parameters
+    if (tool?.type !== 'function' || typeof tool.name !== 'string' || !tool.name.startsWith('mcp__jianying__')
+      || schema?.type !== 'object' || !Array.isArray(schema.oneOf) || schema.oneOf.length === 0) return tool
+
+    const { oneOf, description, ...parameters } = schema
+    const rules = `Arguments must match exactly one of these JSON Schema branches: ${JSON.stringify(oneOf)}`
+    changed = true
+    return {
+      ...tool,
+      strict: false,
+      parameters: { ...parameters, description: description ? `${description}\n${rules}` : rules },
+    }
+  })
+  return changed ? JSON.stringify({ ...payload, tools }) : original
+}
+
 const loopback = address => address === '::1' || address === '127.0.0.1' || address === '::ffff:127.0.0.1'
 class BridgeError extends Error {
   constructor(status, code) { super(code); this.status = status; this.code = code }
@@ -138,7 +160,7 @@ export function createModelBridge({ account, origin, fetchImpl = globalThis.fetc
       aborted(controller.signal)
       if (typeof token !== 'string' || !token) throw new BridgeError(401,'ACCOUNT_SIGN_IN_REQUIRED')
       upstream = await interruptible(fetchImpl(ORIGIN + ENDPOINTS[route.api] + (anthropicBeta ? '?beta=true' : ''), {
-        method:'POST',body,redirect:'error',signal:controller.signal,
+        method:'POST',body: responsesBody(route.api, payload, body),redirect:'error',signal:controller.signal,
         headers:{'Content-Type':'application/json',Accept:'application/json, text/event-stream',Authorization:`Bearer ${token}`,'X-NovaFlow-Group':route.encodedGroup,...protocolHeaders},
       }),controller.signal)
       aborted(controller.signal)
@@ -198,7 +220,7 @@ export function createModelBridge({ account, origin, fetchImpl = globalThis.fetc
       const value = request.headers.get(name)
       if (value) headers.set(name, value)
     }
-    const response = await fetchImpl(url.href, {method:'POST', body, headers, signal, redirect:'error'})
+    const response = await fetchImpl(url.href, {method:'POST', body: responsesBody(route.api, payload, body), headers, signal, redirect:'error'})
     if (response.ok) {
       const type = response.headers.get('content-type') || ''
       if (!/^(application\/json|text\/event-stream)(?:\s*;|$)/i.test(type)) {

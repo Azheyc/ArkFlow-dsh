@@ -54,6 +54,37 @@ function includeLocalDependencies(target: string, name: string, extra: string[] 
   }
 }
 
+function prepareLocalArchiveManager(target: string): void {
+  const entry = join(target, 'node_modules/@michengai/dsh-archive-manager/lib/client.js')
+  const client = readFileSync(entry, 'utf8')
+  const titleLinks = new RegExp([
+    String.raw`,\(0,n\.jsxs\)\("div",\{className:"dsham_settingsLinks",children:\[`,
+    String.raw`.{1,1000}?children:h\("archives\.feedback"\)\}\)\]\}\)`,
+  ].join(''), 'g')
+  if ([...client.matchAll(titleLinks)].length !== 1) throw new Error('Cannot locate the pinned Archive Manager header links')
+  writeFileSync(entry, client.replace(titleLinks, ''))
+}
+
+function prepareLocalSkillsManager(target: string, panel: string): void {
+  const entry = join(target, 'node_modules/@michengai/dsh-skills-manager/lib/client.js')
+  let client = readFileSync(entry, 'utf8')
+  const replace = (before: string | RegExp, after: string): void => {
+    const matches = typeof before === 'string' ? client.split(before).length - 1 : [...client.matchAll(new RegExp(before.source, 'g'))].length
+    if (matches !== 1) throw new Error(`Cannot locate the pinned Skills Manager UI anchor: ${before}`)
+    client = client.replace(before, () => after)
+  }
+  replace('function Ro(r){', `${panel}\nfunction Ro(r){`)
+  replace('var zr=["user","project","repositories","trash"].map', 'var zr=["user","company","project","repositories","trash"].map')
+  replace('var s=e("scope."+a),f=a===', 'var s=a==="company"?companyText("公司技能同步","Company skill sync"):e("scope."+a),f=a===')
+  replace('w=Mr(a);return{value:a,id:"dssm-tab-"', 'w=a==="company"?Ge("M13.5 8A5.5 5.5 0 118 2.5c2.3 0 4.3 1.4 5.1 3.5m.4-3.5v3.5H10"):Mr(a);return{value:a,id:"dssm-tab-"')
+  replace('width:calc((100% - 4px)/4)!important', 'width:calc((100% - 4px)/5)!important')
+  replace('.dssm-scope-tabs{display:grid!important;', '.dssm-scope-scroll{min-width:0;max-width:100%;overflow-x:auto}.dssm-scope-tabs{min-width:max-content;display:grid!important;')
+  replace(/,o\("div",\{className:"dssm-feedback-links"\},o\(We\.Button,.{1,550}?e\("link\.feedback"\)\)\)/, '')
+  replace('co].concat(D==="trash"||D==="repositories"?[]:Hr', 'o("div",{key:"scopes",className:"dssm-scope-scroll"},co)].concat(D==="company"?[o(NovaFlowCompanySkills,{key:"company"})]:[].concat(D==="trash"||D==="repositories"?[]:Hr')
+  replace('e("loading")):D==="trash"?nt():io()]);', 'e("loading")):D==="trash"?nt():io()]));')
+  writeFileSync(entry, client)
+}
+
 function prepareLocalIm(target: string): void {
   const entry = join(target, 'node_modules', imBundle, 'lib', 'client.js')
   let client = readFileSync(entry, 'utf8')
@@ -79,6 +110,7 @@ function prepareLocalIm(target: string): void {
     '',
   )
   replace('h2(SidebarSettings, { rpcCall }), h2(GroupHistorySettings, { rpcCall })', 'h2(GroupHistorySettings, { rpcCall })')
+  replace('    setSettingsVisible(true);\n', '')
   replace(String.raw`pageCtx.locale.bind(IM_LOCALE_NAMESPACE)("IM\u673A\u5668\u4EBA")`, 'pageCtx.locale.bind(IM_LOCALE_NAMESPACE)("连接手机")')
   replace(String.raw`"IM\u673A\u5668\u4EBA": "IM bots",`, '"连接手机": "Connect phone",\n  "IM机器人": "IM bots",')
   replace(/"\\u8BA9 DeepSeek Harness \\u89E6\\u624B\\u53EF\\u53CA"/g, '"让NovaFlow触手可及"')
@@ -158,7 +190,13 @@ export function prepareNovaFlowPreinstalled(buildTarget = resolveDesktopBuildTar
   const promptSource = resolve(desktop, '../../plugins/prompt-presets')
   const promptFiles = ['package.json', 'index.js', 'catalog.js', 'cordis.patch.yml', 'README.md']
   const promptManifest = JSON.parse(readFileSync(join(promptSource, 'package.json'), 'utf8')) as { name: string; version: string }
+  const draftSource = join(source, 'jianying-draft')
+  const draftFiles = ['package.json', 'cordis.patch.yml', 'index.js', 'create-draft.py', 'python-lock.json', 'README.md', 'README.zh.md']
+  const draftManifest = JSON.parse(readFileSync(join(draftSource, 'package.json'), 'utf8')) as { name: string; version: string }
   const hash = createHash('sha256').update(nativeTarget).update(readFileSync(import.meta.filename))
+  for (const file of draftFiles) hash.update(readFileSync(join(draftSource, file)))
+  const companyPanel = readFileSync(join(source, 'skills-manager/company-panel.js'), 'utf8')
+  hash.update(companyPanel)
   for (const file of ['setup-partner-client.js', 'setup-partner.mjs']) hash.update(readFileSync(join(source, 'im', file)))
   for (const file of files) hash.update(readFileSync(join(source, file)))
   const deskSource = join(source, 'media-desk', 'source')
@@ -189,8 +227,14 @@ export function prepareNovaFlowPreinstalled(buildTarget = resolveDesktopBuildTar
     for (const name of Object.keys(manifest.dependencies)) {
       includeLocalDependencies(target, name, name === 'dshmarket' ? ['@deepseek-ai/schemastery'] : [])
     }
+    prepareLocalArchiveManager(target)
+    prepareLocalSkillsManager(target, companyPanel)
     prepareLocalIm(target)
     manifest.dependencies[novaFlowMediaDesk] = prepareLocalMediaDesk(target, source)
+    const draftTarget = join(target, 'node_modules', draftManifest.name)
+    mkdirSync(draftTarget, { recursive: true })
+    for (const file of draftFiles) cpSync(join(draftSource, file), join(draftTarget, file))
+    manifest.dependencies[draftManifest.name] = draftManifest.version
     mkdirSync(promptTarget, { recursive: true })
     for (const file of promptFiles) cpSync(join(promptSource, file), join(promptTarget, file))
     const client = readFileSync(join(promptSource, 'client.jsx'), 'utf8').replace("'__PROMPT_STYLES__'", () => JSON.stringify(readFileSync(join(promptSource, 'style.css'), 'utf8')))

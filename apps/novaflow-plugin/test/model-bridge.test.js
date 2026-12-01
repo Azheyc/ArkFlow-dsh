@@ -93,6 +93,57 @@ test('discovery supports both models paths without exposing group or device/loca
   assert.equal(f.calls.length,0)
 })
 
+test('Responses accepts Jianying tool unions while retaining the connector branch rules', async t => {
+  const variant = (kind, required, extra = {}) => ({ properties: { kind: { const: kind } }, required, ...extra })
+  const tool = (name, properties, required, oneOf) => ({
+    type: 'function', name, description: 'Original tool instructions', strict: null,
+    parameters: { type: 'object', description: 'Original schema instructions', properties, required, additionalProperties: false, oneOf },
+  })
+  const kind = { type: 'string', enum: ['hub', 'editor'] }
+  const id = { type: 'string' }
+  const confirmed = { type: 'boolean', const: true }
+  const cancel = tool('mcp__jianying__cancel_task', { kind, taskId: id, confirmed }, ['kind', 'taskId', 'confirmed'], [
+    variant('hub', ['taskId', 'confirmed']), variant('editor', ['taskId', 'confirmed']),
+  ])
+  const open = tool('mcp__jianying__open_project', { kind, projectId: id, workspaceId: id, hostConversationId: id }, ['kind'], [
+    variant('hub', ['hostConversationId'], { oneOf: [{ required: ['workspaceId'] }, { required: ['projectId'] }] }),
+    variant('editor', ['projectId'], { not: { required: ['workspaceId'] } }),
+  ])
+  const plain = { type: 'function', name: 'mcp__jianying__list_projects', parameters: { type: 'object', properties: {} } }
+  const tools = [cancel, open, plain]
+  const payload = { model: 'exact/model', input: 'Read the current project state', tools }
+  const f = await fixture(t, { fetchImpl: async (_url, init) => {
+    const sent = JSON.parse(init.body)
+    return Response.json({}, { status: sent.tools.some(entry => entry.parameters?.oneOf) ? 400 : 200 })
+  } })
+
+  const body = JSON.stringify(payload)
+  const legacy = await f.request(routePath('nova-responses', '/v1/responses'), { body })
+  assert.equal(legacy.status, 200)
+  const current = await f.bridge.platformFetch('nova-responses', KEY, 'https://www.ycnovaflow.vip/v1/responses', { method: 'POST', body })
+  assert.equal(current.status, 200)
+  const sent = JSON.parse(f.calls[0].init.body)
+  assert.deepEqual(JSON.parse(f.calls[1].init.body), sent)
+  assert.equal(sent.input, payload.input)
+  assert.deepEqual(sent.tools[2], plain)
+  for (const [index, original] of [cancel, open].entries()) {
+    const { oneOf, description, ...parameters } = original.parameters
+    const adapted = sent.tools[index]
+    assert.equal(adapted.strict, false)
+    assert.equal(adapted.description, original.description)
+    assert.deepEqual(adapted.parameters, {
+      ...parameters,
+      description: `${description}\nArguments must match exactly one of these JSON Schema branches: ${JSON.stringify(oneOf)}`,
+    })
+  }
+
+  await f.request(routePath('nova-anthropic', '/v1/messages'), { body })
+  assert.equal(f.calls[2].init.body.toString(), body)
+  const unrelated = JSON.stringify({ ...payload, tools: [{ ...cancel, name: 'mcp__other__cancel_task' }, plain] })
+  await f.request(routePath('nova-responses', '/v1/responses'), { body: unrelated })
+  assert.equal(f.calls[3].init.body.toString(), unrelated)
+})
+
 test('native Anthropic discovery accepts only a unique optional limit from 1 through 1000',async t=>{
   const f=await fixture(t)
   f.bridge.setRoutes(routes().map(route=>({...route,models:[...route.models,{id:'second',name:'Second'}]})))

@@ -1,109 +1,141 @@
 diff --git a/client.js b/client.js
-index 30e9d8f..040a587 100644
+index 00abee5..7b7da18 100644
 --- a/client.js
 +++ b/client.js
-@@ -377,5 +377,5 @@ var JA = {
+@@ -574,7 +574,7 @@ var JA = {
+   "Switch to classic Agent mode": "クラシック Agent モードに切り替え",
    "Bot mode": "Bot モード",
    "Switch": "切り替え",
 -  "Back to DS Bot": "DS Bot に戻る",
 +  "Enter team mode": "チームモードに入る",
    "{model} is not available anymore. Pick another model for me.": "{model} は現在利用できません。別のモデルを選んでください。",
    "Hi, I'm {name}. I don't have a model yet. How do you want to set one up?": "こんにちは、{name} です。まだモデルが設定されていません。どのように設定しますか？",
-@@ -1994,5 +1994,5 @@ var JA = {
+   "Hi, I'm {name}. Pick a model for me first. You can change it later in my details.": "こんにちは、{name} です。まずは使用するモデルを選んでください。後から詳細画面で変更できます。",
+@@ -2323,7 +2323,7 @@ var JA = {
+   "Pick a preset color or click the last swatch for a custom color.": "プリセット色を選ぶか、最後の色見本でカスタム色を指定します。",
    "Switch between Bubble and Flat layout, or adjust width below.": "バブル表示とフラット表示を切り替え、下で幅を調整します。",
    "Tune interface motion and Bot animation intensity here.": "ここで画面モーションと Bot アニメーションの強さを調整します。",
 -  "Click any provider row to expand it and enter your API key.": "プロバイダー行をクリックして展開し、API キーを入力します。",
 +  "Expand a provider to see its models.": "プロバイダーを開くと利用できるモデルが表示されます。",
    "Click here to add a custom OpenAI, Anthropic, or Gemini endpoint.": "ここをクリックして OpenAI・Anthropic・Gemini 互換エンドポイントを追加します。",
    "Click here to tune context windows, thinking levels, and model order.": "ここをクリックしてコンテキスト長・思考レベル・モデル順を調整します。",
-@@ -3065,5 +3065,5 @@ var KO = {
+   "Check the Bots whose model you want to switch together.": "まとめてモデルを変更したい Bot にチェックを入れます。",
+@@ -4218,7 +4218,7 @@ var KO = {
+   "Switch to classic Agent mode": "클래식 Agent 모드로 전환",
    "Bot mode": "Bot 모드",
    "Switch": "전환",
 -  "Back to DS Bot": "DS Bot로 돌아가기",
 +  "Enter team mode": "팀 모드로 전환",
    "{model} is not available anymore. Pick another model for me.": "{model} 모델을 더 이상 사용할 수 없습니다. 다른 모델을 선택해 주세요.",
    "Hi, I'm {name}. I don't have a model yet. How do you want to set one up?": "안녕하세요, {name}입니다. 아직 사용할 모델이 없습니다. 어떻게 설정할까요?",
-@@ -4724,5 +4724,5 @@ var KO = {
+   "Hi, I'm {name}. Pick a model for me first. You can change it later in my details.": "안녕하세요, {name}입니다. 먼저 사용할 모델을 선택해 주세요. 나중에 상세 정보에서 변경할 수 있습니다.",
+@@ -6009,7 +6009,7 @@ var KO = {
+   "Pick a preset color or click the last swatch for a custom color.": "프리셋 색상을 고르거나 마지막 색상 칸에서 직접 지정하세요.",
    "Switch between Bubble and Flat layout, or adjust width below.": "말풍선/플랫 레이아웃을 전환하고 아래에서 너비를 조절하세요.",
    "Tune interface motion and Bot animation intensity here.": "여기서 인터페이스 모션과 Bot 애니메이션 강도를 조절하세요.",
 -  "Click any provider row to expand it and enter your API key.": "공급자 행을 눌러 펼친 뒤 API 키를 입력하세요.",
 +  "Expand a provider to see its models.": "공급자를 펼쳐 사용 가능한 모델을 확인하세요.",
    "Click here to add a custom OpenAI, Anthropic, or Gemini endpoint.": "여기를 눌러 사용자 지정 OpenAI·Anthropic·Gemini 엔드포인트를 추가하세요.",
    "Click here to tune context windows, thinking levels, and model order.": "여기를 눌러 컨텍스트 길이, 사고 수준, 모델 순서를 조정하세요.",
-@@ -5796,5 +5796,5 @@ var ES = {
+   "Check the Bots whose model you want to switch together.": "모델을 한꺼번에 바꿀 Bot을 체크하세요.",
+@@ -7905,7 +7905,7 @@ var ES = {
+   "Switch to classic Agent mode": "Cambiar al modo Agente clásico",
    "Bot mode": "Modo Bot",
    "Switch": "Cambiar",
 -  "Back to DS Bot": "Volver a DS Bot",
 +  "Enter team mode": "Entrar en modo de equipo",
    "{model} is not available anymore. Pick another model for me.": "{model} ya no está disponible. Elige otro modelo para mí.",
    "Hi, I'm {name}. I don't have a model yet. How do you want to set one up?": "Hola, soy {name}. Aún no tengo un modelo. ¿Cómo quieres configurarlo?",
-@@ -7455,5 +7455,5 @@ var ES = {
+   "Hi, I'm {name}. Pick a model for me first. You can change it later in my details.": "Hola, soy {name}. Elige primero un modelo para mí. Podrás cambiarlo después en mis detalles.",
+@@ -9696,7 +9696,7 @@ var ES = {
+   "Pick a preset color or click the last swatch for a custom color.": "Elige un color predefinido o haz clic en la última muestra para personalizarlo.",
    "Switch between Bubble and Flat layout, or adjust width below.": "Alterna entre diseño de burbuja y plano, o ajusta el ancho abajo.",
    "Tune interface motion and Bot animation intensity here.": "Ajusta aquí las transiciones de la interfaz y la animación de los Bots.",
 -  "Click any provider row to expand it and enter your API key.": "Haz clic en un proveedor para desplegarlo e introducir tu clave API.",
 +  "Expand a provider to see its models.": "Abre un proveedor para ver sus modelos.",
    "Click here to add a custom OpenAI, Anthropic, or Gemini endpoint.": "Haz clic aquí para añadir un endpoint personalizado de OpenAI, Anthropic o Gemini.",
    "Click here to tune context windows, thinking levels, and model order.": "Haz clic aquí para ajustar contexto, niveles de razonamiento y orden de modelos.",
-@@ -8525,5 +8525,5 @@ var FR = {
+   "Check the Bots whose model you want to switch together.": "Marca los Bots cuyo modelo quieres cambiar a la vez.",
+@@ -11590,7 +11590,7 @@ var FR = {
+   "Switch to classic Agent mode": "Passer au mode Agent classique",
    "Bot mode": "Mode Bot",
    "Switch": "Basculer",
 -  "Back to DS Bot": "Retour à DS Bot",
 +  "Enter team mode": "Passer en mode équipe",
    "{model} is not available anymore. Pick another model for me.": "{model} n’est plus disponible. Choisissez-moi un autre modèle.",
    "Hi, I'm {name}. I don't have a model yet. How do you want to set one up?": "Bonjour, je suis {name}. Je n’ai pas encore de modèle. Comment souhaitez-vous en configurer un ?",
-@@ -10142,5 +10142,5 @@ var FR = {
+   "Hi, I'm {name}. Pick a model for me first. You can change it later in my details.": "Bonjour, je suis {name}. Choisissez-moi d’abord un modèle. Vous pourrez le modifier plus tard dans mes détails.",
+@@ -13339,7 +13339,7 @@ var FR = {
+   "Pick a preset color or click the last swatch for a custom color.": "Choisissez une couleur prédéfinie ou cliquez sur la dernière pastille pour personnaliser.",
    "Switch between Bubble and Flat layout, or adjust width below.": "Basculez entre bulles et plat, ou ajustez la largeur ci-dessous.",
    "Tune interface motion and Bot animation intensity here.": "Réglez ici les transitions de l’interface et l’animation des Bots.",
 -  "Click any provider row to expand it and enter your API key.": "Cliquez sur un fournisseur pour l’ouvrir et saisir votre clé API.",
 +  "Expand a provider to see its models.": "Ouvrez un fournisseur pour voir ses modèles.",
    "Click here to add a custom OpenAI, Anthropic, or Gemini endpoint.": "Cliquez ici pour ajouter un point de terminaison OpenAI, Anthropic ou Gemini.",
    "Click here to tune context windows, thinking levels, and model order.": "Cliquez ici pour régler contexte, niveaux de réflexion et ordre des modèles.",
-@@ -11213,5 +11213,5 @@ var DE = {
+   "Check the Bots whose model you want to switch together.": "Cochez les Bots dont vous souhaitez changer le modèle en même temps.",
+@@ -15234,7 +15234,7 @@ var DE = {
+   "Switch to classic Agent mode": "Zum klassischen Agent-Modus wechseln",
    "Bot mode": "Bot-Modus",
    "Switch": "Wechseln",
 -  "Back to DS Bot": "Zurück zu DS Bot",
 +  "Enter team mode": "Teammodus öffnen",
    "{model} is not available anymore. Pick another model for me.": "{model} ist nicht mehr verfügbar. Wähle bitte ein anderes Modell für mich aus.",
    "Hi, I'm {name}. I don't have a model yet. How do you want to set one up?": "Hallo, ich bin {name}. Ich habe noch kein Modell. Wie möchtest du eines einrichten?",
-@@ -12872,5 +12872,5 @@ var DE = {
+   "Hi, I'm {name}. Pick a model for me first. You can change it later in my details.": "Hallo, ich bin {name}. Wähle zuerst ein Modell für mich aus. Du kannst es später in meinen Details ändern.",
+@@ -17025,7 +17025,7 @@ var DE = {
+   "Pick a preset color or click the last swatch for a custom color.": "Wähle eine Farbe oder klicke auf das letzte Feld für eine eigene Farbe.",
    "Switch between Bubble and Flat layout, or adjust width below.": "Wechsle zwischen Blasen- und Flach-Layout oder passe unten die Breite an.",
    "Tune interface motion and Bot animation intensity here.": "Stelle hier Oberflächen-Bewegungen und Bot-Animationen ein.",
 -  "Click any provider row to expand it and enter your API key.": "Klicke auf einen Anbieter, um ihn zu öffnen und den API-Schlüssel einzugeben.",
 +  "Expand a provider to see its models.": "Öffne einen Anbieter, um seine Modelle zu sehen.",
    "Click here to add a custom OpenAI, Anthropic, or Gemini endpoint.": "Hier klicken, um einen eigenen OpenAI-, Anthropic- oder Gemini-Endpunkt hinzuzufügen.",
    "Click here to tune context windows, thinking levels, and model order.": "Hier klicken, um Kontextfenster, Denkstufen und Modellreihenfolge anzupassen.",
-@@ -13898,5 +13898,5 @@ var ZH = {
+   "Check the Bots whose model you want to switch together.": "Hake die Bots an, deren Modell du gemeinsam wechseln möchtest.",
+@@ -18796,7 +18796,7 @@ var ZH = {
+   "Switch to classic Agent mode": "切换到经典 Agent 模式",
    "Bot mode": "Bot 模式",
    "Switch": "切换",
 -  "Back to DS Bot": "返回 DS Bot",
 +  "Enter team mode": "进入团队模式",
    "{model} is not available anymore. Pick another model for me.": "{model} 已经不可用了。给我换一个模型吧。",
    "Hi, I'm {name}. I don't have a model yet. How do you want to set one up?": "你好，我是 {name}。我还没有可用的模型。你想怎么配置？",
-@@ -14478,5 +14478,5 @@ var ZH = {
+   "Hi, I'm {name}. Pick a model for me first. You can change it later in my details.": "你好，我是 {name}。先给我选一个模型吧，以后可以在我的详情里换。",
+@@ -19426,7 +19426,7 @@ var ZH = {
+   "Pick a preset color or click the last swatch for a custom color.": "选一个预设强调色，或点最后一个色块自定义。",
    "Switch between Bubble and Flat layout, or adjust width below.": "切换气泡/平铺排版，并在下方调节宽度。",
    "Tune interface motion and Bot animation intensity here.": "在这里调节界面动效和 Bot 动画幅度。",
 -  "Click any provider row to expand it and enter your API key.": "点击任意服务商展开面板，填入 API 密钥并保存。",
 +  "Expand a provider to see its models.": "展开服务商即可查看可用模型。",
    "Click here to add a custom OpenAI, Anthropic, or Gemini endpoint.": "点这里接入自定义的 OpenAI、Anthropic 或 Gemini 接口。",
    "Click here to tune context windows, thinking levels, and model order.": "点这里调整上下文长度、思考档位和模型排序。",
-@@ -26172,5 +26172,5 @@ function SignInHost({ entry, actions }) {
+   "Check the Bots whose model you want to switch together.": "勾选需要批量切换模型的 Bot。",
+@@ -38759,7 +38759,7 @@ function SignInHost({ entry, actions }) {
+     complete: close,
      useApiKey: () => {
        close();
 -      actions.openHarnessOnboarding("deepseek-official");
 +      actions.openSettings("models");
      }
    });
-@@ -28443,5 +28443,4 @@ function BotSettingsForm({ bot, roster, actions, run: run2 }) {
-       (0, import_react27.createElement)(Row, { label: t("Label"), hint: t("Optional. Shown under the name.") }, (0, import_react27.createElement)(InlineText, { label: t("Label"), value: bot.role, placeholder: t("Research, admin…"), maxLength: 24, onSave: (role) => save({ role }) }))
+ }
+@@ -42665,8 +42665,8 @@ function BotSettingsForm({ bot, roster, actions, run: run2 }) {
+       (0, import_react32.createElement)(Row, { label: t("Label"), hint: t("Optional. Shown under the name.") }, (0, import_react32.createElement)(InlineText, { label: t("Label"), value: bot.role, placeholder: t("Research, admin…"), maxLength: 24, onSave: (role) => save({ role }) }))
      ),
--    (0, import_react27.createElement)(RunModeCard, { bot, roster, actions, run: run2, Card: Card2 }),
-     (0, import_react27.createElement)(
-       Card2,
-@@ -34305,10 +34304,8 @@ function AccountLauncher({ seat = true, settingsOpen, actions }) {
+     (0, import_react32.createElement)(
+-      RunModeCard,
+-      { bot, roster, actions, run: run2, Card: Card2 },
++      Card2,
++      { title: t("Model") },
+       (0, import_react32.createElement)(
+         "div",
+         { className: "bt-set-row bt-bs-row" },
+@@ -50926,17 +50926,20 @@ function AccountLauncher({ seat = true, settingsOpen, actions }) {
+     [
        [t("Usage"), GaugeIcon, () => actions.openSettings("usage")],
        openModels ? [t("Models and API keys"), SlidersIcon, () => openModels()] : null,
 -      [t("Connectors"), ConnectorIcon, () => actions.openConnectors()],
-       [t("Automation tasks"), ClockIcon, () => actions.selectPanel("schedules")],
+       [t("Scheduled tasks"), ClockIcon, () => typeof actions.selectPanel === "function" ? actions.selectPanel("schedules") : actions.openSettings("schedules")],
        [t("Settings"), GearIcon, () => actions.openSettings("overview")]
 -    ].filter(Boolean),
 -    typeof actions.setSurface === "function" ? [[t("Classic Agent mode"), SwitchIcon, () => actions.setSurface("agent")]] : null
@@ -112,29 +144,31 @@ index 30e9d8f..040a587 100644
 +  ];
    if (signedIn) groups.push([[accountT("signOut"), SignOutIcon, askSignOut, void 0, true]]);
    else if (signedOut) groups.push([[t("Sign in to DeepSeek"), SignInIcon, () => actions.signIn()]]);
-@@ -34316,4 +34313,9 @@ function AccountLauncher({ seat = true, settingsOpen, actions }) {
-     import_react37.Fragment,
+   return (0, import_react47.createElement)(
+     import_react47.Fragment,
      null,
-+    typeof actions.setSurface === "function" ? (0, import_react37.createElement)(
++    typeof actions.setSurface === "function" ? (0, import_react47.createElement)(
 +      "button",
 +      { type: "button", className: "bt-account", title: t("Switch to classic Agent mode"), "aria-label": t("Switch to classic Agent mode"), onClick: () => actions.setSurface("agent") },
-+      (0, import_react37.createElement)("span", { className: "bt-you", "aria-hidden": true }, (0, import_react37.createElement)(ChevronLeftIcon))
++      (0, import_react47.createElement)("span", { className: "bt-you", "aria-hidden": true }, (0, import_react47.createElement)(ChevronLeftIcon))
 +    ) : null,
-     (0, import_react37.createElement)(
+     (0, import_react47.createElement)(
        "button",
-@@ -34486,9 +34488,9 @@ function BotReturn({ wide, useSurface, useRoster, actions }) {
+       { ref: button, type: "button", className: "bt-account", "aria-label": t("Account"), "aria-haspopup": "menu", "aria-expanded": open, onClick: toggle },
+@@ -51136,23 +51139,22 @@ function BotReturn({ wide, useSurface, useRoster, actions }) {
+   const ready = useRoster((value) => value.ready);
    useReportReady(mode === "agent" && ready);
    if (mode !== "agent") return null;
 -  const label = t("Back to DS Bot");
 +  const label = t("Enter team mode");
-   return (0, import_react37.createElement)(
+   return (0, import_react47.createElement)(
      "button",
      { type: "button", className: "bt-return", "aria-label": label, title: label, onClick: () => actions.setSurface("bot") },
--    (0, import_react37.createElement)(BotMark, { look: MAIN_LOOK, size: 20 }),
-+    (0, import_react37.createElement)(BotMark, { look: { shape: "pebbles", color: "blue" }, size: 22 }),
-     wide ? (0, import_react37.createElement)("span", { className: "bt-return-name" }, label) : null,
-     wide ? (0, import_react37.createElement)("span", { className: "bt-return-swap", "aria-hidden": true }, (0, import_react37.createElement)(SwitchIcon)) : null
-@@ -34496,11 +34498,10 @@ function BotReturn({ wide, useSurface, useRoster, actions }) {
+-    (0, import_react47.createElement)(BotMark, { look: MAIN_LOOK, size: 20 }),
++    (0, import_react47.createElement)(BotMark, { look: { shape: "pebbles", color: "blue" }, size: 22 }),
+     wide ? (0, import_react47.createElement)("span", { className: "bt-return-name" }, label) : null,
+     wide ? (0, import_react47.createElement)("span", { className: "bt-return-swap", "aria-hidden": true }, (0, import_react47.createElement)(SwitchIcon)) : null
+   );
  }
  var RETURN_CSS = `
 -.bt-return{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:0 14px;border:0;border-radius:999px;background:var(--bt-return-fill);color:inherit;font:inherit;font-size:14px;line-height:20px;cursor:pointer;transition:background-color .12s ease}
@@ -148,38 +182,44 @@ index 30e9d8f..040a587 100644
 +.bt-return .bt-mark{--bt-ink-blue:#2563EB}
  .bt-return-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .bt-return-swap{display:inline-flex;flex:none;line-height:0;opacity:.55}
-@@ -35033,7 +35034,5 @@ function CreateBot({ roster, actions, start, brief = "", onBack, canGoBack, onCr
-   const [library, setLibrary] = (0, import_react40.useState)(false);
-   const [name, setName] = (0, import_react40.useState)(start?.name ?? "");
--  const [mode, setMode] = (0, import_react40.useState)("model");
-   const [model, setModel] = (0, import_react40.useState)(() => startModel(roster));
--  const [agentModel, setAgentModel] = (0, import_react40.useState)("");
-   const [ownLook, setOwnLook] = (0, import_react40.useState)(false);
-   const [effort, setEffort] = (0, import_react40.useState)(void 0);
-@@ -35042,8 +35041,4 @@ function CreateBot({ roster, actions, start, brief = "", onBack, canGoBack, onCr
-   const fileRef = (0, import_react40.useRef)(null);
-   const frame2 = (0, import_react40.useRef)(null);
+ .bt-return-swap svg{width:16px;height:16px}
+@@ -51698,9 +51700,7 @@ function CreateBot({ roster, actions, start, brief = "", onBack, canGoBack, onCr
+   const [image, setImage] = (0, import_react50.useState)(null);
+   const [library, setLibrary] = (0, import_react50.useState)(false);
+   const [name, setName] = (0, import_react50.useState)(start?.name ?? "");
+-  const [mode, setMode] = (0, import_react50.useState)("model");
+   const [model, setModel] = (0, import_react50.useState)(() => startModel(roster));
+-  const [agentModel, setAgentModel] = (0, import_react50.useState)("");
+   const [ownLook, setOwnLook] = (0, import_react50.useState)(false);
+   const [effort, setEffort] = (0, import_react50.useState)(void 0);
+   const [agentPreset, setAgentPreset] = (0, import_react50.useState)(null);
+@@ -51708,22 +51708,18 @@ function CreateBot({ roster, actions, start, brief = "", onBack, canGoBack, onCr
+   const [busy, setBusy] = (0, import_react50.useState)(false);
+   const [error, setError] = (0, import_react50.useState)("");
+   const fileRef = (0, import_react50.useRef)(null);
 -  const localAgents = useLocalAgents(mode === "local");
 -  const [reading, readModels] = useAgentModels(actions);
 -  const local = mode === "local";
 -  const chosen = local ? agentModel : model;
    useEscape(onBack);
-   (0, import_react40.useEffect)(() => {
-@@ -35054,5 +35049,5 @@ function CreateBot({ roster, actions, start, brief = "", onBack, canGoBack, onCr
+   const fallbackName = freshBotName(roster, t("New Bot"));
+   const finalName = name.trim() || fallbackName;
    const clash = roster.bots.some((bot) => bot.name.toLowerCase() === finalName.toLowerCase());
    const problem = nameProblem(finalName);
 -  const blocked = busy || clash || Boolean(problem) || local && chosen === "";
 +  const blocked = busy || clash || Boolean(problem);
    const create = async () => {
      if (blocked) return;
-@@ -35060,5 +35055,5 @@ function CreateBot({ roster, actions, start, brief = "", onBack, canGoBack, onCr
+     setError("");
      setBusy(true);
      try {
--      const bot = await actions.createBot(createPayload({ name: finalName, look, image, model: chosen, effort: local ? void 0 : effort, brief, ownLook, sectionId: start?.sectionId }));
-+      const bot = await actions.createBot(createPayload({ name: finalName, look, image, model, effort, brief, ownLook, sectionId: start?.sectionId }));
+-      const bot = await actions.createBot(createPayload({ name: finalName, look, image, model: chosen, effort: local ? void 0 : effort, brief, agentPreset: local ? void 0 : agentPreset, ownLook, sectionId: start?.sectionId }));
++      const bot = await actions.createBot(createPayload({ name: finalName, look, image, model, effort, brief, agentPreset, ownLook, sectionId: start?.sectionId }));
        onCreated(bot);
      } catch (failure) {
-@@ -35072,14 +35067,8 @@ function CreateBot({ roster, actions, start, brief = "", onBack, canGoBack, onCr
+       setError(failure?.message ?? String(failure));
+@@ -51735,16 +51731,10 @@ function CreateBot({ roster, actions, start, brief = "", onBack, canGoBack, onCr
+     setError("");
      avatarImage(file).then(setImage, (failure) => setError(failure?.message ?? String(failure)));
    };
 -  const pickAgent = (agent) => {
@@ -189,50 +229,65 @@ index 30e9d8f..040a587 100644
 -  const worn = local && chosen !== "" && !ownLook ? agentAvatar(routeOf(chosen))?.image : void 0;
 -  const previewLook = image ? { ...look, image } : worn ? { ...look, image: worn } : look;
 +  const previewLook = image ? { ...look, image } : look;
-   const card = (0, import_react40.createElement)(
+   const card = (0, import_react50.createElement)(
      "div",
      { className: "bt-create-card" },
--    (0, import_react40.createElement)(RunModeSwitch, { mode, setMode }),
-     (0, import_react40.createElement)(
+-    (0, import_react50.createElement)(RunModeSwitch, { mode, setMode }),
+     (0, import_react50.createElement)(
        "div",
-@@ -35155,24 +35144,14 @@ function CreateBot({ roster, actions, start, brief = "", onBack, canGoBack, onCr
-       problem ? (0, import_react40.createElement)("span", { className: "bt-note bt-danger" }, hostText(problem)) : clash ? (0, import_react40.createElement)("span", { className: "bt-note bt-danger" }, t("A Bot named {name} already exists", { name: finalName })) : null
+       { className: "bt-create-preview" },
+@@ -51818,33 +51808,23 @@ function CreateBot({ roster, actions, start, brief = "", onBack, canGoBack, onCr
+       }),
+       problem ? (0, import_react50.createElement)("span", { className: "bt-note bt-danger" }, hostText(problem)) : clash ? (0, import_react50.createElement)("span", { className: "bt-note bt-danger" }, t("A Bot named {name} already exists", { name: finalName })) : null
      ),
--    local ? (0, import_react40.createElement)(
+-    local ? (0, import_react50.createElement)(
 -      "div",
 -      { className: "bt-field" },
--      (0, import_react40.createElement)("span", { className: "bt-field-label" }, t("Local agent")),
--      (0, import_react40.createElement)(CliList, { ...localAgents, selected: routeOf(chosen), onPick: pickAgent, actions })
+-      (0, import_react50.createElement)("span", { className: "bt-field-label" }, t("Local agent")),
+-      (0, import_react50.createElement)(CliList, { ...localAgents, selected: routeOf(chosen), onPick: pickAgent, actions })
 -    ) : null,
--    !local || chosen !== "" ? (0, import_react40.createElement)(
-+    (0, import_react40.createElement)(
+-    !local || chosen !== "" ? (0, import_react50.createElement)(
++    (0, import_react50.createElement)(
        "div",
        { className: "bt-field" },
--      (0, import_react40.createElement)("span", { className: "bt-field-label" }, t("Model"), local && reading ? (0, import_react40.createElement)(ReadingModels) : null),
--      (0, import_react40.createElement)(ModelMenu, { bot: { id: "new-bot", name: finalName, model: chosen || void 0, effort: local ? void 0 : effort }, roster, actions, wide: true, onPick: (ref) => {
+-      (0, import_react50.createElement)("span", { className: "bt-field-label" }, t("Model"), local && reading ? (0, import_react50.createElement)(ReadingModels) : null),
+-      (0, import_react50.createElement)(ModelMenu, { bot: { id: "new-bot", name: finalName, model: chosen || void 0, effort: local ? void 0 : effort }, roster, actions, wide: true, onPick: (ref) => {
 -        if (local) {
 -          setAgentModel(ref);
 -          return;
 -        }
-+      (0, import_react40.createElement)("span", { className: "bt-field-label" }, t("Model")),
-+      (0, import_react40.createElement)(ModelMenu, { bot: { id: "new-bot", name: finalName, model: model || void 0, effort }, roster, actions, wide: true, onPick: (ref) => {
++      (0, import_react50.createElement)("span", { className: "bt-field-label" }, t("Model")),
++      (0, import_react50.createElement)(ModelMenu, { bot: { id: "new-bot", name: finalName, model: model || void 0, effort }, roster, actions, wide: true, onPick: (ref) => {
          setModel(ref);
          setEffort(void 0);
        }, onPickEffort: (picked) => setEffort(picked ?? null) }),
--      (0, import_react40.createElement)("span", { className: "bt-note" }, chosen ? t("The Bot runs on this model. You can change it later in its details.") : modelsFor(roster.models).length > 0 ? t("Pick a model here, or the Bot asks for one in its chat.") : t("Add a provider and a model in DeepSeek Harness first, or pick one in the Bot's chat later."))
+-      (0, import_react50.createElement)("span", { className: "bt-note" }, chosen ? t("The Bot runs on this model. You can change it later in its details.") : modelsFor(roster.models).length > 0 ? t("Pick a model here, or the Bot asks for one in its chat.") : t("Add a provider and a model in DeepSeek Harness first, or pick one in the Bot's chat later."))
 -    ) : null,
-+      (0, import_react40.createElement)("span", { className: "bt-note" }, model ? t("The Bot runs on this model. You can change it later in its details.") : modelsFor(roster.models).length > 0 ? t("Pick a model here, or the Bot asks for one in its chat.") : t("Add a provider and a model in DeepSeek Harness first, or pick one in the Bot's chat later."))
+-    !local ? (0, import_react50.createElement)(
++      (0, import_react50.createElement)("span", { className: "bt-note" }, model ? t("The Bot runs on this model. You can change it later in its details.") : modelsFor(roster.models).length > 0 ? t("Pick a model here, or the Bot asks for one in its chat.") : t("Add a provider and a model in DeepSeek Harness first, or pick one in the Bot's chat later."))
 +    ),
-     error ? (0, import_react40.createElement)("div", { className: "bt-error", role: "alert", style: { padding: 0 } }, error) : null,
-     (0, import_react40.createElement)(
-@@ -40915,5 +40894,5 @@ var SECTION_TOURS = {
++    (0, import_react50.createElement)(
+       "div",
+       { className: "bt-field" },
+       (0, import_react50.createElement)("span", { className: "bt-field-label" }, t("Agent preset")),
+       (0, import_react50.createElement)(AgentPresetMenu, { value: agentPreset, presets, error: presetError, onPick: setAgentPreset, onRefresh: refreshPresets, wide: true }),
+       (0, import_react50.createElement)("span", { className: presetError ? "bt-note bt-danger" : "bt-note" }, presetError ? t("The preset list could not be loaded.") : agentPreset ? t("The Bot runs on the {name} agent preset.", { name: presetState(agentPreset, presets).name }) : t("The Bot runs on the default agent preset."))
+-    ) : null,
++    ),
+     error ? (0, import_react50.createElement)("div", { className: "bt-error", role: "alert", style: { padding: 0 } }, error) : null,
+     (0, import_react50.createElement)(
+       "div",
+@@ -61607,7 +61587,7 @@ var SECTION_TOURS = {
+     { target: "motion", title: "Motion", cue: "Tune interface motion and Bot animation intensity here." }
    ],
    models: [
 -    { target: "provider-list", title: "Providers", cue: "Click any provider row to expand it and enter your API key." },
 +    { target: "provider-list", title: "Providers", cue: "Expand a provider to see its models." },
      { target: "provider-add", title: "Add a provider", cue: "Click here to add a custom OpenAI, Anthropic, or Gemini endpoint." },
      { target: "provider-advanced", title: "Advanced settings", cue: "Click here to tune context windows, thinking levels, and model order.", optional: true }
-@@ -40923,13 +40902,4 @@ var SECTION_TOURS = {
+   ],
+@@ -61615,15 +61595,6 @@ var SECTION_TOURS = {
+     { target: "bm-list", title: "Select Bots", cue: "Check the Bots whose model you want to switch together." },
      { target: "bm-bar", title: "Choose a model", cue: 'Click "Select all" or pick a model here to apply it in one click.' }
    ],
 -  "local-agents": [
@@ -246,7 +301,9 @@ index 30e9d8f..040a587 100644
 -  ],
    bots: [
      { target: "main-bot", title: "Main Bot", cue: "Pick your primary Main Bot from this dropdown." },
-@@ -40953,19 +40923,4 @@ var SECTION_TOURS = {
+     { target: "new-bot", title: "New Bot", cue: 'Click "+ New Bot" to create a new team member.' },
+@@ -61645,21 +61616,6 @@ var SECTION_TOURS = {
+       }
      }
    ],
 -  connectors: [
@@ -260,13 +317,15 @@ index 30e9d8f..040a587 100644
 -    { target: "phone-pair", title: "Pair a phone", cue: 'Click "Turn on & pair" to show a one-time QR code, then scan it on your phone.' },
 -    { target: "phone-server", title: "Server", cue: 'Click "Edit" here only if you host your own relay server.' }
 -  ],
--  mcp: [
--    { target: "mcp-switch", title: "MCP access", cue: "Turn on this switch so other local agents can reach your Bots." },
--    { target: "mcp-add", title: "Add a client", cue: 'Enter a client name, click "Create token", then pick allowed Bots below.' }
+-  api: [
+-    { target: "api-switch", title: "Enable local API server", cue: "Turn on this switch so other local agents can reach your Bots." },
+-    { target: "api-add", title: "Access tokens", cue: 'Click "New token", then choose the allowed targets and scopes before creating it.' }
 -  ],
    computer: [
      { target: "comp-switch", title: "Computer use", cue: "Turn on this switch and grant system permissions when prompted." },
-@@ -40987,12 +40942,11 @@ var SECTION_TOURS = {
+     { target: "comp-bots", title: "Bots", cue: "Pick how each Bot may control the computer from its dropdown." }
+@@ -61679,14 +61635,13 @@ var SECTION_TOURS = {
+   ]
  };
  var hasSectionTour = (page) => Object.hasOwn(SECTION_TOURS, page);
 -function stepsForTour(mode, { hasProviders = true, hasAdvancedModels = false } = {}) {
@@ -282,38 +341,43 @@ index 30e9d8f..040a587 100644
 +      { page: "appearance", target: "theme-grid", title: "Appearance", cue: SECTION_TOURS.appearance[0].cue }
      ];
    }
-@@ -41091,8 +41045,8 @@ function placeCard(spot, cardW, cardH) {
-   return { left: Math.round(maxLeft), top: Math.round(maxTop) };
- }
--function SettingsTour({ tour, currentPage, dialogRef, hasProviders, hasAdvancedModels, onNavigate, onDismiss }) {
-+function SettingsTour({ tour, currentPage, dialogRef, hasAdvancedModels, onNavigate, onDismiss }) {
-   const steps = (0, import_react54.useMemo)(
--    () => tour ? stepsForTour(tour.mode, { hasProviders, hasAdvancedModels }) : [],
--    [tour?.mode, hasProviders, hasAdvancedModels]
-+    () => tour ? stepsForTour(tour.mode, { hasAdvancedModels }) : [],
-+    [tour?.mode, hasAdvancedModels]
-   );
-   const tourKey = tour ? `${tour.mode}:${tour.nonce}` : "";
-@@ -41634,10 +41588,8 @@ var SEARCH_ENTRIES = [
+   const steps = SECTION_TOURS[mode] ?? [];
+@@ -63240,31 +63195,23 @@ var SEARCH_ENTRIES = [
+   { id: "locations", label: "Locations", group: "General", page: "general", icon: "general", keywords: "team workspace data location folder path 目录 位置 文件夹 总工作区 数据位置" },
    { id: "memory", label: "Memory", group: "General", page: "general", icon: "general", expandAdvanced: true, keywords: "bring up related memory group bot team memory size recall limits 记忆 上限 召回 自动召回" },
    { id: "background", label: "Background work", group: "General", page: "general", icon: "general", expandAdvanced: true, keywords: "background commands after seconds timeout 后台 命令 超时 秒" },
--  { id: "mode", label: "Classic Agent mode", group: "General", page: "general", icon: "general", expandAdvanced: true, requiresSurface: true, keywords: "bot mode agent mode surface 经典模式 切换" },
-   { id: "appearance", label: "Appearance", group: "Appearance", page: "appearance", icon: "appearance", keywords: "theme accent color dark light font size 主题 强调色 颜色 深色 浅色 字体 字号" },
+-  { id: "mode", label: "Classic Agent mode", group: "General", page: "general", icon: "general", requiresSurface: true, keywords: "bot mode agent mode surface 经典模式 切换" },
+   { id: "shortcuts", label: "Keyboard shortcuts", group: "General", page: "shortcuts", icon: "shortcuts", keywords: "shortcut hotkey keybind keyboard browser inbox switch bot mode 快捷键 热键 按键 绑定 浏览器 经典模式 收件箱 切换" },
+   { id: "appearance", label: "Appearance", group: "Appearance", page: "appearance", icon: "appearance", keywords: "theme accent color dark light font size background material mica vibrancy corners density stylesheet css 主题 强调色 颜色 深色 浅色 字体 字号 背景 材质 窗口材质 圆角 密度 样式表" },
    { id: "layout", label: "Message layout", group: "Appearance", page: "appearance", icon: "appearance", keywords: "bubble flat text bubble width text width show thinking 气泡 平铺 宽度 气泡宽度 正文宽度 显示思考过程 思考" },
    { id: "motion", label: "Motion", group: "Appearance", page: "appearance", icon: "appearance", keywords: "interface motion bot animation quiet normal lively full reduced 界面动效 动画 安静 正常 活泼" },
    { id: "models", label: "Providers", group: "Models", page: "models", icon: "models", keywords: "api key openai anthropic gemini deepseek 模型 服务商 密钥" },
 -  { id: "local-agents", label: "Local agents", group: "Models", page: "local-agents", icon: "local-agents", keywords: "cli claude codex antigravity acp 本地 代理" },
    { id: "bot-models", label: "Bot models", group: "Models", page: "bot-models", icon: "bot-models", keywords: "batch switch models 批量 切换 模型" },
-   { id: "deepseek-services", label: "DeepSeek services", group: "Models", page: "deepseek-services", icon: "deepseek-services", keywords: "ocr tts asr speech voice dictation document 识图 语音 朗读 听写 文档" },
-@@ -41654,6 +41606,5 @@ var SEARCH_ENTRIES = [
+-  { id: "deepseek-services", label: "DeepSeek services", group: "Models", page: "deepseek-services", icon: "deepseek-services", keywords: "ocr tts asr speech voice dictation document 识图 语音 朗读 听写 文档" },
+   { id: "bots", label: "Bots", group: "Team", page: "bots", icon: "bots", keywords: "main bot create private 主bot 新建 隐私" },
+   { id: "groups", label: "Group chats", group: "Team", page: "groups", icon: "groups", keywords: "room members admin 群聊 群组 成员" },
+   { id: "schedules", label: "Scheduled tasks", group: "Team", page: "schedules", icon: "schedules", keywords: "cron timer automation 定时任务 周期" },
+-  { id: "connectors", label: "Connectors", group: "Connect", page: "connectors", icon: "connectors", keywords: "github mail email notion figma linear slack 连接器 邮箱 应用" },
+-  { id: "im", label: "IM", group: "Connect", page: "im", icon: "im", keywords: "wechat weixin feishu dingtalk wecom qq telegram discord slack 微信 飞书 钉钉 企微 聊天软件" },
+-  { id: "phone", label: "Phone", group: "Connect", page: "phone", icon: "phone", keywords: "mobile app qr relay android ios remote 手机 二维码 远控 配对" },
+-  { id: "api", label: "API", group: "Connect", page: "api", icon: "api", keywords: "token port client external agent mcp api 端口 令牌" },
+   { id: "computer", label: "Computer use", group: "Tools", page: "computer", icon: "computer", keywords: "screen accessibility mouse keyboard desktop 电脑操控 屏幕 辅助功能" },
+   { id: "browser", label: "Browser", group: "Tools", page: "browser", icon: "browser", keywords: "grants site web interactive cookies import login 浏览器 权限 网站 导入 登录" },
+   { id: "capabilities", label: "Capabilities", group: "Tools", page: "capabilities", icon: "capabilities", keywords: "shared mcp skill pack 能力 技能 包" },
    { id: "secrets", label: "Secrets", group: "Tools", page: "secrets", icon: "secrets", keywords: "encrypt passphrase password keys 密钥 加密 口令" },
+   { id: "plugins", label: "Plugins", group: "Plugins", page: "plugins", icon: "plugins", keywords: "plugin extension browser ego playwright mcp registry catalog web search shell bash agent loop 插件 扩展 浏览器 市场 仓库 网页搜索 命令执行 运行" },
    { id: "usage", label: "Usage", group: "Usage", page: "usage", icon: "usage", keywords: "tokens cost stats chart 用量 统计 消耗" },
--  { id: "about", label: "About DS Bot", group: "About DS Bot", page: "about", icon: "about", keywords: "version update release github guide walkthrough 关于 版本 更新 引导" },
+-  { id: "about", label: "About DS Bot", group: "About DS Bot", page: "about", icon: "about", keywords: "version update auto-update automatic release github guide walkthrough 关于 版本 更新 自动更新 引导" },
+-  { id: "privacy", label: "Privacy", group: "About DS Bot", page: "privacy", icon: "privacy", keywords: "telemetry analytics usage crash bug error log dsh session log opt out 隐私 遥测 统计 崩溃 错误 日志 数据 关闭" },
 -  { id: "feedback", label: "Feedback", group: "About DS Bot", page: "feedback", icon: "feedback", keywords: "bug error log diagnostics issue 反馈 报错 日志 诊断" }
++  { id: "privacy", label: "Privacy", group: "Privacy", page: "privacy", icon: "privacy", keywords: "telemetry analytics usage crash bug error log dsh session log opt out 隐私 遥测 统计 崩溃 错误 日志 数据 关闭" },
 +  { id: "feedback", label: "Feedback", group: "Feedback", page: "feedback", icon: "feedback", keywords: "bug error log diagnostics issue 反馈 报错 日志 诊断" }
  ];
- var matches2 = (haystack, tokens) => tokens.every((token) => haystack.includes(token));
-@@ -41995,11 +41946,4 @@ function Tiles({ roster, actions, icons, view, hasProviders, narrow }) {
+ var DSH_KEYWORDS = {
+   account: "account profile login sign in sync 账户 账号 登录 个人资料",
+@@ -63640,13 +63587,6 @@ function Tiles({ roster, actions, icons, view, hasProviders, narrow }) {
+   const keyless = uniq((view?.providers ?? []).filter((provider) => provider.key && !provider.key.configured && usersOf(provider, roster).length > 0).map((provider) => provider.name));
    const providers = uniq(usable.map((entry) => entry.providerName ?? entry.ref.split("/")[0])).filter((name) => !keyless.includes(name));
    const local = (roster.bots ?? []).filter((bot) => isLocalRoute(modelRefOf(bot))).length;
 -  const connectors = roster.connectors ?? {};
@@ -325,91 +389,81 @@ index 30e9d8f..040a587 100644
 -  const connected = mail.length + apps.length + im.length + (phoneOnline ? 1 : 0);
    const capabilities = roster.capabilities ?? [];
    const secrets = roster.secrets ?? [];
-@@ -42019,12 +41963,4 @@ function Tiles({ roster, actions, icons, view, hasProviders, narrow }) {
-       local > 0 ? (0, import_react57.createElement)(Chip, null, t("Local {count}", { count: local })) : null
+   const tasks = (schedules?.tasks ?? []).filter((task) => task.status === "active");
+@@ -63664,14 +63604,6 @@ function Tiles({ roster, actions, icons, view, hasProviders, narrow }) {
+       keyless.map((name) => (0, import_react75.createElement)(Chip, { key: `k:${name}`, tone: "warn" }, name)),
+       local > 0 ? (0, import_react75.createElement)(Chip, null, t("Local {count}", { count: local })) : null
      ),
--    (0, import_react57.createElement)(
+-    (0, import_react75.createElement)(
 -      Tile,
 -      { icon: icons.connectors, title: t("Connect"), onOpen: () => actions.openSettings("connectors"), value: connected, unit: t("connected") },
--      phone.on ? (0, import_react57.createElement)(Chip, { tone: phoneOnline ? "ok" : null }, t("Phone")) : null,
--      uniq(im.map((conn) => t(platformOf(conn.platform).name))).slice(0, 2).map((name) => (0, import_react57.createElement)(Chip, { key: `im:${name}` }, name)),
--      apps.slice(0, 2).map((app) => (0, import_react57.createElement)(Chip, { key: app.id }, app.name)),
--      mail.length > 0 ? (0, import_react57.createElement)(Chip, null, t("Mailbox")) : null
+-      phone.on ? (0, import_react75.createElement)(Chip, { tone: phoneOnline ? "ok" : null }, t("Phone")) : null,
+-      uniq(im.map((conn) => t(platformOf(conn.platform).name))).slice(0, 2).map((name) => (0, import_react75.createElement)(Chip, { key: `im:${name}` }, name)),
+-      apps.slice(0, 2).map((app) => (0, import_react75.createElement)(Chip, { key: app.id }, app.name)),
+-      mail.length > 0 ? (0, import_react75.createElement)(Chip, null, t("Mailbox")) : null
 -    ),
-     (0, import_react57.createElement)(
+     (0, import_react75.createElement)(
        Tile,
-@@ -42106,5 +42042,5 @@ var NAV_GROUPS = [
+       { icon: icons.capabilities, title: t("Tools"), onOpen: () => actions.openSettings("computer"), value: capabilities.length, unit: t("capabilities") },
+@@ -63751,7 +63683,7 @@ var NAV_GROUPS = [
+     id: "models",
      label: "Models",
      icon: "models",
 -    pages: [["models", "Providers"], ["local-agents", "Local agents"], ["bot-models", "Bot models"], ["deepseek-services", "DeepSeek services"]],
 +    pages: [["models", "Providers"], ["bot-models", "Bot models"], ["deepseek-services", "DeepSeek services"]],
      section: "main"
    },
-@@ -42132,9 +42068,9 @@ var NAV_GROUPS = [
-   { id: "usage", label: "Usage", icon: "usage", pages: [["usage", "Usage"]], section: "main" },
    {
--    id: "about",
--    label: "About DS Bot",
--    icon: "about",
--    pages: [["about", "About DS Bot"], ["feedback", "Feedback"]],
+@@ -63781,8 +63713,8 @@ var NAV_GROUPS = [
+     id: "about",
+     label: "About DS Bot",
+     icon: "about",
+-    pages: [["about", "About"], ["privacy", "Privacy"], ["feedback", "Feedback"]],
 -    section: "last"
-+    id: "feedback",
-+    label: "Feedback",
-+    icon: "feedback",
-+    pages: [["feedback", "Feedback"]],
++    pages: [["privacy", "Privacy"], ["feedback", "Feedback"]],
 +    section: "contextual"
    }
  ];
-@@ -42429,5 +42365,5 @@ function GeneralPage({ roster, actions, run: run2, dsh, openAdvanced = 0 }) {
-     if (openAdvanced) setAdvancedOpen(true);
-   }, [openAdvanced]);
--  const advancedSummary = [t("Memory"), t("Background work"), actions.setSurface && !inAgentMode ? t("Classic Agent mode") : null].filter(Boolean).join(" · ");
-+  const advancedSummary = [t("Memory"), t("Background work")].join(" · ");
-   return [
-     // In Agent mode, keep the way back to Bot mode visible at the top.
-@@ -42500,5 +42436,4 @@ function GeneralPage({ roster, actions, run: run2, dsh, openAdvanced = 0 }) {
-           (0, import_react58.createElement)(SecondsField, { label: t("Background commands after (seconds)"), value: prefs.backgroundAfterSec ?? BACKGROUND_AFTER_SEC, save: (backgroundAfterSec) => run2(actions.setPrefs({ backgroundAfterSec })) })
-         ),
--        actions.setSurface && !inAgentMode ? (0, import_react58.createElement)(SetRow, { key: "classic", label: t("Classic Agent mode") }, (0, import_react58.createElement)("button", { type: "button", className: "bt-soft bt-soft-sm", onClick: () => actions.setSurface("agent") }, t("Switch"))) : null,
-         ...more.map((id) => dshItem(dsh, id))
-       ] : null
-@@ -42748,11 +42683,10 @@ function SettingsDialog({ page, id, roster, actions, useUpdate, leaving = false,
+ var GROUP_ALIASES = { team: "bots", connect: "connectors", tools: "computer", guide: "overview" };
+@@ -64231,14 +64163,13 @@ function SettingsDialog({ page, id, roster, actions, useUpdate, leaving = false,
+     return false;
    });
    const hasProviders = actions.providers !== void 0;
 -  const hasServices = actions.deepseekServices !== void 0;
    const hasSurface = typeof actions.setSurface === "function";
--  const pageAvailable = (key) => (key !== "models" || actions.providers !== void 0) && (key !== "deepseek-services" || actions.deepseekServices !== void 0);
-+  const pageAvailable = (key) => (key !== "models" || actions.providers !== void 0) && !["deepseek-services", "connectors", "im", "phone", "mcp"].includes(key);
-   const groups = (0, import_react58.useMemo)(() => NAV_GROUPS.map((group) => ({
+   const ownWindow = dsh?.ownWindow ?? dsh === void 0;
+-  const pageAvailable = (key) => (key !== "models" || actions.providers !== void 0) && (key !== "deepseek-services" || actions.deepseekServices !== void 0) && (key !== "shortcuts" || ownWindow);
++  const pageAvailable = (key) => (key !== "models" || actions.providers !== void 0) && !["deepseek-services", "local-agents", "connectors", "im", "phone", "mcp", "api", "about"].includes(key) && (key !== "shortcuts" || ownWindow);
+   const groups = (0, import_react76.useMemo)(() => NAV_GROUPS.map((group) => ({
      ...group,
      pages: group.pages.filter(([key]) => pageAvailable(key))
--  })).filter((group) => group.pages.length > 0), [hasProviders, hasServices]);
-+  })).filter((group) => group.pages.length > 0), [hasProviders]);
+-  })).filter((group) => group.pages.length > 0), [hasProviders, hasServices, ownWindow]);
++  })).filter((group) => group.pages.length > 0), [hasProviders, ownWindow]);
    const extra = dshPages(dsh);
-   const resolvedPage = GROUP_ALIASES[page] ?? (page === "models" && !hasProviders ? "bot-models" : page);
-@@ -42913,6 +42847,6 @@ function SettingsDialog({ page, id, roster, actions, useUpdate, leaving = false,
+   const [rawSectionId, rawSubTarget] = typeof id === "string" && (page === "dsh" || page === "plugins") ? id.split(":", 2) : [id, void 0];
+   const legacyEnginePlugins = page === "dsh" && rawSectionId === "plugins" && hasSection(dsh, "plugins");
+@@ -64418,8 +64349,8 @@ function SettingsDialog({ page, id, roster, actions, useUpdate, leaving = false,
+   const topGroups = groups.filter((group) => group.section === "top");
    const mainGroups = groups.filter((group) => group.section === "main");
    const lastGroups = groups.filter((group) => group.section === "last");
--  const guideKey = parts ? activePart : shown;
+-  const guideKey = activePart ?? shown;
 -  const showSectionGuide = !section && depth === 0 && !usageFocus && hasSectionTour(guideKey);
-+  const guideKey = atHome ? "full" : parts ? activePart : shown;
++  const guideKey = shown === "overview" ? "full" : activePart ?? shown;
 +  const showSectionGuide = !section && depth === 0 && !usageFocus && (guideKey === "full" || hasSectionTour(guideKey));
    const homeGroups = [
      { key: "main", items: mainGroups.map((group) => ({ key: group.id, label: t(group.label), iconKey: group.icon, page: group.pages[0][0] })) },
-@@ -42924,6 +42858,4 @@ function SettingsDialog({ page, id, roster, actions, useUpdate, leaving = false,
+     extra.length > 0 ? { key: "engine", items: extra.map((row) => ({ key: `dsh:${row.id}`, label: row.label, icon: (0, import_react76.createElement)("span", { className: "bt-settings-icon" }, dshIcon(row, 16, false)), page: "dsh", id: row.id })) } : null,
+@@ -64433,8 +64364,6 @@ function SettingsDialog({ page, id, roster, actions, useUpdate, leaving = false,
+         return (0, import_react76.createElement)(ShortcutsPage, { roster, actions, surfaceMode: dsh?.surfaceMode ?? "bot", Section: SetSection, Row: SetRow });
        case "models":
-         return (0, import_react58.createElement)(ProvidersPage, { actions, run: run2, roster, Section: SetSection, advanced: hasSection(dsh, "models") ? () => actions.openSettings("models", "advanced") : null });
+         return (0, import_react76.createElement)(ProvidersPage, { actions, run: run2, roster, Section: SetSection, advanced: hasSection(dsh, "models") ? () => actions.openSettings("models", "advanced") : null });
 -      case "local-agents":
--        return (0, import_react58.createElement)(LocalAgentsPage, { run: run2, Section: SetSection, Row: SetRow });
+-        return (0, import_react76.createElement)(LocalAgentsPage, { run: run2, Section: SetSection, Row: SetRow });
        // A preset opens the page afresh each time search offers it.
        case "bot-models":
-@@ -43114,5 +43046,4 @@ function SettingsDialog({ page, id, roster, actions, useUpdate, leaving = false,
-         currentPage: shown,
-         dialogRef,
--        hasProviders,
-         hasAdvancedModels: hasSection(dsh, "models"),
-         onNavigate: navigateForTour,
-@@ -45762,7 +45693,7 @@
+         return (0, import_react76.createElement)(BotModelsPage, { key: request("bot-models")?.key ?? "bot-models", roster, actions, run: run2, Section: SetSection, preset: request("bot-models")?.id ?? null });
+@@ -68338,9 +68267,9 @@ function freePriority(entries2, { priority, key, id }) {
+ }
  function readMode(storage = globalThis.localStorage) {
    try {
 -    return storage.getItem(STORAGE.surface) === "agent" ? "agent" : "bot";
@@ -419,7 +473,11 @@ index 30e9d8f..040a587 100644
 +    return "agent";
    }
  }
-@@ -52912,5 +52843,5 @@ function apply(ctx) {
+ function writeMode(mode, storage = globalThis.localStorage) {
+@@ -75578,9 +75507,9 @@ function apply(ctx) {
+   let sidebarSaved = readSidebar();
+   const sidebarPref = createSource(sidebarSaved.pref);
+   const frame3 = createSource({ viewport: typeof window === "undefined" ? 0 : window.innerWidth, sidebarWidth: sidebarSaved.width, collapsedWidth: 0, collapsed: false });
 -  const surface = createSource({ mode: readMode(), plain: false });
 +  const enteredFromWelcome = () => document.documentElement.hasAttribute("data-dsh-entered-from-welcome");
 +  const surface = createSource({ mode: enteredFromWelcome() ? "agent" : readMode(), plain: false });
@@ -427,14 +485,46 @@ index 30e9d8f..040a587 100644
 -  let settingsShell = null;
    let agentSessionCache = /* @__PURE__ */ new Set();
    try {
-@@ -52985,5 +52915,5 @@ function apply(ctx) {
-   const pull = async () => {
+     agentSessionCache = new Set(JSON.parse(localStorage.getItem(STORAGE.agentSessions) ?? "[]"));
+@@ -75657,7 +75586,7 @@ function apply(ctx) {
      const order = ++pulls;
      const known = roster.getSnapshot();
--    const value = await call("state", { since: known.revision, models: known.modelsKey ?? "", live: liveKey, locale: language() });
-+    const value = await call("state", { since: known.revision, models: known.modelsKey ?? "", live: liveKey, locale: language(), bootstrap: surface.getSnapshot().mode === "bot" });
-     if (order < applied) return;
-@@ -53375,11 +53305,9 @@ function apply(ctx) {
+     const since = avatarIncomplete ? -1 : known.revision;
+-    const value = await call("state", { since, models: known.modelsKey ?? "", live: liveKey, locale: language(), avatars: "ref" });
++    const value = await call("state", { since, models: known.modelsKey ?? "", live: liveKey, locale: language(), avatars: "ref", bootstrap: surface.getSnapshot().mode === "bot" });
+     if (order < applied) return false;
+     applied = order;
+     const prevLiveKey = liveKey;
+@@ -75787,26 +75716,4 @@ function apply(ctx) {
+   }, "ds-bot: roster poll");
+   const update = createSource({ available: false, phase: "idle" });
+-  let wakeUpdate = () => {
+-  };
+-  ctx.effect(() => {
+-    let stopped = false;
+-    let timer2;
+-    const loop2 = async () => {
+-      clearTimeout(timer2);
+-      if (stopped) return;
+-      const value = await call("update-check", { fresh: false }).catch(() => null);
+-      if (stopped) return;
+-      if (value) update.set((previous) => ({ ...value, app: previous.app, ownApp: previous.ownApp }));
+-      timer2 = setTimeout(loop2, value?.phase === "installing" || value?.dsh?.phase === "installing" ? 2e3 : 60 * 6e4);
+-    };
+-    wakeUpdate = loop2;
+-    void loop2();
+-    return () => {
+-      stopped = true;
+-      clearTimeout(timer2);
+-      wakeUpdate = () => {
+-      };
+-    };
+-  }, "ds-bot: update check");
+   const appUpdates = window.dshDesktop?.protocolVersion === 1 ? window.dshDesktop.updates ?? null : null;
+   if (appUpdates?.status && appUpdates.subscribe) {
+@@ -76137,13 +76044,11 @@ function apply(ctx) {
+     }
+   };
    const ensureBotHome = () => {
 -    if (roster.getSnapshot().ready) homeToMainBot();
 +    if (roster.getSnapshot().mainBotId) homeToMainBot();
@@ -450,15 +540,37 @@ index 30e9d8f..040a587 100644
      }
    };
    const actions = {
-@@ -53626,5 +53556,4 @@ function apply(ctx) {
-   actions.openPlugins = () => ctx.get("pluginNavigation")?.openList();
+@@ -76464,7 +76369,6 @@ function apply(ctx) {
+   actions.hasPlugins = () => true;
+   actions.openPlugins = (focus = null) => actions.openSettings("plugins", focus);
    actions.speech = () => ctx.get("remote.speech") ?? void 0;
 -  actions.openHarnessOnboarding = (id) => settingsShell?.openOnboarding(id);
    actions.voiceSetup = (providerId) => {
      const navigation = ctx.get("pluginNavigation");
-@@ -53760,13 +53689,5 @@ function apply(ctx) {
-   const hostDrawsUserText = typeof ctx.uiConversation.userText?.register === "function";
-   ctx.effect(() => installCommandActions(ctx, { roster, actions }), "ds-bot: bot command actions");
+     if (navigation !== void 0) return { navigate: () => navigation.openBundle(VOICE_BUNDLE) };
+@@ -76484,11 +76388,9 @@ function apply(ctx) {
+   actions.installUpdate = async () => {
+     const value = await call("update-install");
+     update.set((previous) => ({ ...previous, ...value }));
+-    wakeUpdate();
+   };
+   actions.installDshUpdate = async () => {
+     const dsh = await call("dsh-update-install");
+     update.set((previous) => ({ ...previous, dsh }));
+-    wakeUpdate();
+   };
+   actions.openAppUpdates = async (verified) => {
+@@ -76499,6 +76401,5 @@ function apply(ctx) {
+   actions.checkUpdate = async () => {
+     const value = await call("update-check", { fresh: true });
+     update.set((previous) => ({ ...value, app: previous.app, ownApp: previous.ownApp }));
+-    wakeUpdate();
+   };
+   actions.checkOwnApp = async () => {
+@@ -76672,15 +76573,6 @@ function apply(ctx) {
+       }
+     }), "ds-bot: bot shortcuts");
+   });
 -  ctx.effect(() => {
 -    const offStyles = installCompiledStyles(SETTINGS_SHELL_CSS, "settings-shell");
 -    settingsShell = installSettingsShell(ctx, { face, actions, ui, held: settingsShellHeld });
@@ -468,15 +580,30 @@ index 30e9d8f..040a587 100644
 -      offStyles();
 -    };
 -  }, "ds-bot: settings shell");
-+  // NovaFlow owns sidebar.settings. Team mode supplies its launcher and settings overlay.
    const queueFace = (sessionId) => ({
      ...face(),
-@@ -54030,3 +53952,4 @@
+     updateQueue: async (itemId, action) => await ctx.sessions.binding(sessionId)?.session?.updateQueue(itemId, action) ?? { ok: false },
+@@ -77004,14 +76896,11 @@ function apply(ctx) {
+     () => installFrameWatch(frame3),
+     () => installFrameSync(),
      () => installTheme(),
 +    () => shadow("conversation.hero.frame", { id: "novaflow-prompt-presets", priority: BOT_PRIORITY }, ({ children }) => children),
-     () => shadow("sidebar.workspaces", { priority: BOT_PRIORITY, inject: face }, TeamSidebar),
+     () => shadow("sidebar.workspaces", { priority: BOT_PRIORITY, inject: () => ({ actions, hooks: { ...face().hooks, botCompletions } }) }, TeamSidebar),
      () => shadow("sidebar.brand.mark", { priority: BOT_PRIORITY }, BrandMark),
-@@ -54197,2 +54119,12 @@
+     () => shadow("sidebar.brand.name", { priority: BOT_PRIORITY }, BrandName),
+-    () => shadow("sidebar.footer.action", { id: "bot-account", order: -200, inject: face }, FooterAccount),
+-    () => shadow("settings.trigger", { priority: BOT_PRIORITY }, YouAvatar),
+-    // The whale wins the seat over a shell account plugin's own launcher (the
+-    // Desktop's "··· More"), which comes back in Agent mode.
+-    () => shadow("settings.launcher", { priority: BOT_PRIORITY, inject: face }, AccountLauncher),
++    () => shadow("settings.launcher", { priority: BOT_PRIORITY }, () => null),
+     () => shadow("shell.overlay", { id: "bot-computer", order: 40, inject: face }, ComputerIndicator),
+     () => shadow("shell.overlay", { id: "bot", order: 50, inject: face }, Overlays),
+     () => shadow("shell.overlay", { id: "bot-signin", order: 55, inject: face }, DeepSeekSignIn),
+@@ -77210,6 +77099,16 @@ function apply(ctx) {
+     unread: botCompletions,
+     ui
+   }), "ds-bot: sidebar completions");
 +  ctx.effect(() => {
 +    const enterStandard = () => {
 +      document.documentElement.removeAttribute("data-dsh-entered-from-welcome");
@@ -489,48 +616,95 @@ index 30e9d8f..040a587 100644
 +  });
    ctx.effect(() => {
      const groups = surfaceGroups({ shell: installShell, conversation: installConversation }, {
+       onError: (_group, error) => actions.reportError(new Error(t("Bot mode could not be set up here: {error}", { error: error?.message ?? String(error) })), "surface")
 diff --git a/cordis.patch.yml b/cordis.patch.yml
-index 84eda6f..9c9dabf 100644
+index d897bf9..9d16334 100644
 --- a/cordis.patch.yml
 +++ b/cordis.patch.yml
-@@ -18,8 +18,2 @@
+@@ -4,6 +4,7 @@
+     - id: bot
+       name: ds-bot
+       config:
++        updateCheck: false
+         codeMode:
+           enabled: false
+     # Web search with the current conversation route's own key, else a keyless
+@@ -10,10 +11,6 @@
+     # results-page fallback (see README "Web search").
+     - id: web-search-auto
+       name: ds-bot/web-search
+-    # Web fetch with browser-compatible headers, safe cross-origin redirects,
+-    # and an isolated browser fallback for WAF-protected or JS-rendered pages.
+-    - id: web-fetch-auto
+-      name: ds-bot/web-fetch
+ 
+ # A config override replaces the whole entry config, so searchProvider and
+ # fetchProvider are both stated. A profile patch that names another
+@@ -23,10 +20,4 @@
+ - id: web
+   config:
      searchProvider: auto
-     fetchProvider: http
+-    fetchProvider: auto
 -
 -# DS Bot's settings shell holds the sidebar's settings seat (src/client/settings-shell.js)
 -# and draws DSH's settings pages in DS Bot's Settings dialog. Only the entry that declares
 -# the seat's child slots may render them, so DSH's own shell stays off.
 -- id: ui-settings-general
 -  disabled: true
++    fetchProvider: http
 diff --git a/index.js b/index.js
-index 3caae66..f86598b 100644
+index 404d687..5a695ea 100644
 --- a/index.js
 +++ b/index.js
-@@ -57,5 +57,4 @@ import * as goalSkills from './src/host/goal-skills.js'
+@@ -4,7 +4,6 @@
+ import { join } from 'node:path'
+ import { installSocketTosGuard } from './src/host/socket-tos-guard.js'
+ import * as diagnostics from './src/host/diagnostics.js'
+-import * as branding from './src/host/branding.js'
+ import * as telemetry from './src/host/telemetry.js'
+ import * as store from './src/host/store.js'
+ import * as contextRuntime from './src/host/context-runtime.js'
+@@ -75,7 +74,6 @@ import * as goalSkills from './src/host/goal-skills.js'
+ import * as maintenanceSkills from './src/host/maintenance-skills.js'
  import * as issueReport from './src/host/issue-report.js'
  import * as manualSkills from './src/host/manual-skills.js'
 -import * as localAgents from './src/host/local-agents/index.js'
+ import { installBotCodeMode } from './src/host/bot-code-mode.js'
  import * as deepseekServices from './src/host/deepseek-services.js'
  
-@@ -69,5 +68,5 @@ export { name, inject } from './src/host/entry.js'
+@@ -90,7 +88,7 @@ export { name, inject } from './src/host/entry.js'
  // usage meters model requests after every listener that rewrites them. privacy checks a
  // call before the hooks of tools do, so a closed call never reaches a card they show.
--const MODULES = [diagnostics, store, ledger, models, providers, permissions, turns, steer, handoffs, requests, delivery, roster, folders, privacy, agents, prompt, timeContext, tools, issueReport, deepseekServices, chatIndex, groups, goals, agentCommands, tasks, approvals, resume, memory, parts, botTasks, changes, images, avatarLibrary, secrets, connectors, capabilities, learning, schedules, browser, browserPlugins, computer, usage, update, dshUpdate, thinking, mobile, feed, phone, mcpServer, im, channel, remote, officeSkills, goalSkills, manualSkills, localAgents]
-+const MODULES = [diagnostics, store, ledger, models, providers, permissions, turns, steer, handoffs, requests, delivery, roster, folders, privacy, agents, prompt, timeContext, tools, issueReport, deepseekServices, chatIndex, groups, goals, agentCommands, tasks, approvals, resume, memory, parts, botTasks, changes, images, avatarLibrary, secrets, connectors, capabilities, learning, schedules, browser, browserPlugins, computer, usage, update, dshUpdate, thinking, mobile, feed, phone, mcpServer, im, channel, remote, officeSkills, goalSkills, manualSkills]
+ // extraFolders answers an approval ahead of approvals, which would show it to the user.
+-const MODULES = [diagnostics, branding, store, contextRuntime, ledger, coordination, models, providers, permissions, turns, steer, handoffs, requests, delivery, roster, folders, privacy, agents, prompt, timeContext, tools, issueReport, deepseekServices, chatIndex, groups, goals, agentCommands, tasks, approvals, extraFolders, resume, memory, parts, botTasks, changes, images, avatarLibrary, appearance, secrets, connectors, capabilities, plugins, learning, schedules, browser, browserPlugins, computer, inbox, usage, update, releaseNotes, dshUpdate, telemetry, thinking, mobile, sessionControls, feed, fonts, sessionFollow, jobs, workspacePanel, engineSettings, messageFeedback, phone, im, externalApi, channel, remote, officeSkills, goalSkills, maintenanceSkills, manualSkills, localAgents]
++const MODULES = [diagnostics, store, contextRuntime, ledger, coordination, models, providers, permissions, turns, steer, handoffs, requests, delivery, roster, folders, privacy, agents, prompt, timeContext, tools, issueReport, deepseekServices, chatIndex, groups, goals, agentCommands, tasks, approvals, extraFolders, resume, memory, parts, botTasks, changes, images, avatarLibrary, appearance, secrets, connectors, capabilities, plugins, learning, schedules, browser, browserPlugins, computer, inbox, usage, update, releaseNotes, dshUpdate, telemetry, thinking, mobile, sessionControls, feed, fonts, sessionFollow, jobs, workspacePanel, engineSettings, messageFeedback, phone, im, externalApi, channel, remote, officeSkills, goalSkills, maintenanceSkills, manualSkills]
  
  export function apply(ctx, config = {}) {
+   ctx.effect(() => installSocketTosGuard(), 'ds-bot: socket type of service')
 diff --git a/src/host/channel.js b/src/host/channel.js
-index c911d2b..55f0e52 100644
+index 789ce7d..973d932 100644
 --- a/src/host/channel.js
 +++ b/src/host/channel.js
-@@ -266,5 +266,5 @@ export function install(rt) {
+@@ -266,7 +266,7 @@ export function install(rt) {
+     // True once until the user confirms or declines the telemetry privacy notice.
+     telemetryPrompt: rt.telemetry?.shouldPromptNotice?.() === true,
+     // Release notes state for local windows (excluded from remote/relay payloads).
+-    releaseNotes: rt.releaseNotesView?.() ?? null,
++    releaseNotes: null,
+   })
+   // The live fields' sources are spread across the host with no single change
+   // counter, so the serialized answer itself is the detector: a poll whose `live`
+@@ -466,7 +466,7 @@ export function install(rt) {
+       switch (endpoint) {
          case 'state': {
            if (typeof body.locale === 'string' && /^[a-z]{2,3}(-[\w-]+)?$/i.test(body.locale)) uiLocale = body.locale
 -          if (readOnly === undefined) await rt.bootstrap()
 +          if (readOnly === undefined) await rt.bootstrap(body.bootstrap !== false)
            await rt.catalog()
            await rt.loadSecrets()
-@@ -837,12 +837,4 @@ export function install(rt) {
+           const answer = liveAnswer()
+@@ -1206,17 +1206,6 @@ export function install(rt) {
+         case 'im-login-wait':
            await rt.load()
            return ok(await rt.imEndpoint(endpoint, body))
 -        case 'local-agents':
@@ -539,54 +713,69 @@ index c911d2b..55f0e52 100644
 -        case 'local-agent-add':
 -        case 'local-agent-update':
 -        case 'local-agent-remove':
+-        case 'local-agent-profile-add':
+-        case 'local-agent-profile-update':
+-        case 'local-agent-profile-remove':
 -          await rt.load()
 -          return ok(await rt.localAgentsEndpoint(endpoint, body))
-         case 'bot-stop-task': {
+         case 'bot-move-to-background': {
            await rt.load()
+           const botId = typeof body.botId === 'string' && body.botId !== ''
 diff --git a/src/host/folders.js b/src/host/folders.js
-index c8a55ac..f1d06d1 100644
+index a97c3e3..6ca1c3a 100644
 --- a/src/host/folders.js
 +++ b/src/host/folders.js
-@@ -143,5 +143,5 @@ export function install(rt) {
+@@ -147,7 +147,7 @@ export function install(rt) {
+     if (path === await realTeam()) return path
      const clash = await rt.privateClash(path)
      if (clash) throw new Error(`${text} is in or around the folder of ${clash.name}, a private Bot, so it cannot be the team workspace`)
 -    const workspace = await ctx.workspaceRegistry.resolveByPath(path) ?? await ctx.workspaceRegistry.create(path, 'DS Bot')
 +    const workspace = await ctx.workspaceRegistry.resolveByPath(path) ?? await ctx.workspaceRegistry.create(path, '团队工作区')
      state.workspaceId = workspace.id
      await rt.save()
+     return path
 diff --git a/src/host/prompt.js b/src/host/prompt.js
-index 0c42154..d7887af 100644
+index 1185a19..4dca57e 100644
 --- a/src/host/prompt.js
 +++ b/src/host/prompt.js
-@@ -25,5 +25,5 @@ const TEAM_RULES = [
+@@ -27,7 +27,7 @@ const TEAM_RULES = [
+   '- web_search results say which search backend answered. If web_search fails, never guess URLs or present pages you remember as search results: use a browser tool if you have one, otherwise tell the user that search is unavailable and the reason it gave.',
    '- A file the user attaches reaches you as a saved path, and the read tool opens text files only. A PDF, scanned or not, opens through the office skill: load it, then look at the pages with office_render (or the office-render skill when the catalog offers that instead). If that cannot run here, for example because your model does not accept images, say so and tell the user what to send instead; never answer only that the file cannot be read.',
    '- Your conversations are long-lived. When one grows long, either its older messages are condensed in place into a summary you wrote (a "[Checkpoint N]" message), or it moves on to a fresh part that opens with a handoff note you wrote and your latest messages (a "[Handoff · part N]" message). What leaves your working context stays saved. When you need the exact earlier wording or a detail the summary or note does not show in full (a full path, a figure, every item of a complete list or a final summary), call read_own_chat with words to look for, or with part N to read the note that closed an earlier part; never fill such a detail in from memory. Each line it returns starts with an anchor such as [part 2 #1234 · 10-08 14:22]; pass the anchor as around to read what was said around it.',
 -  '- For multi-step or slow work in your own chat or a group chat, call task_start to run it in a background task while the chat stays free. Pass follow-ups with task_send, stop one with task_stop, inspect with task_list, and read long results with task_read. Slow shell commands move to background jobs on their own after the configured wait. On local CLI agents, a background task starts a separate CLI session with a recent summary (use workdir for a separate folder or worktree when editing files).',
 +  '- For multi-step or slow work in your own chat or a group chat, call task_start to run it in a background task while the chat stays free. Pass follow-ups with task_send, stop one with task_stop, inspect with task_list, and read long results with task_read. Slow shell commands move to background jobs on their own after the configured wait.',
    `- Load the ds-bot-manual skill when the user asks how to use or configure DS Bot, what it can do, or wants a tour, and before changing DS Bot settings yourself; if you have no skill loader, use your read tool to open ${JSON.stringify(join(manualDirectory(), 'SKILL.md'))} and its linked references directly. Read the relevant references and respect their user-only controls and approvals.`,
    '- Reply in the user\'s language.',
+ ].join('\n')
 diff --git a/src/host/providers.js b/src/host/providers.js
-index 129e66e..68a426a 100644
+index d5c5649..bae903a 100644
 --- a/src/host/providers.js
 +++ b/src/host/providers.js
-@@ -230,4 +230,5 @@ export function install(rt) {
+@@ -278,6 +278,7 @@ export function install(rt) {
+     const providers = []
      const addable = []
      for (const entry of ctx.llm.listConfigurableProviders()) {
 +      if (entry.provider === 'deepseek-official') continue
        const profile = profileOf(entry, map)
        if (entry.settingsNs === PI_AI && profile === undefined) {
+         if (entry.declared !== true) addable.push({ id: entry.provider, name: entry.displayName })
 diff --git a/src/host/roster.js b/src/host/roster.js
-index b3dada3..98fe8c5 100644
+index 655db7b..f3f5581 100644
 --- a/src/host/roster.js
 +++ b/src/host/roster.js
-@@ -66,5 +66,5 @@ export function install(rt) {
+@@ -74,7 +74,7 @@ export function install(rt) {
+     }
      const path = rt.defaultTeamFolder()
      await mkdir(path, { recursive: true })
 -    const workspace = await ctx.workspaceRegistry.resolveByPath(path) ?? await ctx.workspaceRegistry.create(path, 'DS Bot')
 +    const workspace = await ctx.workspaceRegistry.resolveByPath(path) ?? await ctx.workspaceRegistry.create(path, '团队工作区')
      state.workspaceId = workspace.id
      await rt.save()
-@@ -1032,4 +1032,10 @@ export function install(rt) {
+     return workspace.id
+@@ -1341,10 +1341,16 @@ export function install(rt) {
+     }
+   }
+ 
 -  async function bootstrap() {
 +  async function bootstrap(createMain = true) {
      await rt.load()
@@ -594,27 +783,33 @@ index b3dada3..98fe8c5 100644
 +      const workspace = state.workspaceId && ctx.workspaceRegistry.get(state.workspaceId)
 +      if (workspace?.title === 'DS Bot') await workspace.setTitle('团队工作区')
 +      state.novaflowWorkspaceTitleMigrated = true
-+      await rt.save()
++      if (workspace) await rt.save()
 +    }
      void rt.syncModels()
 -    if (state.mainBotIds.some(id => rt.botOf(id))) return
 +    if (!createMain || state.mainBotIds.some(id => rt.botOf(id))) return
+     // Brand-new installs with no persisted team record the current version silently
+     // so first-run onboarding is not interrupted by an upgrade release-notes dialog.
+     if (!rt.hasExistingTeamData?.() && state.lastSeenVersion === undefined) {
 diff --git a/src/host/skills/ds-bot-manual/SKILL.md b/src/host/skills/ds-bot-manual/SKILL.md
-index ed9e0e1..338b9b8 100644
+index 46eb156..8b54f06 100644
 --- a/src/host/skills/ds-bot-manual/SKILL.md
 +++ b/src/host/skills/ds-bot-manual/SKILL.md
-@@ -20,5 +20,5 @@ Read the relevant reference before answering or changing a setting. This manual
+@@ -21,7 +21,7 @@ Settings paths in the references often abbreviate to a page name. See the [setti
+ 
  Every Bot can change its own supported profile settings with `update_bot`, manage its own memory, and use the tools it has been granted. A Main Bot can create Bots and change other Bots. Group administration has separate rules; being a member is not the same as being the admin.
  
 -Only the user deletes Bots, changes Main Bot status, switches between DS Bot models and local agent CLIs, changes privacy or permission controls, authorizes accounts, and grants computer access. A Main Bot is not exempt from user approval. Folder changes can require approval. Local MCP commands need user permission before they run. Browser actions and computer applications have their own approval boundaries.
 +Only the user deletes Bots, changes Main Bot status, changes privacy or permission controls, authorizes accounts, and grants computer access. A Main Bot is not exempt from user approval. Folder changes can require approval. Local MCP commands need user permission before they run. Browser actions and computer applications have their own approval boundaries.
  
  ## Index
+ 
 diff --git a/src/host/skills/ds-bot-manual/references/bots.md b/src/host/skills/ds-bot-manual/references/bots.md
-index 07318f0..c836818 100644
+index 4a72542..c4b923d 100644
 --- a/src/host/skills/ds-bot-manual/references/bots.md
 +++ b/src/host/skills/ds-bot-manual/references/bots.md
-@@ -11,15 +11,12 @@ Call `list_bots` to inspect the team. Call `update_bot` without bot to change yo
+@@ -12,16 +12,13 @@ Call `list_bots` to inspect the team. Call `update_bot` without bot to change yo
+ 
  Only a Main Bot can call `create_bot` or change another Bot with `update_bot`. Check for duplicates first. Do not invent a model preference: pass model or effort when the user names one. Only the user deletes a Bot or changes Main Bot status. There can be several Main Bots.
  
 -## Private Bots and local agents
@@ -635,15 +830,17 @@ diff --git a/src/host/skills/ds-bot-manual/references/capabilities.md b/src/host
 index c2f1025..dd7e43e 100644
 --- a/src/host/skills/ds-bot-manual/references/capabilities.md
 +++ b/src/host/skills/ds-bot-manual/references/capabilities.md
-@@ -13,5 +13,5 @@ Keep credentials out of definitions. In MCP env or headers use the saved-secret
+@@ -12,7 +12,7 @@ Keep credentials out of definitions. In MCP env or headers use the saved-secret
+ 
  ## Connectors and mail
  
 -Open **Settings → Connectors** to connect accounts or add a custom server. Bot details have **Connectors** controls for each Bot. `list_connectors` shows the catalog, connection status and availability to you. `request_connector` asks the user to connect a service with a card in your own chat; it is not a group-chat sign-in tool. Wait for the user's result instead of retrying. User sign-in and per-Bot access controls are not bypassed by Main Bot rights.
 +For shared MCP servers, open team **Settings → Tools → Capabilities**. Bot details have **Connectors** controls for each Bot. `list_connectors` shows the catalog, connection status and availability to you. `request_connector` asks the user to connect a service with a card in your own chat; it is not a group-chat sign-in tool. Wait for the user's result instead of retrying. User sign-in and per-Bot access controls are not bypassed by Main Bot rights.
  
  Connected remote servers can have **Read-only** enabled. It exposes only tools marked read-only by the server. Unmarked tools count as writes. Default mailbox sends need user confirmation; configured send rules may allow direct sending, but private Bots still require confirmation. Check the current tool catalog for service-specific and mail tools: these depend on connected accounts.
+ 
 diff --git a/src/host/skills/ds-bot-manual/references/getting-started.md b/src/host/skills/ds-bot-manual/references/getting-started.md
-index c836548..044b354 100644
+index b6a7690..044b354 100644
 --- a/src/host/skills/ds-bot-manual/references/getting-started.md
 +++ b/src/host/skills/ds-bot-manual/references/getting-started.md
 @@ -1,24 +1,9 @@
@@ -668,7 +865,7 @@ index c836548..044b354 100644
 -
 -## Bot help and authority
 -
--Call `list_bots` before proposing a new team. A Main Bot can call `create_bot` and `create_group`. Ordinary Bots can explain setup or ask a Main Bot with `message_bot`. Installing the app, importing a team and supplying model credentials are user steps, not Bot tools. Do not ask for API keys in chat.
+-Call `list_bots` before proposing a new team. A Main Bot can call `create_bot` and `create_group`. Ordinary Bots can explain setup or ask a Main Bot with `delegate_work`. Installing the app, importing a team and supplying model credentials are user steps, not Bot tools. Do not ask for API keys in chat.
 -
 -## Common problems
 -
@@ -679,36 +876,42 @@ index c836548..044b354 100644
 -Sources: root README.md (Install, Setup, Main bot); docs/vision.md; docs/plans/2026-10-16-desktop-app.md; src/client/settings.js; src/host/tools.js.
 +Call `list_bots` before proposing a new team. A Main Bot can call `create_bot` and `create_group`. A regular Bot can explain setup or ask a Main Bot through `message_bot`. Never ask for API keys in chat.
 diff --git a/src/host/skills/ds-bot-manual/references/models.md b/src/host/skills/ds-bot-manual/references/models.md
-index 33267bb..58c6541 100644
+index 820c5d8..58c6541 100644
 --- a/src/host/skills/ds-bot-manual/references/models.md
 +++ b/src/host/skills/ds-bot-manual/references/models.md
-@@ -1,9 +1,9 @@
+@@ -1,20 +1,16 @@
  # Models, providers and thinking
  
 -A provider supplies model access. Each DS Bot-model Bot has its own model and optional thinking level. Switching a model is different from signing in to a provider or switching to a local agent CLI.
+-
+-Each Bot's profile is its own saved configuration, not a separate DSH installation profile. Model Bots use DSH's model service and agent loop; local agents use the CLI's model access and tools. Memory review, handoffs, the context steward, image readings, side chats and browser_task call the model service outside the agent loop. Web search/fetch and DeepSeek OCR, TTS and ASR also make direct service requests: do not tell users every request goes through DSH model routing.
 +A provider supplies model access. Each Bot has its own model and optional thinking level.
  
  ## Steps
  
--1. The user opens **Settings → Models** to configure provider access.
+-1. The user opens **Settings → Models → Providers** to configure provider access.
 +1. NovaFlow supplies the signed-in account’s models. In team **Settings → Models → Providers**, expand a provider to see its models. For new Bots choose **General → Default model**.
  2. Open **Settings → Bots**, select the Bot, then **Model** to choose its model and supported thinking level.
  3. Use **Settings → Bot models** to review model choices across the team. **Settings → Usage** shows usage information.
-@@ -11,5 +11,5 @@ A provider supplies model access. Each DS Bot-model Bot has its own model and op
+ 
+-In the standalone desktop app, the user can open **OpenAI** (or select it under **Add a provider → Known provider**) and choose **Sign in with ChatGPT** to use their ChatGPT plan without an OpenAI API key. This requires OS-backed secure storage. If prompted, choose **Enable plan usage**, then select a model from **ChatGPT (plan)** for the Bot. The user can refresh models or sign out from that provider row.
+-
  Call `list_bot_models` for exact provider/model refs and supported thinking levels for models in use. Call `list_bots` to see the current assignment. Use `update_bot` with model or effort only for the user's requested choice. An empty effort returns to the model's default. Every Bot can change itself; a Main Bot can change another Bot.
  
 -For `create_bot`, if the user has not named a model, leave model out. The host chooses a usable team default or the creator's model. Do not silently select a more expensive model. Only the user moves a Bot between DS Bot models and a local CLI. Provider credentials, account sign-in and global provider setup are user-controlled UI work; there is no general Bot provider-settings tool described here.
 +For `create_bot`, if the user has not named a model, leave model out. The host chooses a usable team default or the creator's model. Do not silently select a more expensive model. Provider credentials, account sign-in and global provider setup are user-controlled UI work.
  
  ## Problems
-@@ -19,5 +19,4 @@ For `create_bot`, if the user has not named a model, leave model out. The host c
+ 
+@@ -22,6 +18,5 @@ For `create_bot`, if the user has not named a model, leave model out. The host c
+ - Missing credentials are not fixed by repeating the same request. Ask the user to configure the provider securely.
  - Thinking levels differ by model. Do not send an unsupported effort value.
  - Changing models does not give a text-only model image support. Explain when a screenshot or scanned document needs an image-capable model.
 -- Local agents use the CLI's own model access and tool behavior. Check **Local agents**, not just the shared model list.
  
  Sources: README.md (Bot, Local agents); src/host/tools.js (list_bot_models, create_bot, update_bot); src/client/settings.js, bot-models-page.js, bot-settings.js; docs/plans/2026-11-13-bot-models.md.
 diff --git a/src/host/skills/ds-bot-manual/references/remote-access.md b/src/host/skills/ds-bot-manual/references/remote-access.md
-index d0e7a19..77dbb5d 100644
+index 8417714..77dbb5d 100644
 --- a/src/host/skills/ds-bot-manual/references/remote-access.md
 +++ b/src/host/skills/ds-bot-manual/references/remote-access.md
 @@ -1,28 +1,7 @@
@@ -721,8 +924,8 @@ index d0e7a19..77dbb5d 100644
 -## Phone and browser pairing
 +On supported setup pages, use **新接入账号的对话对象** before pairing. **独立** uses an independent conversation. **团队：<Bot name>** uses a member of the current team. On Feishu or Weixin, QR pairing binds the verified owner's private chat to the selected Bot. For manual setup or other channels, confirm the private chat from **对话对象** beside the connected account. Send a private message first if no conversation is listed, then refresh.
  
--1. On the computer open **Settings → Phone**.
--2. Enable phone access. Under **Show a QR code**, choose **Show** and scan it with the phone app.
+-1. On the computer open **Settings → Connect → Phone**.
+-2. Enable phone access. Under **Pair a phone**, choose **Show QR code** (or **Turn on & pair** while offline) and scan it with the phone app.
 -3. Review paired devices under **Phones**. Use **Remove** to revoke one.
 -
 -For browser remote, show a pairing code and use **Open in a browser** or **Copy browser link**. The Relay Server must serve the exported mobile web build. Use HTTPS/WSS outside localhost. Browser remote is preview functionality; its relay deployment must support the web page before the link works.
@@ -733,7 +936,7 @@ index d0e7a19..77dbb5d 100644
 -
 -## IM platforms
 -
--Open **Settings → IM** to configure supported messaging-platform connections. Use the platform choices and setup fields actually shown there; do not assume every chat platform is supported. Account credentials and pairing are user UI work, not Main Bot powers. IM carries messages to the existing team; it is not a new OS sandbox or permission grant.
+-Open **Settings → Connect → IM** to configure supported messaging-platform connections. Use the platform choices and setup fields actually shown there; do not assume every chat platform is supported. Account credentials and pairing are user UI work, not Main Bot powers. IM carries messages to the existing team; it is not a new OS sandbox or permission grant.
 -
 -## Problems
 -
@@ -745,60 +948,91 @@ index d0e7a19..77dbb5d 100644
 -Sources: README.md (Browser remote); src/client/phone-page.js, phone-browser.js, im-page.js; docs/plans/2026-10-24-mobile-app.md; docs/plans/2026-11-04-im.md; docs/plans/2026-11-17-web-remote.md.
 +Account authorization and pairing are user actions. Keep pairing material and credentials out of chat. Existing account bindings can be reviewed and released from the account's **对话对象** page.
 diff --git a/src/host/skills/ds-bot-manual/references/settings.md b/src/host/skills/ds-bot-manual/references/settings.md
-index 4ba872d..27a131e 100644
+index 6d809bb..27a131e 100644
 --- a/src/host/skills/ds-bot-manual/references/settings.md
 +++ b/src/host/skills/ds-bot-manual/references/settings.md
-@@ -1,5 +1,5 @@
+@@ -1,34 +1,24 @@
  # Settings reference
  
--Open **Settings** from the sidebar. The English page labels below are the DS Bot pages. DSH and other plugins can add more pages. A page's presence does not mean every service on it is available on this host.
+-Open **Settings** from the sidebar. Settings opens on **Overview** and groups domains in the left rail; multi-part domains scroll as one page with top anchor links, and Settings search (⌘K / Ctrl+K) jumps straight to any setting, Bot, group chat or model. Other references abbreviate paths to the page name. DSH and other plugins can add more pages. A page's presence does not mean every service on it is available on this host.
 +In team mode, open the round settings button in the lower-left corner. Replay the first-use guide from **Overview → Guide**. The round back button to the left of Settings returns to the standard sidebar, where **连接手机** opens IM setup. The English page labels below are the DS Bot pages. DSH and other plugins can add more pages. A page's presence does not mean every service on it is available on this host.
  
  | Page | Use it for | Who configures it |
-@@ -7,13 +7,8 @@ Open **Settings** from the sidebar. The English page labels below are the DS Bot
- | General | General and interface preferences | User |
- | Models | Provider and model setup | User |
--| Local agents | Installed agent CLI setup | User |
- | Bots | Bot profile, model, folder, instructions, memory and access | User; supported profile fields also via Bot tools |
- | Bot models | Team model assignments | User; supported individual assignments also via Bot tools |
- | Group chats | Group membership and settings | User; Main Bot or group admin via supported tools |
--| Connectors | Service accounts, custom servers and mail | User sign-in; Bot can request a connection |
--| IM | Messaging platform connections | User |
--| Phone | Phone access, pairing and paired-device revocation | User |
- | Capabilities | Shared MCP servers, skills and packs | User or Bot; local commands require user approval |
--| DeepSeek services | DeepSeek service configuration | User |
- | Browser | Browser access information and website action grants | User |
- | Computer use | Provider status and computer access | User |
-@@ -21,6 +16,4 @@ Open **Settings** from the sidebar. The English page labels below are the DS Bot
- | Usage | Usage information | User reads |
- | Secrets | Credentials, scope and optional encryption | User; Bot can request credentials securely |
--| Feedback | Report a problem | User |
--| About DS Bot | Application information | User reads |
+ | --- | --- | --- |
+-| Overview | Attention banners, team summary, 7-day usage and quick cards for every area | User reads; missing keys can be fixed in place |
+-| General | Language, input, new-Bot defaults, locations, memory limits and background command timeout | User |
+-| Appearance | Theme, accent, live preview, message layout, interface motion and Bot animation | User |
+-| Models → Providers | Provider and model setup | User |
+-| Models → Local agents | Installed agent CLI setup | User |
+-| Models → Bot models | Team model assignments and batch switching | User; supported individual assignments also via Bot tools |
+-| Models → DeepSeek services | Independent DeepSeek OCR, TTS and dictation | User |
+-| Team → Bots | Bot profile, model, folder, instructions, memory, privacy and access | User; supported profile fields also via Bot tools |
+-| Team → Group chats | Group membership and settings | User; Main Bot or group admin via supported tools (folder and sidebar-section changes are Main Bot only) |
+-| Team → Scheduled tasks | Scheduled prompts for Bots and groups | User; available schedule tools for a Bot's own chat |
+-| Connect → Connectors | Service accounts, custom servers and mail | User sign-in; Bot can request a connection |
+-| Connect → IM | Messaging platform connections | User |
+-| Connect → Phone | Phone and browser remote access, pairing and device revocation | User |
+-| Connect → API | Unified local API gateway (`/v1/*`, `/mcp`, optional OpenAI compat) and scoped tokens | User |
+-| Tools → Computer use | Provider status and computer access | User |
+-| Tools → Browser | Browser access information and website action grants | User |
+-| Tools → Capabilities | Shared MCP servers, skills and feature packs (Always / Catalog / Off per Bot) | User or Bot; local commands require user approval |
+-| Tools → Secrets | Credentials, scope and optional encryption at rest | User; Bot can request credentials securely |
+-| Usage | Token usage by time, Bot and model | User reads |
+-| About DS Bot | Application version, updates and links | User reads |
+-| About DS Bot → Feedback | Report a problem and export diagnostics | User |
++| General | General and interface preferences | User |
++| Models | Provider and model setup | User |
++| Bots | Bot profile, model, folder, instructions, memory and access | User; supported profile fields also via Bot tools |
++| Bot models | Team model assignments | User; supported individual assignments also via Bot tools |
++| Group chats | Group membership and settings | User; Main Bot or group admin via supported tools |
++| Capabilities | Shared MCP servers, skills and packs | User or Bot; local commands require user approval |
++| Browser | Browser access information and website action grants | User |
++| Computer use | Provider status and computer access | User |
++| Scheduled tasks | Scheduled prompts for Bots and groups | User; available schedule tools for a Bot's own chat |
++| Usage | Usage information | User reads |
++| Secrets | Credentials, scope and optional encryption | User; Bot can request credentials securely |
  
  ## Bot configuration map
+ 
+-Use `list_bots` before changing the team. `update_bot` supports own profile settings and Main Bot edits to others. `create_bot` and `create_group` require a Main Bot. `update_group` requires group-admin or Main Bot rights. `list_bot_models` discovers valid model choices. `list_capabilities`, `save_capability`, `attach_capability`, `detach_capability` and `delete_capability` manage capability definitions and attachments subject to their rights; `use_pack` and `drop_pack` load or unload catalog feature packs for the current session. `request_connector` and `request_secret` request user input; they do not supply it.
++Use `list_bots` before changing the team. `update_bot` supports own profile settings and Main Bot edits to others. `create_bot` and `create_group` require a Main Bot. `update_group` requires group-admin or Main Bot rights. `list_bot_models` discovers valid model choices. `list_capabilities`, `save_capability`, `attach_capability`, `detach_capability` and `delete_capability` manage capability definitions and attachments subject to their rights. `request_connector` and `request_secret` request user input; they do not supply it.
+ 
+ For any setting not exposed by these supported tools, explain the UI steps. Do not rewrite the application's state store or DSH installation. A successful tool result should name the changed object; a pending card is not success. Recheck the resulting team or capability state when available.
+ 
+@@ -36,4 +26,4 @@ For any setting not exposed by these supported tools, explain the UI steps. Do n
+ 
+ The UI may be translated. These are the English source labels, not a promise that the user's current language shows English. Plugin-provided pages can differ from the standalone app. If a page or option is missing, ask which host/version is running and inspect its current capabilities rather than inventing a menu.
+ 
+-Sources: src/client/settings.js (NAV_GROUPS), settings-overview.js, settings-palette.js, bot-settings.js; src/host/tools.js, connectors/index.js, secrets.js, api/index.js.
++Sources: src/client/settings.js (SETTINGS_PAGES), settings-shell.js, bot-settings.js; src/host/tools.js, connectors/index.js, secrets.js.
 diff --git a/src/host/skills/ds-bot-manual/references/troubleshooting.md b/src/host/skills/ds-bot-manual/references/troubleshooting.md
 index c38d5de..e12d9ce 100644
 --- a/src/host/skills/ds-bot-manual/references/troubleshooting.md
 +++ b/src/host/skills/ds-bot-manual/references/troubleshooting.md
-@@ -25,5 +25,5 @@ An error such as GLIBC_2.27 not found while loading libghostty-vt.so comes from
+@@ -24,7 +24,7 @@ An error such as GLIBC_2.27 not found while loading libghostty-vt.so comes from
+ 
  - A read-only browser cannot click. Review **Settings → Browser → Browser access**.
  - Browser profiles do not share logins between Bots. Payments require user handoff.
 -- Browser remote needs a Relay Server serving the web build. Sensitive actions need the phone app or computer.
 +- For phone conversations open **连接手机** in the standard NovaFlow sidebar. Check the channel account and its selected conversation partner.
  - An old fact outside active context is not necessarily lost. Call `read_own_chat`, `read_group_chat` or `bot_recall` as appropriate.
  - Approval denial is not a transient failure. Do not retry through a different tool.
+ 
 diff --git a/src/host/store.js b/src/host/store.js
-index 5839b17..125ee53 100644
+index b2a7ee4..adbb088 100644
 --- a/src/host/store.js
 +++ b/src/host/store.js
-@@ -10,5 +10,5 @@ import { homeLock } from './home-lock.js'
+@@ -10,7 +10,7 @@ import { replaceFile } from './files.js'
+ import { homeLock } from './home-lock.js'
  import { currentColor, headOf, normalize, unquote } from './text.js'
  import { isActiveTask } from './threads.js'
 -import { AMBIGUOUS_OLD_ROUTES, legacyRoute } from './local-agents/engines.js'
 +import { AMBIGUOUS_OLD_ROUTES, isLocalAgentRoute, legacyRoute } from './local-agents/engines.js'
+ import { cleanSemver } from '../shared/semver.js'
  
  // A table read that sees only the keys the table holds itself. Ids that come from
-@@ -242,4 +242,12 @@ export function install(rt) {
+@@ -494,6 +494,14 @@ export function install(rt) {
+       foldedOpenParts = true
      }
      if (migrateLocalRoutes(state)) migrated = true
 +    for (const bot of Object.values(state.bots)) {
@@ -811,14 +1045,25 @@ index 5839b17..125ee53 100644
 +    }
      // A team from before several Main Bots were allowed names a single one.
      if (!Array.isArray(state.mainBotIds)) state.mainBotIds = []
+     if ('mainBotId' in state) {
 diff --git a/src/host/tools.js b/src/host/tools.js
-index 0b9ee2b..896d1e9 100644
+index 34eb7fb..2167923 100644
 --- a/src/host/tools.js
 +++ b/src/host/tools.js
-@@ -496,5 +496,5 @@ export function install(rt) {
+@@ -1104,7 +1104,7 @@ export function install(rt) {
+       instructions: { type: 'string', description: 'Replacement instructions' },
        color: { type: 'string', description: `One of ${[...COLORS, ...EXTRA_COLORS].join(', ')}` },
        avatar: { ...AVATAR_PARAM, description: `${AVATAR_PARAM.description} An empty string removes the photo and shows the Bot's character again.` },
 -      model: { type: 'string', description: 'Move the Bot to another model, as provider/model or a model id. It stays on what it runs on: only the user moves a Bot between DS Bot models and a local agent CLI, or between two CLIs, in its settings.' },
 +      model: { type: 'string', description: 'Move the Bot to an available provider/model or model id from list_bot_models.' },
        effort: { type: 'string', description: 'Thinking level for the Bot\'s model, as list_bot_models shows; an empty string returns to the model\'s default' },
        work_dir: { ...WORK_DIR_PARAM, description: `${WORK_DIR_PARAM.description}; an empty string returns it to the team workspace` },
+       extra_dirs: EXTRA_DIRS_PARAM,
+@@ -2482,6 +2482,7 @@ export function install(rt) {
+     let changed = false
+     const tools = options.tools.map((tool) => {
+       if (!tool.name?.startsWith('mcp__') || tool.parameters === undefined) return tool
++      if (tool.name.startsWith('mcp__jianying__')) return tool
+       let entry = plainSchemas.get(tool.parameters)
+       if (entry === undefined) {
+         const plain = plainToolSchema(tool.parameters)

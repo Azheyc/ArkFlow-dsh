@@ -2,6 +2,10 @@
   disabled: true
 - id: ui-account-notifications
   disabled: true
+- id: ui-settings-plugins
+  disabled: true
+- id: ui-settings-plugin-inventory
+  disabled: true
 - id: ui-settings-models
   config:
     hiddenProviders: [deepseek-official, deepseek-account]

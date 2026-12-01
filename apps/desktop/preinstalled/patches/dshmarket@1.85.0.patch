@@ -1,8 +1,24 @@
 diff --git a/client/client.js b/client/client.js
-index 3f6a5ff12b..3de3127df6 100644
+index faede24..d99ed14 100644
 --- a/client/client.js
 +++ b/client/client.js
-@@ -16878,7 +16878,7 @@ window.__ModuleLoader__.load({ id: "dshmarket", factory: (require) => {
+@@ -13009,13 +13009,13 @@ window.__ModuleLoader__.load({ id: "dshmarket", factory: (require) => {
+ 		//#region src/client/sponsored-plugins.ts
+ 		const today = () => (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+ 		const keyOf = (value) => value.trim().toLowerCase().replace(/\.git$/, "").replace(/\/+$/, "");
+-		const active = (sponsors = SPONSORS) => sponsors.filter((sponsor) => sponsor.until === null || sponsor.until >= today());
++		const active = (sponsors = []) => sponsors.filter((sponsor) => sponsor.until === null || sponsor.until >= today());
+ 		/**
+ 		* The strip with sponsors' plugins first, in sponsor order, whether or not
+ 		* they are recent. Each plugin appears once; `eligible` drops the ones the
+ 		* user has blocked or the host cannot run.
+ 		*/
+-		function withSponsoredFirst(all, recent, eligible = () => true, sponsors = SPONSORS) {
++		function withSponsoredFirst(all, recent, eligible = () => true, sponsors = []) {
+ 			const order = active(sponsors).flatMap((sponsor) => sponsor.plugins.map(keyOf));
+ 			if (order.length === 0) return [...recent];
+ 			const rank = (plugin) => {
+@@ -17387,7 +17387,7 @@ window.__ModuleLoader__.load({ id: "dshmarket", factory: (require) => {
  				const updatable = isPluginUpdatable(name, spec, status, updatedNames);
  				const showExempt = !localDev || exempt || updatable;
  				const showBootIgnore = bootId !== null && !exempt && !ignoredUpdateSet.has(name) && updatable;
@@ -11,12 +27,12 @@ index 3f6a5ff12b..3de3127df6 100644
  				return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.Menu, {
  					open: installedMenuName === name,
  					onClose: () => setInstalledMenuName(null),
-@@ -19000,28 +19000,10 @@ window.__ModuleLoader__.load({ id: "dshmarket", factory: (require) => {
+@@ -19571,28 +19571,10 @@ window.__ModuleLoader__.load({ id: "dshmarket", factory: (require) => {
  									}
  								}),
  								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
--									className: surface === "plugins" ? `${Market_module_css_default.grow} ${Market_module_css_default.sponsorSlot}` : Market_module_css_default.grow,
--									children: surface === "plugins" && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SponsorMark, {
+-									className: `${Market_module_css_default.grow} ${Market_module_css_default.sponsorSlot}`,
+-									children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SponsorMark, {
 -										lang,
 -										t
 -									})
@@ -41,7 +57,7 @@ index 3f6a5ff12b..3de3127df6 100644
  						!marketGone && restartHold !== null && restartHold.boot === bootId && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
  							className: Market_module_css_default.updateCheckNotice,
  							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-@@ -24012,8 +23994,8 @@ window.__ModuleLoader__.load({ id: "dshmarket", factory: (require) => {
+@@ -24665,8 +24647,8 @@ window.__ModuleLoader__.load({ id: "dshmarket", factory: (require) => {
  				regionAuto: body.regionAuto === true,
  				githubProxyCustom: typeof body.githubProxyCustom === "string" ? body.githubProxyCustom : null,
  				githubProxyManaged: body.githubProxyManaged === true,
@@ -52,7 +68,7 @@ index 3f6a5ff12b..3de3127df6 100644
  				buildEnv: body.buildEnv ?? {},
  				anonymousCount: typeof body.anonymousCount === "boolean" ? body.anonymousCount : null,
  				anonymousCountLocked: body.anonymousCountLocked === true,
-@@ -24146,8 +24128,8 @@ window.__ModuleLoader__.load({ id: "dshmarket", factory: (require) => {
+@@ -24799,8 +24781,8 @@ window.__ModuleLoader__.load({ id: "dshmarket", factory: (require) => {
  							regionAuto: false,
  							githubProxyCustom: null,
  							githubProxyManaged: false,
@@ -63,8 +79,17 @@ index 3f6a5ff12b..3de3127df6 100644
  							buildEnv: {},
  							anonymousCount: null,
  							anonymousCountLocked: false,
+diff --git a/cordis.patch.yml b/cordis.patch.yml
+index 1564347..3c26828 100644
+--- a/cordis.patch.yml
++++ b/cordis.patch.yml
+@@ -2,3 +2,4 @@
+ - insert:
+     - id: dsh-market
+       name: 'dshmarket'
++      disabled: !!js ctx.get('novaflowMarketPolicy')?.allowed !== true
 diff --git a/lib/catalogs.js b/lib/catalogs.js
-index e4e619de3e..eed4192ecd 100644
+index e4e619d..eed4192 100644
 --- a/lib/catalogs.js
 +++ b/lib/catalogs.js
 @@ -22,6 +22,7 @@
@@ -91,7 +116,7 @@ index e4e619de3e..eed4192ecd 100644
          return true;
      const names = [entry.name, typeof entry.npm === 'string' ? entry.npm : ''].filter(name => name !== '');
 diff --git a/lib/drain.js b/lib/drain.js
-index 86abef257a..fe409aae4d 100644
+index 86abef2..fe409aa 100644
 --- a/lib/drain.js
 +++ b/lib/drain.js
 @@ -17,6 +17,7 @@
@@ -240,10 +265,10 @@ index 86abef257a..fe409aae4d 100644
      view(operation) {
          return {
 diff --git a/lib/official-desktop.js b/lib/official-desktop.js
-index 5984dedf91..8fda453634 100644
+index ea9bc10..b31ede3 100644
 --- a/lib/official-desktop.js
 +++ b/lib/official-desktop.js
-@@ -642,6 +642,9 @@ packageManager) {
+@@ -961,6 +961,9 @@ hooks) {
                  stdout: output,
                  stderr: message,
                  cancelled: current.cancelled || result.application === 'cancelled',
@@ -253,7 +278,7 @@ index 5984dedf91..8fda453634 100644
                  // No package result means the manager stopped before it ran pnpm: the
                  // profile is untouched, and the route must not try to "restore" it.
                  // A pre-install host check (#912) is the same shape even when the
-@@ -700,6 +703,8 @@ packageManager) {
+@@ -1022,6 +1025,8 @@ hooks) {
      };
      return {
          runPlugin,
@@ -263,7 +288,7 @@ index 5984dedf91..8fda453634 100644
          busy,
          packageWritesSettled: () => pendingManagerWrites().size === 0,
 diff --git a/lib/patch.js b/lib/patch.js
-index c00d839af5..9d768066ea 100644
+index c00d839..9d76806 100644
 --- a/lib/patch.js
 +++ b/lib/patch.js
 @@ -475,7 +475,10 @@ function foreignDisableIds(rows) {
@@ -279,7 +304,7 @@ index c00d839af5..9d768066ea 100644
      }
      return ids;
 diff --git a/lib/profile.js b/lib/profile.js
-index 5d661c0cc4..c81fc72dce 100644
+index 562cdbe..06c986b 100644
 --- a/lib/profile.js
 +++ b/lib/profile.js
 @@ -47,7 +47,9 @@ export function profileDir(profile, explicitDir) {
@@ -293,7 +318,7 @@ index 5d661c0cc4..c81fc72dce 100644
      '@deepseek-ai/dsh-web-app',
      '@deepseek-ai/dsh-headless',
 diff --git a/lib/registry.js b/lib/registry.js
-index f26d59bf4e..1d89fa5d32 100644
+index f26d59b..1d89fa5 100644
 --- a/lib/registry.js
 +++ b/lib/registry.js
 @@ -8,7 +8,7 @@ import { configuredProxy, marketFetch } from './net.js';
@@ -317,9 +342,10 @@ index f26d59bf4e..1d89fa5d32 100644
  /**
   * Drop the validator and detach any earlier load, so the next call starts an
 diff --git a/lib/routes.js b/lib/routes.js
+index 21961e6..5927d93 100644
 --- a/lib/routes.js
 +++ b/lib/routes.js
-@@ -551,6 +551,14 @@
+@@ -554,6 +554,14 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
      // re-applies the same choice on every boot (ported from dsh-plugin-hub).
      const userPatchPath = findUserPatchPath(host, activeProfileDir);
      const commands = commandRuntime ?? { runPlugin: runDshPlugin, probePnpm, provisionPnpm, cancelActive };
@@ -334,7 +360,7 @@ diff --git a/lib/routes.js b/lib/routes.js
      const checkoutLinks = new PendingCheckoutLinks(activeProfileDir);
      const drainCalls = new WeakMap();
      const drainCallOf = (request) => drainCalls.get(request);
-@@ -595,6 +603,7 @@
+@@ -598,6 +606,7 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
              }) ?? null,
          },
          journal: drainJournal,
@@ -342,8 +368,7 @@ diff --git a/lib/routes.js b/lib/routes.js
          bootId: BOOT_ID,
          log: (level, event, detail) => logEvent(level, event, detail),
          abortMutation: () => commands.cancelActive(),
-@@ -643,16 +652,15 @@
-      * The saved answer to "which doors into the market are open" (#1015).
+@@ -643,16 +652,15 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
       *
       * The HOST decides which doors exist; this only combines the user's
       * preferences, because a request handler cannot see the browser's slots.
@@ -362,7 +387,8 @@ diff --git a/lib/routes.js b/lib/routes.js
 +        sidebarEntry: state.sidebarEntry === true,
      });
      const closesEveryDoor = (doors) => !doors.settingsSection && !doors.pluginsTab && !doors.sidebarEntry;
-@@ -865,6 +873,7 @@
+     /**
+@@ -868,6 +876,7 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
       * contract a live carrier toggle already has.
       */
      async function replayDisabledPackage(name) {
@@ -370,7 +396,7 @@ diff --git a/lib/routes.js b/lib/routes.js
          const carrierRows = carrierRowIds(activeProfileDir, name);
          if (carrierRows.length > 0
              && declaresBundle(activeProfileDir, name)
-@@ -937,7 +947,7 @@
+@@ -940,7 +949,7 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
      host.on?.('internal/plugin', (payload) => {
          const fiber = payload;
          const name = fiber.entry?.options?.name;
@@ -379,7 +405,7 @@ diff --git a/lib/routes.js b/lib/routes.js
              return;
          // A carrier is reconciled by removing its bundle for the next
          // composition, not by disabling its entries. Pushing a matching entry
-@@ -1681,9 +1691,9 @@
+@@ -1692,9 +1701,9 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
       * the source of truth for verifyActivation's `live` state — without the
       * loader side, every boot-loaded bundle plugin would read as "restart".
       */
@@ -391,26 +417,36 @@ diff --git a/lib/routes.js b/lib/routes.js
              if (entry.fiber === undefined)
                  continue;
              if (entry.options.name !== undefined) {
-@@ -3238,13 +3248,15 @@
-      */
-     const enforceHostGate = config.desktopHost !== true;
+@@ -3264,16 +3273,18 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
+     const settledRoutes = [];
      const registerRoute = (route) => {
--        if (!enforceHostGate)
--            return host.webServer.register(route);
          const handler = route.handler;
-         return host.webServer.register({
-             ...route,
-             handler: (request, response) => {
--                if (refuseUnadmitted(request, response))
+-        const dispose = enforceHostGate
+-            ? host.webServer.register({
+-                ...route,
+-                handler: (request, response) => {
+-                    if (refuseUnadmitted(request, response))
+-                        return;
+-                    return handler(request, response);
+-                },
+-            })
+-            : host.webServer.register(route);
++        const dispose = host.webServer.register({
++            ...route,
++            handler: (request, response) => {
 +                if (host.get('novaflowMarketPolicy')?.allowed !== true) {
 +                    sendJson(response, 403, { error: 'Plugin market unavailable for this account.' });
 +                    return;
 +                }
 +                if (enforceHostGate && refuseUnadmitted(request, response))
-                     return;
-                 return handler(request, response);
-             },
-@@ -4473,8 +4485,8 @@
++                    return;
++                return handler(request, response);
++            },
++        });
+         settledRoutes.push(dispose);
+         return dispose;
+     };
+@@ -4556,8 +4567,8 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
                      activation,
                      diagnostics,
                      live: listLiveHotMounts(),
@@ -421,7 +457,7 @@ diff --git a/lib/routes.js b/lib/routes.js
                      groupOrder,
                      notes: readMarketState(activeProfileDir).notes ?? {},
                      // When this market installed/updated each package (#1142). Read
-@@ -5743,7 +5754,7 @@
+@@ -5827,7 +5838,7 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
                      // by the user — the card explains a choice it made on their behalf
                      // exactly once, so nobody has to wonder why downloads moved.
                      regionAuto,
@@ -430,7 +466,7 @@ diff --git a/lib/routes.js b/lib/routes.js
                      // Whether DSH Desktop owns this process (the market cannot restart it).
                      desktopHost: config.desktopHost === true,
                      restart: restartAllowed(config),
-@@ -5763,8 +5774,8 @@
+@@ -5846,8 +5857,8 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
                      restartReachable: restartReachableFrom(request),
                      // Same door, one notch wider for the desktop proxy (#903): the
                      // card hides a remove button that could only ever answer 403.
@@ -441,7 +477,7 @@ diff --git a/lib/routes.js b/lib/routes.js
                      // Whether POST /dsh-market/reload-self can swap a newer build of the
                      // market in without restarting DSH. The page that has just loaded a
                      // newer client than this server reads it to choose between "reload
-@@ -6245,6 +6257,10 @@
+@@ -6328,6 +6339,10 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
                  try {
                      const body = (await readJsonBody(request));
                      const name = typeof body.name === 'string' ? body.name : '';
@@ -452,17 +488,17 @@ diff --git a/lib/routes.js b/lib/routes.js
                      const drainCall = drainCallOf(request);
                      if (drainCall === undefined && body.busyPolicy === 'drain') {
                          if (body.restore === true) {
-@@ -7519,7 +7535,8 @@
-                             if (wasLive)
-                                 replacedWhileLive.add(name);
+@@ -7670,7 +7685,8 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
+                             else
+                                 replacedWhileLive.delete(name);
                              activation = {
--                                [name]: activationAfterReplace(verifyActivation(config.profile, name, liveNames(), activeProfileDir, disabled.has(name)), wasLive),
+-                                [name]: activationAfterReplace(verifyActivation(config.profile, name, liveNames(), activeProfileDir, disabled.has(name)), staleModule),
 +                                [name]: activationAfterReplace(verifyActivation(config.profile, name,
-+                                    liveNames(disposed && preservesManagerOperation ? host.root.loader : undefined), activeProfileDir, disabled.has(name)), wasLive),
++                                    liveNames(disposed && preservesManagerOperation ? host.root.loader : undefined), activeProfileDir, disabled.has(name)), staleModule),
                              };
                              const after = assessProfile(config.profile, activeProfileDir);
                              const risks = introducedRisks(compatibilityBefore, after);
-@@ -7699,6 +7716,7 @@
+@@ -7859,6 +7875,7 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
                          // A user-cancelled run is a quiet outcome, not an error.
                          sendJson(response, ok || cancelled ? 200 : result.busy === true ? 409 : 502, {
                              ok,
@@ -470,7 +506,7 @@ diff --git a/lib/routes.js b/lib/routes.js
                              cancelled: cancelled || undefined,
                              busy: result.busy || undefined,
                              stale: stale || undefined,
-@@ -7911,8 +7927,7 @@
+@@ -8068,8 +8085,7 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
              handler: async (request, response) => {
                  if (request.method === 'GET') {
                      sendJson(response, 200, {
@@ -480,7 +516,7 @@ diff --git a/lib/routes.js b/lib/routes.js
                          // Absent means nobody has ever chosen. On a host with no settings
                          // page the row is then shown by default, because it is the only
                          // way into the market (#846).
-@@ -9298,6 +9314,28 @@
+@@ -9463,6 +9479,28 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
                          }
                          drainPhaseOf(request)?.('verifying');
                          const cancelled = result.cancelled;
@@ -509,7 +545,7 @@ diff --git a/lib/routes.js b/lib/routes.js
                          const portCollisionLanded = !cancelled
                              && isHostPortCollision(result)
                              && installApplied(config.profile, before, activeProfileDir);
-@@ -9655,7 +9695,7 @@
+@@ -9834,7 +9872,7 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
          // Release Agent maintenance holds before the routes disappear. This is the
          // disposer half of the single-finally + disposer guarantee (#411): an
          // unloaded market must never leave an Agent parked behind a hold.
@@ -519,10 +555,10 @@ diff --git a/lib/routes.js b/lib/routes.js
          configurePersistentLog(null);
          for (const dispose of disposers)
 diff --git a/lib/updates.js b/lib/updates.js
-index a89c97a09b..6721f099f9 100644
+index f0d1497..c3b93e7 100644
 --- a/lib/updates.js
 +++ b/lib/updates.js
-@@ -823,6 +823,8 @@ options = {}) {
+@@ -856,6 +856,8 @@ options = {}) {
      const result = {};
      let nextCandidateMaturityAt = Infinity;
      await Promise.all(Object.entries(installed).map(async ([name, spec]) => {
@@ -531,10 +567,3 @@ index a89c97a09b..6721f099f9 100644
          const version = readInstalledVersion(profile, name, activeProfileDir);
          const normalizedSpec = spec.toLowerCase();
          if (normalizedSpec.startsWith('file:')) {
-diff --git a/cordis.patch.yml b/cordis.patch.yml
---- a/cordis.patch.yml
-+++ b/cordis.patch.yml
-@@ -3,2 +3,3 @@
-     - id: dsh-market
-       name: 'dshmarket'
-+      disabled: !!js ctx.get('novaflowMarketPolicy')?.allowed !== true

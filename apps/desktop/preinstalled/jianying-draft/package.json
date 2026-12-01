@@ -1,0 +1,13 @@
+{
+  "name": "novaflow-jianying-draft",
+  "version": "1.0.0",
+  "description": "生成可编辑的剪映专业版草稿",
+  "type": "module",
+  "exports": { ".": "./index.js", "./package.json": "./package.json" },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-error": ">=0.2.2-rc.5 <0.3.0",
+    "@deepseek-ai/dsh-tool-workspace-dependencies": ">=0.2.2-rc.5 <0.3.0",
+    "@deepseek-ai/dsh-tools": ">=0.2.2-rc.5 <0.3.0"
+  },
+  "dsh": { "manifestVersion": 1, "bundle": { "patch": "./cordis.patch.yml" } }
+}

@@ -2,7 +2,7 @@
 
 [English](NOVAFLOW-DEVELOPMENT.md) | 中文
 
-本文列出 NovaFlow 定制功能对应的源码与验证入口。先阅读仓库 AGENTS.md，本工作区优先使用 develop.ps1 与 start-novaflow.ps1。当前客户端基于官方 [`dsh-v0.2.2-rc.5`](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.5)，源码位于独立的 deepseek-harness 仓库。
+本文列出 NovaFlow 定制功能对应的源码与验证入口。客户端基于官方 [`dsh-v0.2.2-rc.5`](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.5)，源码位于独立的 deepseek-harness 仓库。开始前阅读 [`AGENTS.md`](../../AGENTS.md)。
 
 ## 功能归属
 
@@ -12,7 +12,9 @@
 | 账户、余额、模型同步 | apps/novaflow-plugin；[整合说明](../novaflow-plugin/INTEGRATION.zh.md)优先于历史独立插件说明 |
 | 离线预装 | preinstalled/package.json、scripts/prepare-novaflow-preinstalled.ts、src/novaflow-preinstalled.ts |
 | 插件市场账户权限 | 账户插件根据平台的 `identity_scope` 控制市场加载。登录企业账号后，Host 撤下市场接口和客户端入口。权限随身份切换重新计算。 |
-| 连接手机 | `prepareLocalIm()` 将 [`@xmanrui/dsh-im`](https://github.com/xmanrui/dsh-im) 的客户端适配纳入离线预装。插件启用时始终注册「连接手机」入口。客户端更新替换本地插件文件，沿用现有包名和机器人配置。 |
+| 设置中的内置插件 | `apps/novaflow-plugin/cordis.patch.yml` 不加载内置插件清单分区。官方插件仍可在侧栏「插件」页面配置。 |
+| 归档会话 | `prepareLocalArchiveManager()` 移除内置归档页标题旁的 GitHub 和问题反馈入口。 |
+| 连接手机 | `prepareLocalIm()` 将 [`@xmanrui/dsh-im`](https://github.com/xmanrui/dsh-im) 的客户端适配纳入离线预装。插件启用时注册侧栏「连接手机」入口，客户端设置不显示「IM 机器人」。客户端更新替换本地插件文件，沿用现有包名和机器人配置。 |
 | 自媒体工作台 | 从 `preinstalled/media-desk/source/` 编译 `novaflow-media-desk`，随客户端离线预装。该目录基于 [dsh-media-desk v2.7.2](https://github.com/woniuniuniu/dsh-media-desk/tree/v2.7.2)，MIT 许可随包保留。 |
 | 全局技能与旧预设兼容 | [NovaFlow 技能与预设](../novaflow-modes/README.zh.md) |
 | 首页提示词与设置 | [提示词插件](../../plugins/prompt-presets/README.zh.md)。维护所有模式共用的内置预设时编辑 `catalog.js`。`index.js` 保存自定义库，`client.jsx` 在新会话展示预设，并在设置中直接打开自定义编辑器。 |
@@ -25,7 +27,7 @@
 
 ## 开发流程
 
-使用仓库固定的 pnpm 和要求的 Node 版本。工作区脚本提供 install、build、check 命令；build 生成 Host、Client、Desktop 产物并检查类型。按改动运行测试，产物过期时重新构建，然后只重启本工作区的开发进程，确认新 Host 就绪。
+使用仓库固定的 pnpm 和要求的 Node 版本。Windows 使用工作区的 `develop.ps1` 准备和构建，再用 `start-novaflow.ps1` 启动。`build` 生成 Host、Client、Desktop 产物并检查类型。按改动运行测试，产物过期时重新构建，然后只重启本工作区的开发进程，确认新 Host 就绪。
 
 工作区 review 启动脚本保留 .desktop-build/novaflow-review，调试端口为 9329、9322、9330。上游普通开发入口使用 .desktop-build/development，端口为 9229、9222、9230。首次安装测试使用独立 home，不能清空已有用户的登录、会话或模型设置。日志可能含本地认证令牌，必须保留在私有本机目录。
 
@@ -39,9 +41,12 @@ macOS 的 NovaFlow 开发版快捷方式会在启动 Electron 前从仓库执行
 
 | 插件 | 合并上游时保留的行为与源码 |
 | --- | --- |
-| 团队模式 | 从欢迎页登录后进入标准界面，通过「进入团队模式」打开 DS Bot。团队模式接管会话期间撤下标准首页的提示词分类和推荐，返回标准模式后恢复。连接手机负责渠道配置和团队 Bot 选择。 |
+| 公司技能同步 | `preinstalled/skills-manager/company-panel.js` 在固定版本的技能插件中增加公司入口。账户 Host 使用设备授权请求 `/skill-sync`，核验 ZIP 和逐文件摘要，按当前成员和公司注册技能。修改此处时运行账户插件的 `test/company-skills.test.js` 和桌面端 `welcome-flow.e2e.ts`。 |
+| FFmpeg | 预装资源包含 `dsh-ffmpeg` 和它的 npm 依赖。音视频工具使用系统 PATH 上的 `ffmpeg` 和 `ffprobe`，也可通过插件配置的 `ffmpegPath` 和 `ffprobePath` 指定。运行 `ffmpeg_health` 可检查两个可执行文件。 |
+| 剪映草稿 | `novaflow-jianying-draft` 随客户端预装，桌面运行时提供锁定的 Python 依赖。 [工具能力与打包入口](preinstalled/jianying-draft/README.zh.md) |
+| 团队模式 | `ds-bot@0.4.2` 补丁保留登录后的标准界面及其设置。进入团队模式时才按需创建团队工作区。DS Bot 使用 NovaFlow 模型目录，保留本地 Agent 和自有连接页面的限制。连接手机负责渠道配置和团队 Bot 选择。网页搜索和读取仍默认使用 Exa 和 HTTP。DS Bot 不检查自身或 DSH 的更新；NovaFlow 独立检查客户端更新。 |
 | 持久记忆 | 内置 dsh-auto-memory 补丁在获取设置锁之前创建数据目录。「陪伴（日常）」默认使用 32 KB 预算和重要度门槛 1。已有的用户设置优先。 |
-| 插件市场 | `preinstalled/patches/dshmarket@<version>.patch`。在线目录继续更新，隐藏赞助区及顶部检查失败提示，市场自身随客户端更新。默认可从「插件」页进入市场，侧栏入口可手动开启。市场因 Host 重载时正常返回插件安装和更新结果。 |
+| 插件市场 | `dshmarket@1.85.0` 补丁保留目录分批加载和按宿主版本筛选更新，移除赞助展示及顶部检查失败提示，保护客户端内置插件。默认可从「插件」页进入市场，侧栏入口可手动开启。企业账号不可用。市场因 Host 重载时仍正常返回插件安装和更新结果。 |
 | 连接手机 | `prepareLocalIm()`。保留包名和机器人配置，隐藏 GitHub 和插件自身更新入口，启用插件时始终显示「连接手机」。页面副标题为「让NovaFlow触手可及」。 |
 | 自媒体工作台 | 保留独立「无限画布」入口、每张画布独立的 DSH 会话和 NovaFlow Image 接入。默认目录是 `$DSH_HOME/media-desk/files`，用户可修改或恢复默认，旧文件按原目录读取。图像节点支持 1K、2K，使用客户端模型页选中的生图模型。 |
 | 提示词预设 | `plugins/prompt-presets/`。所有模式共用内置库，设置只开放自定义预设，客户端升级替换内置库并保留用户自定义内容。 |
@@ -49,7 +54,7 @@ macOS 的 NovaFlow 开发版快捷方式会在启动 Electron 前从仓库执行
 
 自媒体工作台首次进入「灵感」。点击独立的「无限画布」入口会直接打开上次使用的画布，找不到时打开列表首项。`POST /media-desk/canvas/open` 在保存队列中检查画布列表，列表为空时只创建一张「未命名」。合并上游时在 `preinstalled/media-desk/source/client/board/` 保留节点编辑与工具栏交互，在 `src/canvas*.js` 保留画布会话、生成任务和存储流程。
 
-1. 更新第三方版本时同时更新清单与锁文件。将市场补丁移植至新包，并核对连接手机与自媒体工作台的构建适配。重新生成预装资源，任何补丁或适配失败均须修复后再打包。
+1. 发布前使用 [插件版本检查脚本](scripts/check-novaflow-plugin-versions.ts) 检查 npm 最新版本。未二次开发的插件更新清单和锁文件。二次开发的插件先核对上游功能和本地差异，获得合并批准后再移植补丁和运行回归。重新生成预装资源，确认补丁和适配均成功后再打包。
 2. 打包前运行 `novaflow-preinstalled.spec.ts`、`welcome-flow.e2e.ts` 和 `novaflow-market-install.e2e.ts`。验证全新 profile 的离线预装、旧 profile 的配置与启停状态保留，以及市场重载后的操作结果。涉及提示词或生图时，同时运行对应插件测试。
 
 ## 按改动选择验证
@@ -70,11 +75,19 @@ npm.cmd pack (Join-Path $seed 'node_modules/novaflow-dsh-prompt-presets') --pack
 | 提示词 | `node --test plugins/prompt-presets/catalog.test.mjs` 验证内置写入拒绝、跨模式旧数据迁移和并发保存。`novaflow-preinstalled.spec.ts` 验证更新预装包后保留自定义文件；`welcome-flow.e2e.ts` 核对首次启动的共享库。 |
 | 模型同步 | `native-models.test.js` 验证地址迁移、分组改名、自定义标题及手动刷新。`media-service.test.js` 验证媒体模型分组元数据和已有选择。`model-bridge.test.js` 验证请求地址、鉴权和分组头。`welcome-flow.e2e.ts` 验证 Host 登录和模型发现。 |
 | 预装 | novaflow-preinstalled.spec.ts、project-manager.spec.ts、runtime-manifests.spec.ts；实际安装包的离线首次配置初始化 |
+| 剪映草稿 | `novaflow-jianying-draft.e2e.ts` 使用新建 profile 和内置 Python，验证模型收到工具定义、生成草稿、同名保护和会话写权限。 |
 | 插件市场 | `novaflow-market-install.e2e.ts` 使用本地测试仓库验证安装和更新。市场重载后由当前 Host 提供加载状态，原请求继续完成版本校验并返回结果。 |
 | 全局技能与旧预设兼容 | `novaflow-mode-isolation.spec.ts`、`novaflow-client-identity.e2e.ts` 和 Host 预设列表 |
 | 无限画布 | 工作台插件的 `test/*.test.js` 覆盖文档和节点。`novaflow-board-interaction.spec.tsx` 覆盖节点和工具栏交互，`novaflow-board.e2e.ts` 验证默认存储、并发首次打开、助手修改及重启复用。 |
 | 更新 | `novaflow-distribution.spec.ts` 验证资产命名、摘要和两频道日志。`novaflow-dmg.spec.ts` 验证进度、摘要和不完整文件。`update-coordinator.spec.ts` 验证下载和安装交接。`fixtures/update-dialogs.mjs` 验证弹窗渲染。发布前核对包内 `app-update.yml`、镜像清单与两端实机升级。 |
 | 安装器 | scripts/test-windows-installer.mjs；完整 package-target 构建及其打包运行时检查 |
+
+剪映草稿测试需要先完成构建和桌面运行时准备。`DSH_JIANYING_TEST_RUNTIME` 指向目标平台包含 `runtime.json` 的 `primary-runtime` 目录。以下是在 macOS Apple Silicon 上的运行命令。发行验收还需在目标系统打开实测草稿，核对时间线和素材路径。
+
+```sh
+DSH_JIANYING_TEST_RUNTIME="$PWD/apps/desktop/.desktop-build/targets/mac-arm64/runtime/primary-runtime" \
+  node node_modules/pnpm/bin/pnpm.mjs exec vitest run -c vitest.e2e.config.ts apps/desktop/tests/novaflow-jianying-draft.e2e.ts
+```
 
 ASAR 中的预装包必须递归读取并写出，不能使用原生 cpSync。生成运行时完整性清单前先应用归档元数据清理。修改预装或打包逻辑时保留这些验证。模拟平台测试不证明真实账号或付费模型已可用。
 

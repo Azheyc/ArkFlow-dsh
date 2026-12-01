@@ -189,6 +189,11 @@ export interface PreparePrimaryRuntimeOptions {
   readonly pnpmArchive?: RuntimeNpmArchive
   /** Omit Node.js and pnpm for carriers providing only Python. */
   readonly pythonOnly?: boolean
+  /** Additional pinned Python distributions shipped only by this carrier. */
+  readonly pythonAdditions?: {
+    readonly wheels: readonly { url: string; sha256: string }[]
+    readonly packages: Readonly<Record<string, string>>
+  }
 }
 
 /**
@@ -198,6 +203,11 @@ export interface PreparePrimaryRuntimeOptions {
  */
 export async function preparePrimaryRuntime(options: PreparePrimaryRuntimeOptions): Promise<void> {
   const { target } = options
+  const runtimeLock = options.pythonAdditions === undefined ? lock : {
+    ...lock,
+    wheels: [...lock.wheels, ...options.pythonAdditions.wheels],
+    pythonPackages: { ...lock.pythonPackages, ...options.pythonAdditions.packages },
+  }
   const paths = { runtime: resolve(options.output), downloads: resolve(options.cache) }
   mkdirSync(paths.runtime, { recursive: true })
   mkdirSync(paths.downloads, { recursive: true })
@@ -229,13 +239,13 @@ export async function preparePrimaryRuntime(options: PreparePrimaryRuntimeOption
       desktopVersion: options.version,
       platform,
       arch,
-      payloadDigest: primaryRuntimePayloadDigest(target, lock, pnpmVersion),
+      payloadDigest: primaryRuntimePayloadDigest(target, runtimeLock, pnpmVersion),
       python: lock.pythonVersion,
       ...(pnpmVersion === undefined ? {} : { node: lock.nodeVersion, pnpm: pnpmVersion }),
-      pythonPackages: lock.pythonPackages,
+      pythonPackages: runtimeLock.pythonPackages,
     }
     const entries = workspaceDependencyPaths(output, manifest)
-    for (const wheel of [...lock.targets[target].wheels, ...lock.wheels]) {
+    for (const wheel of [...runtimeLock.targets[target].wheels, ...runtimeLock.wheels]) {
       await unpackPrimaryRuntimeWheel(await downloadPrimaryRuntimeAsset(wheel.url, wheel.sha256, paths.downloads), entries.pythonPackages)
     }
     prunePrimaryRuntimePythonTests(entries.pythonPackages)

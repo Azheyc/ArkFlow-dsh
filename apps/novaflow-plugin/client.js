@@ -439,6 +439,11 @@ window.__ModuleLoader__.load({
         });
         ctx.effect(() => {
           const focus = () => { if (!document.hidden) void readState(); };
+          const reconnect = () => {
+            if (snapshot.state?.hasCredential) void fetch('/api/novaflow-account', { method: 'POST', credentials: 'same-origin', redirect: 'error',
+              headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'company_skills_refresh' }) }).catch(() => {});
+          };
+          window.addEventListener('online', reconnect);
           window.addEventListener('focus', focus);
           document.addEventListener('visibilitychange', focus);
           void readState();
@@ -449,6 +454,7 @@ window.__ModuleLoader__.load({
             for (const controller of controllers) controller.abort();
             controllers.clear();
             listeners.clear();
+            window.removeEventListener('online', reconnect);
             window.removeEventListener('focus', focus);
             document.removeEventListener('visibilitychange', focus);
           };
