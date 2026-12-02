@@ -7,6 +7,7 @@
     "@michengai/dsh-skills-manager": "1.5.5",
     "@tonydua/dsh-web-search-exa": "0.2.3",
     "@xmanrui/dsh-im": "5.10.0",
+    "billion-context": "0.1.218",
     "ds-bot": "0.4.2",
     "dsh-auto-memory": "1.11.0",
     "dsh-ffmpeg": "0.7.22",

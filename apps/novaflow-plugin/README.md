@@ -66,7 +66,7 @@
 
 插件内提供同名 MCP 服务，并通过 DSH 官方 MCP 客户端连接；不依赖 Magpie 应用、Magpie Gateway 或其模型设置。旧的外部 Magpie MCP 入口会停用，内置工具名称如下：
 
-- `mcp__novaflow-image__generate_image`：由「设置 → 模型」决定图片模型和计费分组。支持文字生图、本地或 HTTPS 参考图编辑、1～4 张输出及 `size`、`resolution`、`quality`、`complexity`、`background`。
+- `mcp__novaflow-image__generate_image`：优先使用「设置 → 模型」选定的图片模型和计费分组。确认模型生成失败后，在同一作业内自动尝试至多两个其他授权模型，优先选用同组模型。结果返回实际使用的模型和分组。指定 `allow_fallback: false` 可固定本次模型和分组。支持文字生图、本地或 HTTPS 参考图编辑、1～4 张输出及 `size`、`resolution`、`quality`、`complexity`、`background`。
 - `mcp__novaflow-image__generate_video`：普通请求沿用「设置 → 模型」中选定的视频模型和分组。失败结果允许改选时，经用户确认后，用 `retry_of`、替代 `model` 和 `group` 提交一次新作业，本次改选不保存到设置。
 - `mcp__novaflow-image__list_models`：只读列出当前账户授权的图片和视频模型及分组，并返回当前选择。默认图片模型只有一个授权分组时可直接生成，多组时由用户在设置中选择。
 - `mcp__novaflow-image__generation_result`：查询返回的作业ID并取得本地结果文件。

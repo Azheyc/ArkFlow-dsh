@@ -115,7 +115,8 @@ export function ConversationSessionHeader({
   const active = resolveActiveView(tabs, selectedId)
   const ancestry = useSessions(s => deriveAncestry(s, sessionId), equalBreadcrumbs)
   const unpinned = useEntryPins(ids => ids)
-  const hasEntryActions = useEntryActions(registered => registered)
+  const hasRegisteredEntryActions = useEntryActions(registered => registered)
+  const hasEntryActions = hasRegisteredEntryActions && !document.documentElement.hasAttribute('data-platform')
   const showTabs = !hideChrome && tabs.length > 1
   const tabRow = useRef<HTMLDivElement>(null)
   const [visibleViewLimit, setVisibleViewLimit] = useState(1)

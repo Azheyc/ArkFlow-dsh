@@ -33,3 +33,42 @@ diff --git a/lib/index.js b/lib/index.js
  	staleAfterDays: z.number().default(0)
  });
  function apply(ctx, config) {
+diff --git a/lib/client.js b/lib/client.js
+--- a/lib/client.js
++++ b/lib/client.js
+@@ -3819,1 +3819,1 @@
+-.dam-root{display:flex;justify-content:flex-start;align-items:flex-start;width:100%;height:100%;overflow-y:auto;box-sizing:border-box;padding:clamp(16px,3vw,32px);scrollbar-width:thin;scrollbar-color:var(--dsw-alias-border-l2) transparent;}
++.dam-root{display:flex;align-items:flex-start;min-width:0;width:100%;box-sizing:border-box;}
+@@ -4203,16 +4203,15 @@
+ 			const t = ctx.locale.bind(NS);
+-			ctx.slots.inject("main", () => ctx.slots.register({
+-				name: "main",
+-				key: PANEL_ID,
++			ctx.slots.inject("settings.section", () => ctx.slots.register({
++				name: "settings.section",
++				id: PANEL_ID,
++				order: 22,
++				label: () => t("panel"),
+ 				locale: NS,
+ 				inject: () => memoryFace(ctx)
+ 			}, MemoryPage));
+-			ctx.slots.inject("sidebar.panellist", () => ctx.slots.register({
+-				name: "sidebar.panellist",
+-				id: PANEL_ID,
+-				order: 50,
+-				label: () => t("panel"),
+-				locale: NS
++			ctx.slots.inject("settings.section.icon", () => ctx.slots.register({
++				name: "settings.section.icon",
++				id: PANEL_ID
+ 			}, MemoryPanelIcon));
+ 		}
+ 		exports.NS = NS;
+diff --git a/package.json b/package.json
+--- a/package.json
++++ b/package.json
+@@ -64,3 +64,2 @@
+         "@deepseek-ai/dsh-client-locale",
+-        "@deepseek-ai/dsh-client-ui-layout",
+-        "@deepseek-ai/dsh-client-ui-sidebar"
++        "@deepseek-ai/dsh-client-ui-settings"

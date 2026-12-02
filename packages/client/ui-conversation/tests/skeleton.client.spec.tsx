@@ -861,6 +861,17 @@ describe('ConversationRoot resident composer', () => {
     expect(b.actionsOwner().entries).toEqual([])
   })
 
+  it.each(['darwin', 'win32'])('shows desktop View tabs without More on %s', (platform) => {
+    document.documentElement.setAttribute('data-platform', platform)
+    try {
+      const b = mount(sessionSnapshotOf(), undefined, undefined, { entryActions: true })
+      expect(b.view.getAllByRole('tab')).toHaveLength(2)
+      expect(b.view.queryByRole('button', { name: zh['session.moreViews'] })).toBeNull()
+    } finally {
+      document.documentElement.removeAttribute('data-platform')
+    }
+  })
+
   it('omits More while the View actions list has no registrations', () => {
     const b = mount(sessionSnapshotOf())
     expect(b.view.getByRole('tablist')).toBeTruthy()

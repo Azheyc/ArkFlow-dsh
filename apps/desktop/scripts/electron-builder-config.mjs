@@ -61,6 +61,7 @@ export function createElectronBuilderConfig(
     throw new Error('desktop package: DSH_DESKTOP_UNSIGNED must be 0 or 1')
   }
   const unsigned = env.DSH_DESKTOP_UNSIGNED === '1'
+  const dmgResource = name => fileURLToPath(new URL(`../novaflow-release/dmg/${name}`, import.meta.url))
   const skipNotarization = env.DSH_DESKTOP_MACOS_SKIP_NOTARIZATION === '1'
   if (env.DSH_DESKTOP_MACOS_SKIP_NOTARIZATION !== undefined && !['0', '1'].includes(env.DSH_DESKTOP_MACOS_SKIP_NOTARIZATION)) {
     throw new Error('desktop package: DSH_DESKTOP_MACOS_SKIP_NOTARIZATION must be 0 or 1')
@@ -191,6 +192,20 @@ export function createElectronBuilderConfig(
       format: 'ULMO',
       sign: !unsigned,
       writeUpdateInfo: false,
+      ...(novaFlow && packagesMacOS && unsigned ? {
+        background: dmgResource('guide.tiff'),
+        icon: dmgResource('volume.icns'),
+        iconSize: 64,
+        iconTextSize: 12,
+        contents: [
+          { x: 172, y: 145, type: 'file' },
+          { x: 548, y: 145, type: 'link', path: '/Applications' },
+          { x: 568, y: 327, type: 'file', path: dmgResource('修复 NovaFlow.command') },
+          // Finder also positions these generated files when “Show hidden files” is enabled.
+          { x: 100, y: 650, type: 'file', name: '.background.tiff', path: dmgResource('guide.tiff') },
+          { x: 280, y: 650, type: 'file', name: '.VolumeIcon.icns', path: dmgResource('volume.icns') },
+        ],
+      } : {}),
     },
     beforePack: async context => {
       const office = await officePackageDirectories(buildPaths.dsh, { platform: resolvedPlatform, arch: resolvedArch })

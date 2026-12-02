@@ -6,7 +6,7 @@ This directory contains public packaging settings only. The application id selec
 
 ## Build
 
-Before packaging, run `node --import tsx apps/desktop/scripts/check-novaflow-plugin-versions.ts --refresh` and commit the refreshed registry pins and lockfile. Both target builds check npm `latest`. For the customized market, DSH-IM, DS Bot, dsh-auto-memory and Media Desk, assess upstream features, conflicts and test coverage, then request maintainer approval before merging. NovaFlow-owned plugins follow this repository.
+Before packaging, run `node --import tsx apps/desktop/scripts/check-novaflow-plugin-versions.ts --refresh` and commit the refreshed registry pins and lockfile. Both target builds check npm `latest`. For the customized market, DSH-IM, DS Bot, dsh-auto-memory, billion-context and Media Desk, assess upstream features, conflicts and test coverage, then request maintainer approval before merging. NovaFlow-owned plugins follow this repository.
 
 Build from the repository root with the pinned pnpm and a new increasing version. This command builds Windows x64.
 
@@ -24,6 +24,8 @@ DSH_PACKAGING_PRESET=test DSH_PACKAGING_CONFIG_DIR="$PWD/apps/desktop/novaflow-r
 ```
 
 The test preset isolates release settings from the upstream test policy service. NovaFlow installer names use the version, platform and architecture. Build and release records indicate signing status. Windows may show an unknown publisher. Signing uses NovaFlow's own certificate and the existing signing pipeline.
+
+The ad-hoc NovaFlow DMG displays a two-step setup guide in Finder. Drag NovaFlow to Applications. If macOS reports that the app is damaged, quit the app and double-click `修复 NovaFlow.command` in the disk image. The helper verifies the source and the installed copy and removes the app’s download quarantine. It attempts to re-sign only when the application contents match the disk image and the outer signature is damaged. A different version or modified content requires reinstalling from the matching DMG. On macOS, `dmg/render-guide.py` renders the standard and Retina background layers with Pillow and `tiffutil`.
 
 ## Publish
 

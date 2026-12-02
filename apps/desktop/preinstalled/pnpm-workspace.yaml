@@ -9,6 +9,7 @@ patchedDependencies:
   ds-bot@0.4.2: patches/ds-bot@0.4.2.patch
   dshmarket@1.85.0: patches/dshmarket@1.85.0.patch
 minimumReleaseAgeExclude:
+  - billion-context@0.1.218
   - dshmarket@1.85.0
   - ds-bot@0.4.2
   - dsh-auto-memory@1.11.0

@@ -70,6 +70,7 @@ test('actual installed MCP SDK initializes stateless HTTP, receives instructions
   assert.equal(video.inputSchema.properties.resolution, undefined)
   assert.deepEqual(image.inputSchema.properties.complexity.enum, ['low','medium','high'])
   assert.deepEqual(image.inputSchema.properties.n,{type:'integer',minimum:1,maximum:4})
+  assert.equal(image.inputSchema.properties.allow_fallback.type,'boolean')
   assert.equal(video.inputSchema.additionalProperties,false)
   assert.equal((await client.ping()).constructor,Object)
   assert.equal(f.calls.length,0)
@@ -79,8 +80,9 @@ test('SDK image call leaves omitted model selection to the account service',asyn
   const result=await client.callTool({name:'generate_image',arguments:{prompt:'synthetic illustration',n:2,reference_images:['/synthetic/reference.png']}})
   assert.deepEqual(text(result),{status:'completed',files:['/synthetic/image.webp']})
   assert.deepEqual(f.calls,[['image',{prompt:'synthetic illustration',n:2,reference_images:['/synthetic/reference.png']}]])
-  const params = {prompt:'4K test',quality:'high',complexity:'medium',size:'16:9',resolution:'4K'}
+  const params = {prompt:'4K test',quality:'high',complexity:'medium',size:'16:9',resolution:'4K',allow_fallback:false}
   await assert.rejects(client.callTool({name:'generate_image',arguments:{...params,model:'gpt-image-2',group:'图像-max'}}), /INVALID_PARAMS/)
+  await assert.rejects(client.callTool({name:'generate_image',arguments:{...params,allow_fallback:'false'}}), /INVALID_PARAMS/)
   assert.equal(f.calls.length, 1)
   await client.callTool({name:'generate_image',arguments:params})
   assert.deepEqual(f.calls[1], ['image',params])

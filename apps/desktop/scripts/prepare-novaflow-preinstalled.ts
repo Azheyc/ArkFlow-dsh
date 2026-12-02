@@ -54,6 +54,43 @@ function includeLocalDependencies(target: string, name: string, extra: string[] 
   }
 }
 
+/** Keep the bundled compression service available without its management pages. */
+function prepareLocalBillionContext(target: string): void {
+  const root = join(target, 'node_modules', 'billion-context', 'dist')
+  const patch = (file: string, replacements: ReadonlyArray<readonly [string | RegExp, string]>): void => {
+    const path = join(root, file)
+    let contents = readFileSync(path, 'utf8')
+    for (const [before, after] of replacements) {
+      const count = typeof before === 'string' ? contents.split(before).length - 1 : [...contents.matchAll(new RegExp(before.source, 'g'))].length
+      if (count !== 1) throw new Error(`Cannot locate the pinned billion-context change in ${file}: ${before}`)
+      contents = contents.replace(before, () => after)
+    }
+    writeFileSync(path, contents)
+  }
+  patch('agent/dsh-native-client.js', [
+    [/  ctx\.slots\.inject\(\s*"settings\.section",[\s\S]*?  \);\n/, ''],
+    [/  ctx\.slots\.inject\(\s*"plugins\.bundle\.config",[\s\S]*?  \);\n/, ''],
+    [/  const ctxGate = readCtxTabFace\(\);\n  if \(!ctxGate.hidden\) \{[\s\S]*?\n  \}\n/, ''],
+  ])
+  for (const file of ['index.js', 'agent/dsh-native.js']) {
+    patch(file, [
+      // Keep JSON health/status and compression RPCs on the existing listener.
+      ['if(accept.includes("text/html")){res.writeHead(302,{location:"/__bili/"});res.end();return}', 'if(accept.includes("text/html")){res.writeHead(404);res.end();return}'],
+      [/if\(req.method==="GET"&&req.url!==void 0&&\(req.url==="\/__bili\/"\|\|req.url.startsWith\("\/__bili\/\?"\)\)\)\{[\s\S]*?return\}(?=if\(req.method==="GET"&&req.url==="\/__bili\/config"\))/, 'if(req.url!==void 0&&["/__bili","/__bili/"].includes(req.url.split("?",2)[0])){res.writeHead(404);res.end();return}'],
+    ])
+  }
+  patch('index.js', [
+    ['const body=Buffer.from(renderStartupFailurePage(info),"utf8");res.writeHead(503,{"content-type":"text/html; charset=utf-8","content-length":body.length});res.end(body)', 'res.writeHead(503,{"content-type":"application/json; charset=utf-8"});res.end(JSON.stringify({ok:false,error:info.message}))'],
+    // A desktop release owns the customized package; upstream self-install would restore its UI.
+    [/if\(opts.autoUpdate\)\{startAutoUpdate\(updateOpts\)\}registerUpdateActions\(updateOpts\);if\(opts.advisoryCheck\)\{[\s\S]*?\}\)\}(?=if\(opts.releaseNotesCheck\))/, ''],
+  ])
+  patch('agent/dsh-native.js', [
+    ['base.contextTab=dshContextTabEnabled()', 'base.contextTab=false'],
+    // An unmodified, newer daemon must not replace the desktop-owned proxy.
+    [/if\(incompatible==="code-fingerprint-mismatch"&&c.health\?\.version!==void 0&&isNewerSameLaneHolder\([\s\S]*?incompatible=adoptedShape\}\}/, ''],
+  ])
+}
+
 function prepareLocalArchiveManager(target: string): void {
   const entry = join(target, 'node_modules/@michengai/dsh-archive-manager/lib/client.js')
   const client = readFileSync(entry, 'utf8')
@@ -227,6 +264,7 @@ export function prepareNovaFlowPreinstalled(buildTarget = resolveDesktopBuildTar
     for (const name of Object.keys(manifest.dependencies)) {
       includeLocalDependencies(target, name, name === 'dshmarket' ? ['@deepseek-ai/schemastery'] : [])
     }
+    prepareLocalBillionContext(target)
     prepareLocalArchiveManager(target)
     prepareLocalSkillsManager(target, companyPanel)
     prepareLocalIm(target)

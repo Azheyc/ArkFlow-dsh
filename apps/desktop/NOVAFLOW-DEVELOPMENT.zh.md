@@ -45,7 +45,8 @@ macOS 的 NovaFlow 开发版快捷方式会在启动 Electron 前从仓库执行
 | FFmpeg | 预装资源包含 `dsh-ffmpeg` 和它的 npm 依赖。音视频工具使用系统 PATH 上的 `ffmpeg` 和 `ffprobe`，也可通过插件配置的 `ffmpegPath` 和 `ffprobePath` 指定。运行 `ffmpeg_health` 可检查两个可执行文件。 |
 | 剪映草稿 | `novaflow-jianying-draft` 随客户端预装，桌面运行时提供锁定的 Python 依赖。 [工具能力与打包入口](preinstalled/jianying-draft/README.zh.md) |
 | 团队模式 | `ds-bot@0.4.2` 补丁保留登录后的标准界面及其设置。进入团队模式时才按需创建团队工作区。DS Bot 使用 NovaFlow 模型目录，保留本地 Agent 和自有连接页面的限制。连接手机负责渠道配置和团队 Bot 选择。网页搜索和读取仍默认使用 Exa 和 HTTP。DS Bot 不检查自身或 DSH 的更新；NovaFlow 独立检查客户端更新。 |
-| 持久记忆 | 内置 dsh-auto-memory 补丁在获取设置锁之前创建数据目录。「陪伴（日常）」默认使用 32 KB 预算和重要度门槛 1。已有的用户设置优先。 |
+| 上下文压缩 | NovaFlow 使用 [billion-context](https://github.com/ranxianglei/billion-context) 和 [acp-kernel](https://github.com/ranxianglei/acp-kernel) 处理会话上下文。DSH 原生插件通过本机代理压缩。预装构建关闭 WebUI 的 HTML 路由、会话上下文标签、设置和插件配置面板，保留压缩接口与健康检查。插件版本由桌面发布统一维护。 |
+| 持久记忆 | 「设置 → 记忆」打开 dsh-auto-memory 的完整管理面板。内置补丁在获取设置锁之前创建数据目录。「陪伴（日常）」默认使用 32 KB 预算和重要度门槛 1。已有的用户设置优先。 |
 | 插件市场 | `dshmarket@1.85.0` 补丁保留目录分批加载和按宿主版本筛选更新，移除赞助展示及顶部检查失败提示，保护客户端内置插件。默认可从「插件」页进入市场，侧栏入口可手动开启。企业账号不可用。市场因 Host 重载时仍正常返回插件安装和更新结果。 |
 | 连接手机 | `prepareLocalIm()`。保留包名和机器人配置，隐藏 GitHub 和插件自身更新入口，启用插件时始终显示「连接手机」。页面副标题为「让NovaFlow触手可及」。 |
 | 自媒体工作台 | 保留独立「无限画布」入口、每张画布独立的 DSH 会话和 NovaFlow Image 接入。默认目录是 `$DSH_HOME/media-desk/files`，用户可修改或恢复默认，旧文件按原目录读取。图像节点支持 1K、2K，使用客户端模型页选中的生图模型。 |

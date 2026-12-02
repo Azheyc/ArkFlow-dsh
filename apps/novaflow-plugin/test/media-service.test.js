@@ -17,6 +17,8 @@ const rows=[
   {model_id:'text-only',group_id:'普通',kind:'text',supported_endpoint_types:['openai']},
 ]
 const response=value=>Response.json(value)
+const imageResponse=()=>response({data:[{b64_json:PNG.toString('base64')}]})
+const imageRoute=(model, group=rows[0].group_id)=>({...rows[0], model_id:model, group_id:group})
 const code=expected=>error=>error instanceof NovaError&&error.code===expected
 function deferred(){let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b});return {promise,resolve,reject}}
 function grant(letter='s') {return {kind:'grant',payload:tokenPair({token_type:'Bearer',access_token:'nfds_'+'a'.repeat(43),refresh_token:'nfdr_'+'r'.repeat(43),session_id:'nfdev_'+letter.repeat(43),expires_in:900,refresh_expires_in:2592000})}}
@@ -77,6 +79,96 @@ test('a fresh account lists its effective image model and uses it on the first g
   if (process.platform !== 'win32') assert.equal((await fs.stat(job.files[0])).mode&0o777,0o600)
 })
 
+test('a confirmed platform failure switches image models within the original job and keeps the saved selection', {timeout:3000}, async t => {
+  const backup = imageRoute('nano-banana-2.1')
+  const requestId = '20261202065705synthetic-image-request'
+  const backupStarted = deferred(), complete = deferred()
+  const h = await fixture(t, {waitMs:0, rows:[rows[0],imageRoute('cross-group','团队 B'),imageRoute('gpt-image-1.5'),backup],
+    fetch:async (_url, req) => {
+      if (JSON.parse(req.body).model === DEFAULT_IMAGE_MODEL) {
+        return Response.json({error:{code:'UPSTREAM_ERROR',message:'private provider error'}}, {status:503,headers:{'x-oneapi-request-id':requestId}})
+      }
+      backupStarted.resolve()
+      await Promise.race([complete.promise, new Promise(resolve => req.signal.addEventListener('abort', resolve, {once:true}))])
+      return imageResponse()
+    }})
+  const {owner} = await h.service.preferences([])
+  await h.service.setModel({owner,kind:'image',model:DEFAULT_IMAGE_MODEL,group:rows[0].group_id})
+  const initial = await h.service.generateImage({prompt:'4K landscape',size:'16:9',resolution:'4K'})
+  let pending
+  try {
+    assert.equal(initial.status,'running')
+    await backupStarted.promise
+    pending = await Promise.all([h.service.generationResult({id:initial.id}),h.service.generationResult({id:initial.id})])
+  } finally {
+    complete.resolve()
+  }
+  assert.ok(pending.every(job => job.id === initial.id))
+  const result = await final(h.service,pending[0])
+  assert.equal(result.status,'completed')
+  assert.equal(result.model,backup.model_id)
+  assert.equal(result.group,backup.group_id)
+  assert.equal(result.requestId,undefined)
+  assert.deepEqual(result.failedAttempts,[{model:DEFAULT_IMAGE_MODEL,group:backup.group_id,stage:'submission',code:'MEDIA_PLATFORM_ERROR',httpStatus:503,requestId,reason:'UPSTREAM_UNAVAILABLE'}])
+  assert.deepEqual(h.requests.map(req => {
+    const {model,size} = JSON.parse(req.body)
+    return [model,size,req.headers['X-NovaFlow-Group']]
+  }),[[DEFAULT_IMAGE_MODEL,'3840x2160',encodeURIComponent(backup.group_id)],[backup.model_id,'4K',encodeURIComponent(backup.group_id)]])
+  assert.deepEqual(h.getRecord().payload.mediaModels.image,{id:DEFAULT_IMAGE_MODEL,group:backup.group_id})
+  assert.deepEqual(await fs.readFile(result.files[0]),PNG)
+  const reopened = createMediaService({account:h.account,credentials:h.credentials,workspace:h.workspace})
+  t.after(() => reopened.dispose())
+  assert.deepEqual(await reopened.generationResult({id:initial.id}),result)
+  const saved = await fs.readFile(join(h.workspace,'.novaflow-media','jobs',initial.id+'.json'),'utf8')
+  assert.equal(saved.includes('private provider error'),false)
+})
+
+test('image editing tries each alternative model once, up to two, with the original references and output options', async t => {
+  const h = await fixture(t,{rows:[rows[0],rows[1],imageRoute('backup-a'),imageRoute('backup-a','团队 B'),imageRoute('backup-b'),imageRoute('unused','团队 B')],
+    fetch:async () => Response.json({error:{code:'model_not_found'}},{status:404})})
+  const {owner} = await h.service.preferences([])
+  await h.service.setModel({owner,kind:'image',model:DEFAULT_IMAGE_MODEL,group:rows[0].group_id})
+  let reads = 0
+  const result = await h.service.generateImage({prompt:'Retouch',reference_images:['photo.png'],size:'1024x1024',n:2,path:'out.png'}, {
+    readAttachment:async () => {reads++;return PNG},
+  })
+  assert.equal(result.status,'failed')
+  assert.equal(result.model,'backup-b')
+  assert.deepEqual(result.failedAttempts.map(item => item.model),[DEFAULT_IMAGE_MODEL,'backup-a','backup-b'])
+  assert.equal(reads,1)
+  for (const req of h.requests) {
+    assert.equal(req.url,ORIGIN+'/v1/images/edits')
+    assert.equal(req.body.get('prompt'),'Retouch')
+    assert.equal(req.body.get('size'),'1024x1024')
+    assert.equal(req.body.get('n'),'2')
+    assert.deepEqual(Buffer.from(await req.body.get('image').arrayBuffer()),PNG)
+  }
+  assert.equal(h.requests.length,3)
+  assert.equal(result.files,undefined)
+})
+
+test('unsafe image failures and pinned requests make exactly one submission', async t => {
+  const cases = [
+    ['network',async () => {throw Error('connection reset')},'unknown'],
+    ['gateway timeout',async () => Response.json({error:{code:'upstream_error'}},{status:504}),'unknown'],
+    ['unconfirmed gateway failure',async () => new Response('Bad Gateway',{status:502}),'unknown'],
+    ['authentication',async () => Response.json({}, {status:401}),'failed'],
+    ['quota',async () => Response.json({error:{code:'insufficient_user_quota'}}, {status:403}),'failed'],
+    ['content rejection',async () => Response.json({error:{code:'image_generation_failed',type:'content_policy_violation'}}, {status:400}),'failed'],
+    ['moderation message',async () => Response.json({error:{code:'image_generation_failed',message:'Rejected by moderation'}}, {status:400}),'failed'],
+    ['invalid input',async () => Response.json({error:{code:'invalid_request'}}, {status:400}),'failed'],
+    ['invalid result after successful submission',async () => response({data:[]}),'failed'],
+    ['pinned route',async () => Response.json({error:{code:'model_not_found'}}, {status:404}),'failed',{allow_fallback:false}],
+  ]
+  for (const [name,fetch,status,args] of cases) await t.test(name,async t => {
+    const h = await fixture(t,{rows:[rows[0],imageRoute('backup')],fetch})
+    const result = await h.service.generateImage({prompt:'test',...args})
+    assert.equal(result.status,status)
+    assert.equal(result.model,DEFAULT_IMAGE_MODEL)
+    assert.equal(h.requests.length,1)
+  })
+})
+
 test('image MCP preserves the original bytes and reports the measured size when a 4K request returns smaller', async t => {
   const h = await fixture(t)
   const result = await h.service.generateImage({prompt:'4K image',resolution:'4K',size:'16:9'})
@@ -116,6 +208,17 @@ test('workbench image generation follows the current client model and group on e
   assert.equal(await h.service.imageAvailable(),false)
   await assert.rejects(h.service.renderSelectedImage({prompt:'Signed out'}),code('AUTH_REQUIRED'))
   assert.equal(h.requests.length,2)
+})
+
+test('workbench generation uses the same image fallback policy across authorized groups', async t => {
+  const backup = imageRoute('image-backup','团队 B')
+  const h = await fixture(t,{rows:[rows[0],backup],fetch:async (_url, req) => JSON.parse(req.body).model === DEFAULT_IMAGE_MODEL
+    ? Response.json({error:{code:'image_generation_failed'}},{status:400}) : imageResponse()})
+  const result = await h.service.renderSelectedImage({prompt:'Cover',size:'1536x1024'})
+  assert.deepEqual(result,{buffer:PNG,ext:'.png'})
+  assert.deepEqual(h.requests.map(req => [JSON.parse(req.body).model,req.headers['X-NovaFlow-Group']]),
+    [[DEFAULT_IMAGE_MODEL,encodeURIComponent(rows[0].group_id)],[backup.model_id,encodeURIComponent(backup.group_id)]])
+  assert.deepEqual(h.requests.map(req => JSON.parse(req.body).size),['1536x1024','1536x1024'])
 })
 
 test('image resolution uses the selected model and explicit dimensions win', async t => {

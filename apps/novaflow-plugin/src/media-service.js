@@ -17,7 +17,14 @@ const endpoints = {image:'image-generation', video:'openai-video'}
 const videoFailed = new Set(['failed','failure','error','cancelled','canceled'])
 const videoCompleted = new Set(['completed','succeeded','success'])
 const videoRejected = new Set([400,403,404,422,429])
-const videoReasons = [
+const imageModelErrors = new Set(['model_not_found','model_not_available','model_not_supported','model_unavailable',
+  'get_channel_failed','no_available_channel','channel:no_available_key','channel:model_mapped_error'])
+const imageUpstreamErrors = new Set(['upstream_error','upstream_unavailable','server_error','internal_server_error','unavailable','overloaded_error'])
+const imageUncertainErrors = new Set(['do_request_failed','read_response_body_failed','upstream_timeout','channel:response_time_exceeded'])
+const imageBlockedErrors = new Set(['content_policy_violation','content_filter','moderation_blocked','safety','sensitive_words_detected',
+  'prompt_blocked','request_rejected','response_rejected','insufficient_quota','insufficient_user_quota','pre_consume_token_quota_failed'])
+const maxImageFallbacks = 2
+const mediaErrorReasons = [
   [/content.?policy|content.?filter|moderation|safety|敏感|审核|违规/iu, 'CONTENT_REJECTED'],
   [/quota|insufficient.?balance|余额|额度/iu, 'QUOTA_EXCEEDED'],
   [/rate.?limit|too many requests|限流/iu, 'RATE_LIMITED'],
@@ -26,11 +33,11 @@ const videoReasons = [
   [/timeout|timed out|超时/iu, 'UPSTREAM_TIMEOUT'],
 ]
 
-function videoReason(payload, status) {
+function mediaErrorReason(payload, status) {
   const error = payload?.error ?? payload?.data?.error
   const fields = [error?.code, error?.message, error, payload?.code, payload?.message, payload?.fail_reason, payload?.data?.fail_reason]
   const text = fields.filter(value => typeof value === 'string').map(value => value.slice(0, 2048)).join(' ')
-  return videoReasons.find(([pattern]) => pattern.test(text))?.[1] ?? {
+  return mediaErrorReasons.find(([pattern]) => pattern.test(text))?.[1] ?? {
     400:'INVALID_PARAMETERS', 401:'AUTH_REQUIRED', 403:'MODEL_UNAVAILABLE', 404:'NOT_FOUND',
     422:'INVALID_PARAMETERS', 429:'RATE_LIMITED', 502:'UPSTREAM_UNAVAILABLE', 503:'UPSTREAM_UNAVAILABLE', 504:'UPSTREAM_TIMEOUT',
   }[status]
@@ -57,6 +64,26 @@ function platformRequestId(response) {
   return value && /^\d{14}[A-Za-z0-9_-]{8,86}$/.test(value) ? value : undefined
 }
 
+class ImageSubmissionError extends NovaError {
+  constructor(payload, httpStatus, requestId) {
+    const code = httpStatus === 401 ? 'AUTH_REQUIRED' : httpStatus === 403 ? 'MEDIA_MODEL_UNAVAILABLE' : 'MEDIA_PLATFORM_ERROR'
+    super(code)
+    const codes = [payload?.error?.code, payload?.code, payload?.reason, payload?.error?.type]
+      .filter(value => typeof value === 'string').map(value => value.toLowerCase())
+    const upstreamCode = codes[0]
+    this.uncertain = httpStatus === 504 || codes.some(value => imageUncertainErrors.has(value))
+    const routeFailure = imageModelErrors.has(upstreamCode) || upstreamCode === 'image_generation_failed' || upstreamCode === 'model_rate_limit_exceeded'
+    const upstreamFailure = requestId && [500,502,503].includes(httpStatus) && imageUpstreamErrors.has(upstreamCode)
+    // A gateway error without a confirmed platform failure may hide a submitted request.
+    this.uncertain ||= [502,503].includes(httpStatus) && !routeFailure && !upstreamFailure
+    const reason = mediaErrorReason(payload, httpStatus)
+    this.canFallback = !this.uncertain && (upstreamFailure || (routeFailure && [400,403,404,422,429,500,502,503].includes(httpStatus))) &&
+      !codes.some(value => imageBlockedErrors.has(value)) && reason !== 'CONTENT_REJECTED' && reason !== 'QUOTA_EXCEEDED'
+    const diagnosticReason = this.canFallback && imageModelErrors.has(upstreamCode) ? 'MODEL_UNAVAILABLE' : reason
+    this.diagnostic = {stage:'submission',code,httpStatus,...(requestId && {requestId}),...(diagnosticReason && {reason:diagnosticReason})}
+  }
+}
+
 export function mediaModels(catalog) {
   const items = catalog?.items
   if (!Array.isArray(items)) bad('INVALID_RESPONSE')
@@ -77,6 +104,12 @@ export function mediaModels(catalog) {
 }
 function matchingModels(models, kind, model, group) {
   return models.filter(row => row.kind === kind && row.id === model && (!group || row.group === group))
+}
+function resolveRoute(models, kind, model, group) {
+  const rows = matchingModels(models, kind, model, group)
+  if (!rows.length) bad('MEDIA_MODEL_UNAVAILABLE')
+  if (rows.length > 1 && !group) bad('MEDIA_GROUP_REQUIRED')
+  return rows[0]
 }
 function effectiveSelections(saved, models) {
   if (saved.image) return saved
@@ -117,6 +150,28 @@ const minimumResultEdges = { ...resolutionEdges, '4K': 3840 }
 const pixelSizePattern = /^([1-9]\d*)\s*[x×*]\s*([1-9]\d*)$/i
 const modelName = model => model.trim().toLowerCase().split('/').at(-1)
 const nanoBanana = model => /^nano-banana(?:$|[-.])/.test(modelName(model))
+const fixedImageSizes = model => /^(dall-e|gpt-image-1|chatgpt-image)/.test(modelName(model))
+const requestedImageSize = args => args.size?.normalize('NFKC').trim()
+
+function fallbackImageRoutes(models, primary, args) {
+  if (args.allow_fallback === false || args.model || args.group) return []
+  const size = requestedImageSize(args)
+  const ratio = /^\d+\s*:\s*\d+$/.test(size ?? '') ? size.replace(/\s/g, '') : undefined
+  const tier = pixelSizePattern.test(size ?? '') ? undefined : args.resolution ?? size?.toUpperCase()
+  const alternatives = models.filter(route => route.kind === 'image' && route.id !== primary.id &&
+    (!ratio || !route.capabilities?.ratios?.length || route.capabilities.ratios.includes(ratio)) &&
+    (!Object.hasOwn(resolutionEdges, tier) || (
+      (!route.capabilities?.tiers?.length || route.capabilities.tiers.some(value => value.toUpperCase() === tier)) &&
+      (!(tier === '2K' || tier === '4K') || !fixedImageSizes(route.id))
+    )))
+  alternatives.sort((a, b) => Number(b.group === primary.group) - Number(a.group === primary.group))
+  const seen = new Set()
+  return alternatives.filter(route => {
+    if (seen.has(route.id)) return false
+    seen.add(route.id)
+    return true
+  }).slice(0, maxImageFallbacks)
+}
 
 function imageSize(model, size, resolution) {
   const supplied = size?.normalize('NFKC').trim()
@@ -129,7 +184,7 @@ function imageSize(model, size, resolution) {
   if (!Object.hasOwn(resolutionEdges, tier)) return shape
 
   const name = modelName(model)
-  if (/^(dall-e|gpt-image-1|chatgpt-image)/.test(name)) return shape
+  if (fixedImageSizes(model)) return shape
   // ZeroCat's Nano Banana Images endpoints accept a tier in size. The
   // native Gemini fields require a different route and provider contract.
   if (nanoBanana(model)) return tier
@@ -261,10 +316,12 @@ export function createMediaService({account,credentials,api,workspace,fetchImpl=
     })
   }
   async function select(kind,model,group) {
-    const rows=matchingModels(await catalog(),kind,model,group)
-    if(!rows.length)bad('MEDIA_MODEL_UNAVAILABLE')
-    if(rows.length>1&&!group)bad('MEDIA_GROUP_REQUIRED')
-    return rows[0]
+    return resolveRoute(await catalog(),kind,model,group)
+  }
+  async function imageRoutes(model, group, args) {
+    const models = await catalog()
+    const primary = resolveRoute(models, 'image', model, group)
+    return [primary, ...fallbackImageRoutes(models, primary, args)]
   }
   async function download(value,limit,signal) {
     let url=await publicURL(value,lookupImpl)
@@ -308,15 +365,20 @@ export function createMediaService({account,credentials,api,workspace,fetchImpl=
     const headers={Authorization:`Bearer ${token}`,'X-NovaFlow-Group':encodeURIComponent(group),accept:'application/json'}
     let requestBody=body
     if(body!==undefined && !(body instanceof FormData)){headers['content-type']='application/json';requestBody=JSON.stringify(body)}
-    if(method==='POST'&&job){job.submissionStarted=true;await persist(job)}
+    signal?.throwIfAborted()
+    if(method==='POST'&&job){job.submissionStarted=true;await persist(job);signal?.throwIfAborted()}
     let response
     try{response=await fetchImpl(ORIGIN+path,{method,headers,body:requestBody,redirect:'error',signal})}catch{bad('MEDIA_NETWORK_ERROR')}
     const requestId = platformRequestId(response)
     if (job && method === 'POST' && requestId) job.requestId = requestId
-    if (!response.ok && job?.kind === 'video') {
+    if (!response.ok && (job?.kind === 'video' || stage === 'image-submission')) {
       const payload = await bytes(response, 64 * 1024).then(data => JSON.parse(data.toString('utf8'))).catch(() => undefined)
+      if (stage === 'image-submission') {
+        if (response.status === 401) await account.rejectToken?.(token)
+        throw new ImageSubmissionError(payload, response.status, requestId)
+      }
       const code = response.status === 401 ? 'AUTH_REQUIRED' : response.status === 403 ? 'MEDIA_MODEL_UNAVAILABLE' : 'MEDIA_PLATFORM_ERROR'
-      const reason = videoReason(payload, response.status)
+      const reason = mediaErrorReason(payload, response.status)
       noteVideoFailure(job, stage, code, {httpStatus:response.status, ...(requestId && {requestId}), ...(reason && {reason})})
       if (response.status === 401) await account.rejectToken?.(token)
       bad(code)
@@ -359,7 +421,11 @@ export function createMediaService({account,credentials,api,workspace,fetchImpl=
     }
   }
   const view=job=>({id:job.id,status:job.status,model:job.model,group:job.group,...(job.downgradedSize?{downgradedSize:job.downgradedSize}:{}),...(job.files?{files:job.files}:{}),...(job.requestId?{requestId:job.requestId}:{}),...(job.error?{error:job.error}:{}),
-    ...(job.kind === 'image' && imageResultInfo(job)),
+    ...(job.kind === 'image' && {
+      ...imageResultInfo(job),
+      ...(job.failedAttempts?.length && {failedAttempts:job.failedAttempts.slice()}),
+      ...(job.diagnostic && {diagnostic:job.diagnostic}),
+    }),
     ...(job.kind === 'video' && {
       canChangeModel:canChangeVideoModel(job) && !job.replacementJobId,
       ...(job.retryOf && {retryOf:job.retryOf}),
@@ -456,37 +522,63 @@ export function createMediaService({account,credentials,api,workspace,fetchImpl=
     signal.throwIfAborted()
     const {owner,selected}=await savedPreferences()
     if(!owner)bad('AUTH_REQUIRED')
-    const route=await select('image',selected.image?.id ?? DEFAULT_IMAGE_MODEL,selected.image?.group)
-    signal.throwIfAborted()
-    const body=imageRequest({prompt,size,resolution,n:1},route.id)
-    const payload=await json(await platform('/v1/images/generations',{method:'POST',body,group:route.group,owner,signal}))
+    const args = {prompt,size,resolution,n:1}
+    const routes = await imageRoutes(selected.image?.id ?? DEFAULT_IMAGE_MODEL,selected.image?.group,args)
+    const payload = await submitImage(routes,args,{owner,signal})
     const {data,type}=await readImageResult(imageEntries(payload)[0],signal)
     await ensureIdentity(owner)
     signal.throwIfAborted()
     return {buffer:data,ext:imageExt(type)}
   }
-  async function runImage(job,args,signal,readAttachment) {
-    const references = args.reference_images || []
-    const body = imageRequest(args, job.model)
-    const size = args.size?.normalize('NFKC').trim()
+  async function submitImage(routes, args, {owner, signal, job, references = []}) {
+    for (const [index, route] of routes.entries()) {
+      signal.throwIfAborted()
+      const body = imageRequest(args, route.id)
+      let requestBody = body
+      if (references.length) {
+        const form = new FormData()
+        for (const [key, value] of Object.entries(body)) form.set(key, String(value))
+        const field = references.length === 1 ? 'image' : 'image[]'
+        for (const ref of references) {
+          form.append(field, new Blob([ref.data], {type:ref.type}), 'reference' + imageExt(ref.type))
+        }
+        requestBody = form
+      }
+      if (job) {
+        job.model = route.id
+        job.group = route.group
+        job.submittedSize = body.size
+      }
+      let response
+      try {
+        response = await platform(references.length ? '/v1/images/edits' : '/v1/images/generations',
+          {method:'POST',body:requestBody,group:route.group,owner,signal,job,stage:'image-submission'})
+      } catch (error) {
+        if (!(error instanceof ImageSubmissionError)) throw error
+        if (job) {
+          job.failedAttempts ??= []
+          job.failedAttempts.push({model:route.id,group:route.group,...error.diagnostic})
+        }
+        if (!error.canFallback || signal.aborted || index === routes.length - 1) throw error
+        if (job) {
+          job.submissionStarted = false
+          delete job.requestId
+        }
+        continue
+      }
+      return json(response, 'MEDIA_RESPONSE_INCOMPLETE')
+    }
+  }
+  async function runImage(job,args,signal,readAttachment,routes) {
+    const size = requestedImageSize(args)
     const tier = args.resolution ?? size?.toUpperCase()
     if (!pixelSizePattern.test(size ?? '') && Object.hasOwn(resolutionEdges,tier)) job.requestedResolution = tier
-    let path = '/v1/images/generations'
-    let requestBody = body
-    if (references.length) {
-      path = '/v1/images/edits'
-      const form = new FormData()
-      for (const [key, value] of Object.entries(body)) form.set(key, String(value))
-      const field = references.length === 1 ? 'image' : 'image[]'
-      for (const value of references) {
-        const ref = await reference(value, signal, job[jobWorkspace], readAttachment)
-        form.append(field, new Blob([ref.data], {type:ref.type}), 'reference' + imageExt(ref.type))
-      }
-      requestBody = form
+    const references = []
+    for (const value of args.reference_images ?? []) {
+      references.push(await reference(value, signal, job[jobWorkspace], readAttachment))
     }
-    job.submittedSize = body.size
-    const response = await platform(path, {method:'POST', body:requestBody, group:job.group, owner:job.owner, signal, job})
-    job.files = await imageResults(job, await json(response, 'MEDIA_RESPONSE_INCOMPLETE'), signal)
+    const payload = await submitImage(routes,args,{owner:job.owner,signal,job,references})
+    job.files = await imageResults(job, payload, signal)
     job.status = 'completed'
   }
   async function runVideo(job,args,signal,readAttachment) {
@@ -512,14 +604,14 @@ export function createMediaService({account,credentials,api,workspace,fetchImpl=
     return status
   }
   async function failVideoTask(job, payload, requestId, signal) {
-    let reason = videoReason(payload)
+    let reason = mediaErrorReason(payload)
     if (!reason) {
       // Some OpenAI-compatible adapters publish a generic failure. The platform task exposes its reason.
       try {
         const response = await platform('/v1/tasks/'+job.remoteId, {group:job.group,owner:job.owner,
           signal:AbortSignal.any([signal,AbortSignal.timeout(3000)])})
         const task = JSON.parse((await bytes(response, 64 * 1024)).toString('utf8'))
-        reason = videoReason(task)
+        reason = mediaErrorReason(task)
       } catch {
         // The video endpoint already confirmed failure. An unavailable detail does not change the outcome.
       }
@@ -528,17 +620,18 @@ export function createMediaService({account,credentials,api,workspace,fetchImpl=
     job.error = 'MEDIA_VIDEO_FAILED'
     noteVideoFailure(job,'generation',job.error,{reason:reason ?? 'REASON_UNAVAILABLE', ...(requestId && {requestId})})
   }
-  async function execute(job,args,readAttachment) {
+  async function execute(job,args,readAttachment,imageRoutes) {
     const signal=AbortSignal.any([lifecycle.signal,accountLifetime.signal,AbortSignal.timeout(timeoutMs)])
     try {
-      if(job.kind==='image')await runImage(job,args,signal,readAttachment)
+      if(job.kind==='image')await runImage(job,args,signal,readAttachment,imageRoutes)
       else await runVideo(job,args,signal,readAttachment)
     } catch(error) {
       job.error=error instanceof NovaError?error.code:'MEDIA_GENERATION_FAILED'
       const uncertain = job.kind === 'video'
         ? !videoRejected.has(job.diagnostic?.httpStatus) && job.diagnostic?.httpStatus !== 401
-        : ['MEDIA_NETWORK_ERROR','MEDIA_RESPONSE_INCOMPLETE','MEDIA_GENERATION_FAILED'].includes(job.error)
+        : error instanceof ImageSubmissionError ? error.uncertain : ['MEDIA_NETWORK_ERROR','MEDIA_RESPONSE_INCOMPLETE','MEDIA_GENERATION_FAILED'].includes(job.error)
       job.status=job.submissionStarted && uncertain ? 'unknown' : 'failed'
+      if (error instanceof ImageSubmissionError) job.diagnostic = error.diagnostic
       if(job.kind === 'video' && !job.diagnostic) noteVideoFailure(job,job.submissionStarted?'submission':'preparation',job.error)
     }
     await persist(job)
@@ -549,6 +642,7 @@ export function createMediaService({account,credentials,api,workspace,fetchImpl=
     if(!plain(args)||typeof args.prompt!=='string'||!args.prompt.trim()||args.prompt.length>32000)bad('INVALID_REQUEST')
     const {resolution} = args
     if (kind === 'image' && resolution !== undefined && resolution !== 'auto' && !Object.hasOwn(resolutionEdges, resolution)) bad('INVALID_REQUEST')
+    if (kind === 'image' && args.allow_fallback !== undefined && typeof args.allow_fallback !== 'boolean') bad('INVALID_REQUEST')
     if(args.model!==undefined&&(typeof args.model!=='string'||!args.model.trim()))bad('MEDIA_MODEL_UNAVAILABLE')
     if(args.group!==undefined&&(typeof args.group!=='string'||!args.group))bad('INVALID_REQUEST')
     if(args.path!==undefined){
@@ -578,8 +672,9 @@ export function createMediaService({account,credentials,api,workspace,fetchImpl=
     const model = choice?.id || args.model || (kind === 'image' ? DEFAULT_IMAGE_MODEL : null)
     if (!model) bad('VIDEO_MODEL_REQUIRED')
     const group = choice?.group || args.group
-    const route = await select(kind,model,group).catch(error => {
-      if (kind === 'video' && retryOf === undefined && choice && error instanceof NovaError && error.code === 'MEDIA_MODEL_UNAVAILABLE') return undefined
+    const routes = kind === 'image' ? await imageRoutes(model,group,args) : undefined
+    const route = routes ? routes[0] : await select(kind,model,group).catch(error => {
+      if (retryOf === undefined && choice && error instanceof NovaError && error.code === 'MEDIA_MODEL_UNAVAILABLE') return undefined
       throw error
     })
     await ensureIdentity(owner)
@@ -595,7 +690,7 @@ export function createMediaService({account,credentials,api,workspace,fetchImpl=
     await persist(job);jobs.set(jobKey(paths,job.id),job)
     await context?.onPrepared?.(job.id)
     if (!route) return view(job)
-    const work=execute(job,args,readAttachment);running.add(work);work.finally(()=>running.delete(work)).catch(()=>{})
+    const work=execute(job,args,readAttachment,routes);running.add(work);work.finally(()=>running.delete(work)).catch(()=>{})
     let timer;await Promise.race([work,new Promise(resolve=>{timer=setTimeout(resolve,waitMs)})]);clearTimeout(timer)
     return view(job)
   }

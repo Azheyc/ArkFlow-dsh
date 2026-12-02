@@ -6,7 +6,7 @@
 
 ## 构建
 
-打包前运行 `node --import tsx apps/desktop/scripts/check-novaflow-plugin-versions.ts --refresh`，提交普通预装插件的版本和锁文件。macOS 和 Windows 构建均重新核对 npm `latest`。插件市场、DSH-IM、DS Bot、dsh-auto-memory 和自媒体工作台保留 NovaFlow 修改。逐项评估上游功能、冲突和测试范围，向维护人申请同意后再合并。NovaFlow 自有插件随本仓库维护。
+打包前运行 `node --import tsx apps/desktop/scripts/check-novaflow-plugin-versions.ts --refresh`，提交普通预装插件的版本和锁文件。macOS 和 Windows 构建均重新核对 npm `latest`。插件市场、DSH-IM、DS Bot、dsh-auto-memory、billion-context 和自媒体工作台保留 NovaFlow 修改。逐项评估上游功能、冲突和测试范围，向维护人申请同意后再合并。NovaFlow 自有插件随本仓库维护。
 
 在仓库根目录用固定版本 pnpm 构建，传入新的递增版本。以下是 Windows x64 命令。
 
@@ -24,6 +24,8 @@ DSH_PACKAGING_PRESET=test DSH_PACKAGING_CONFIG_DIR="$PWD/apps/desktop/novaflow-r
 ```
 
 test 预设将发布配置与上游测试策略服务隔离。NovaFlow 安装包文件名使用版本、平台和架构，签名状态由构建和发布记录注明。Windows 可能显示未知发布者。签名使用 NovaFlow 自己的证书并沿用现有签名流程。
+
+临时签名的 NovaFlow DMG 在 Finder 中显示两步安装向导。将 NovaFlow 拖入 Applications。若 macOS 提示应用已损坏，退出应用，双击镜像中的「修复 NovaFlow.command」。工具核对安装包和已安装副本，清除应用的下载隔离标记。只有程序内容与镜像一致且外层签名损坏时，才尝试重新签名。内容或版本不同会提示从对应的 DMG 重新安装。向导背景的普通和 Retina 图层由 `dmg/render-guide.py` 在 macOS 上通过 Pillow 和 `tiffutil` 生成。
 
 ## 发布
 
