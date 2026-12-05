@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { join, resolve } from 'node:path'
 import yaml from 'js-yaml'
 import { valid } from 'semver'
-import { ARKFLOW_RELEASE_ROOT, LEGACY_NOVAFLOW_RELEASE_ROOT } from './novaflow-distribution.mjs'
+import { ARKFLOW_RELEASE_ROOT, LEGACY_NOVAFLOW_RELEASE_ROOT } from '../src/updates/arkflow-release-roots.mts'
 
 const [directory, version, notesFile] = process.argv.slice(2)
 if (!directory || !version || !valid(version) || !notesFile) throw new Error('Usage: node prepare-novaflow-release.mjs <artifact-directory> <version> <release-notes-file>')

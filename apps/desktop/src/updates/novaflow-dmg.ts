@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { pipeline } from 'node:stream/promises'
 import { valid } from 'semver'
 import type { UpdateInfo } from 'electron-updater'
-import { ARKFLOW_RELEASE_ROOT, LEGACY_NOVAFLOW_RELEASE_ROOT } from '../../scripts/novaflow-distribution.mjs'
+import { ARKFLOW_RELEASE_ROOT, LEGACY_NOVAFLOW_RELEASE_ROOT } from './arkflow-release-roots.mts'
 
 /** Downloads the version-bound mirror asset and exposes a local path only after verification. */
 export async function downloadNovaFlowDmg(info: UpdateInfo, cache: string,
