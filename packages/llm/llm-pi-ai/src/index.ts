@@ -246,7 +246,7 @@ export function apply(ctx: Context, config: Config): void {
     if (!provider.startsWith('novaflow-') || !key?.startsWith('nfb_')) return undefined
     return (input, init) => {
       const transport = ctx.get('novaFlowModelTransport')
-      if (!transport) throw new LlmError('NovaFlow account transport unavailable', 'MISSING_CREDENTIAL')
+      if (!transport) throw new LlmError('ArkFlow account transport unavailable', 'MISSING_CREDENTIAL')
       return transport.fetch(provider, key, input, init)
     }
   }

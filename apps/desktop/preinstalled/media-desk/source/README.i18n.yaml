@@ -2,15 +2,15 @@
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write apps/desktop/preinstalled/media-desk/source/README.md
-/novaflow-media-desk:
-  en: 3dcd0ce826a5c4f5
-  zh: bb48bd1fb33d1cc4
-/novaflow-media-desk/infinite-canvas:
-  en: 83c691c1e5fbdc7d
-  zh: 92c6603dbed1bf51
-/novaflow-media-desk/file-storage:
+/arkflow-media-desk:
+  en: 19dcadc9dbd3d7fc
+  zh: ae972e5b1a061308
+/arkflow-media-desk/infinite-canvas:
+  en: 69eaf552a314ea79
+  zh: 1d157bee28432ad9
+/arkflow-media-desk/file-storage:
   en: 968da366b2c68359
   zh: 037a5ac0a10ad6e2
-/novaflow-media-desk/local-maintenance:
-  en: e9c12466dc1539f6
-  zh: 65612b6c9c3cc9cb
+/arkflow-media-desk/local-maintenance:
+  en: 35c83e781e60e83a
+  zh: 55f87032e4d74b49

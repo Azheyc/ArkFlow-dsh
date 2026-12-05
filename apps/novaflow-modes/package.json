@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "NovaFlow shared skills and preset compatibility",
+  "description": "ArkFlow shared skills and preset compatibility",
   "license": "MIT",
   "main": "index.js",
   "exports": { ".": "./index.js", "./package.json": "./package.json", "./locale/*.json": "./locale/*.json" },

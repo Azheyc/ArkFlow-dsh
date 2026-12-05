@@ -3,14 +3,14 @@
   "private": true,
   "version": "1.0.0",
   "dependencies": {
-    "@michengai/dsh-archive-manager": "1.5.1",
+    "@michengai/dsh-archive-manager": "1.5.2",
     "@michengai/dsh-skills-manager": "1.5.5",
     "@tonydua/dsh-web-search-exa": "0.2.3",
     "@xmanrui/dsh-im": "5.10.0",
     "billion-context": "0.1.218",
     "ds-bot": "0.4.2",
     "dsh-auto-memory": "1.11.0",
-    "dsh-ffmpeg": "0.7.22",
+    "dsh-ffmpeg": "0.7.23",
     "dsh-ops": "0.5.7",
     "dsh-rewind-plugin": "0.26.0",
     "dshmarket": "1.85.0"

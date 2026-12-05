@@ -45,7 +45,7 @@ export class NovaAccount {
     this.pending = attempt
     this.publish({ attempt: { id, phase: 'starting', expiresAt: attempt.deadline }, error: null, warning: null })
     try {
-      const data = await this.api.request(PREFIX + '/desktop/auth/start', { body: { client_id: 'novaflow-creator', code_challenge: challenge(verifier), code_challenge_method: 'S256', state, redirect_uri: attempt.redirectUri, device_name: 'NovaFlow Desktop' }, signal: this.controller.signal })
+      const data = await this.api.request(PREFIX + '/desktop/auth/start', { body: { client_id: 'novaflow-creator', code_challenge: challenge(verifier), code_challenge_method: 'S256', state, redirect_uri: attempt.redirectUri, device_name: 'ArkFlow Desktop' }, signal: this.controller.signal })
       if (this.pending !== attempt || this.disposed) throw new NovaError('CANCELLED')
       if (typeof data?.request_id !== 'string' || !data.request_id || !Number.isFinite(data.expires_in) || data.expires_in <= 0 || data.expires_in > 600) throw new NovaError('INVALID_RESPONSE')
       const authorizeUrl = authorizationUrl(data.authorize_url, data.request_id)

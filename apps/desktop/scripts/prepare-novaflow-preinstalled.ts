@@ -91,6 +91,15 @@ function prepareLocalBillionContext(target: string): void {
   ])
 }
 
+/** The desktop owns the document title in both standard and team mode. */
+function prepareLocalDsBotTitle(target: string): void {
+  const entry = join(target, 'node_modules/ds-bot/client.js')
+  const client = readFileSync(entry, 'utf8')
+  const titleEffect = '  ctx.effect(() => installTitle(document), "ds-bot: window title");\n'
+  if (!client.includes(titleEffect)) throw new Error('Cannot locate pinned DS Bot title effect')
+  writeFileSync(entry, client.replace(titleEffect, ''))
+}
+
 function prepareLocalArchiveManager(target: string): void {
   const entry = join(target, 'node_modules/@michengai/dsh-archive-manager/lib/client.js')
   const client = readFileSync(entry, 'utf8')
@@ -150,9 +159,9 @@ function prepareLocalIm(target: string): void {
   replace('    setSettingsVisible(true);\n', '')
   replace(String.raw`pageCtx.locale.bind(IM_LOCALE_NAMESPACE)("IM\u673A\u5668\u4EBA")`, 'pageCtx.locale.bind(IM_LOCALE_NAMESPACE)("连接手机")')
   replace(String.raw`"IM\u673A\u5668\u4EBA": "IM bots",`, '"连接手机": "Connect phone",\n  "IM机器人": "IM bots",')
-  replace(/"\\u8BA9 DeepSeek Harness \\u89E6\\u624B\\u53EF\\u53CA"/g, '"让NovaFlow触手可及"')
-  replace('"让NovaFlow触手可及": "Connecting DeepSeek Harness",', '"让NovaFlow触手可及": "NovaFlow at your fingertips",')
-  replace('"让NovaFlow触手可及": "DeepSeek Harness ', '"让NovaFlow触手可及": "NovaFlow ')
+  replace(/"\\u8BA9 DeepSeek Harness \\u89E6\\u624B\\u53EF\\u53CA"/g, '"让ArkFlow触手可及"')
+  replace('"让ArkFlow触手可及": "Connecting DeepSeek Harness",', '"让ArkFlow触手可及": "ArkFlow at your fingertips",')
+  replace('"让ArkFlow触手可及": "DeepSeek Harness ', '"让ArkFlow触手可及": "ArkFlow ')
   replace(/  const \[runningVersion, setRunningVersion\] = .*;\n/, '  const runningVersion = IM_PLUGIN_VERSION;\n')
   replace(/  const reportUpdateStatus = [^\n]+\n    setRunningVersion\(snapshot.runningVersion\);\n  \}, \[\]\);\n/, '')
   replace('  const { openBotSettings } = React8.useContext(BotSettingsContext);', `  const { openBotSettings } = React8.useContext(BotSettingsContext);
@@ -265,6 +274,7 @@ export function prepareNovaFlowPreinstalled(buildTarget = resolveDesktopBuildTar
       includeLocalDependencies(target, name, name === 'dshmarket' ? ['@deepseek-ai/schemastery'] : [])
     }
     prepareLocalBillionContext(target)
+    prepareLocalDsBotTitle(target)
     prepareLocalArchiveManager(target)
     prepareLocalSkillsManager(target, companyPanel)
     prepareLocalIm(target)

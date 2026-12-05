@@ -1,4 +1,4 @@
-// 画布节点生成：文本走 DSH 当前模型，图片和视频走 NovaFlow「设置 → 模型」选中的模型和分组。
+// 画布节点生成：文本走 DSH 当前模型，图片和视频走 ArkFlow「设置 → 模型」选中的模型和分组。
 // 产出的文件都写到存储位置的「生成」目录，节点里只记录文件引用和任务编号。
 import { randomUUID } from 'node:crypto'
 import { copyFile } from 'node:fs/promises'
@@ -52,13 +52,13 @@ export class CanvasGenerator {
 
   requireMedia() {
     const media = this.media()
-    if (!media) throw fail(tr('NovaFlow 媒体服务不可用，请先登录 NovaFlow'), 503)
+    if (!media) throw fail(tr('ArkFlow 媒体服务不可用，请先登录 ArkFlow'), 503)
     return media
   }
 
   async parameters(kind, choices) {
     const model = (await this.requireMedia().selections())[kind]
-    if (!model) throw fail(tr('请在 NovaFlow「设置 → 模型」中选择对应的媒体模型'))
+    if (!model) throw fail(tr('请在 ArkFlow「设置 → 模型」中选择对应的媒体模型'))
     for (const [key, value] of Object.entries(choices)) {
       if (value !== undefined && model.capabilities?.[key] && !model.capabilities[key].includes(value)) throw fail(tr('当前模型不支持这个生成参数'))
     }
@@ -86,7 +86,7 @@ export class CanvasGenerator {
     const prompt = promptOf(canvas, node)
     if (!prompt) throw fail(tr('请先填写提示词，或连接文本节点'))
     const { text, model } = await callModel(this.ctx, {
-      system: '你是 NovaFlow 内容工作台画布里的文本节点。根据要求直接写出可用的正文，使用 Markdown，不要解释你在做什么。',
+      system: '你是 ArkFlow 内容工作台画布里的文本节点。根据要求直接写出可用的正文，使用 Markdown，不要解释你在做什么。',
       user: prompt,
       maxTokens: 6000,
       useDefault: true,

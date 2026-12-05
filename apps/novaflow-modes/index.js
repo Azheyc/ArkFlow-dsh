@@ -17,6 +17,6 @@ export function apply(ctx) {
   ctx.systemPrompt.section({
     name: 'novaflow:client-identity',
     order: ctx.systemPrompt.getSectionOrder('HARNESS_IDENTITY') + 1,
-    text: '用户正在 NovaFlow 客户端中与你对话。提及当前应用或会话时，使用「NovaFlow 客户端」或「当前 NovaFlow 客户端会话」，其他语言使用对应的自然表达。DeepSeek Harness（DSH）是底层框架。讲解底层实现、引用文档或给出操作步骤时，保留 `dsh-doc`、`dsh`、包名、命令和路径的原名。',
+    text: '用户正在 ArkFlow 客户端中与你对话。提及当前应用或会话时，使用「ArkFlow 客户端」或「当前 ArkFlow 客户端会话」，其他语言使用对应的自然表达。DeepSeek Harness（DSH）是底层框架。讲解底层实现、引用文档或给出操作步骤时，保留 `dsh-doc`、`dsh`、包名、命令和路径的原名。',
   })
 }

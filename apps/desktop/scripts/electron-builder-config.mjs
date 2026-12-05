@@ -112,9 +112,9 @@ export function createElectronBuilderConfig(
   const packaged = resolveDesktopBuildCommit(env)
   return {
     appId,
-    protocols: novaFlow ? [{ name: 'NovaFlow', schemes: ['novaflow'] }] : [{ name: 'DeepSeek Harness', schemes: ['dsh'] }],
+    protocols: novaFlow ? [{ name: 'ArkFlow', schemes: ['novaflow'] }] : [{ name: 'DeepSeek Harness', schemes: ['dsh'] }],
     extraMetadata: {
-      ...(novaFlow ? { name: '@novaflow/desktop', productName:'NovaFlow' } : {}),
+      ...(novaFlow ? { name: '@novaflow/desktop', productName:'ArkFlow' } : {}),
       dshDesktopAppId: appId,
       ...(novaFlow && unsigned && resolvedPlatform === 'darwin' ? { novaFlowManualMacUpdate: true } : {}),
       dshDesktopUpdateChannel: update?.channel ?? 'nightly',
@@ -122,7 +122,9 @@ export function createElectronBuilderConfig(
       ...buildVersion === productVersion ? {} : { version: buildVersion },
       ...packaged === undefined ? {} : { dshBuildCommit: packaged.commit, dshBuildDirty: packaged.dirty },
     },
-    productName: novaFlow ? 'NovaFlow' : 'DeepSeek Harness',
+    productName: novaFlow ? 'ArkFlow' : 'DeepSeek Harness',
+    // Preserve the executable, bundle and Windows installation directory of existing installations.
+    ...(novaFlow ? { executableName: 'NovaFlow' } : {}),
     // The default copyright uses author.name; this line names the product instead.
     copyright: `Copyright © ${new Date().getFullYear()} \${productName}`,
     artifactName: `${desktopDistributionArtifactBase(env, '${version}', '${os}', '${arch}', output.suffix)}.\${ext}`,
@@ -138,7 +140,7 @@ export function createElectronBuilderConfig(
         env: scrubWindowsSigningEnvironment(env), windowsHide: true,
       })
       const strings = renderInstallerStrings(readInstallerLocales())
-      await writeFile(join(buildPaths.root, 'installer-ui', 'strings.nsh'), novaFlow ? strings.replaceAll('DeepSeek Harness', 'NovaFlow') : strings, 'utf8')
+      await writeFile(join(buildPaths.root, 'installer-ui', 'strings.nsh'), novaFlow ? strings.replaceAll('DeepSeek Harness', 'ArkFlow') : strings, 'utf8')
       if (windowsSigner !== undefined) {
         await windowsSigner({ path: join(buildPaths.root, 'installer-ui', 'window-frame.dll'), hash: 'sha256', isNest: false })
       }
@@ -170,7 +172,7 @@ export function createElectronBuilderConfig(
       ...(packagesWindows ? [{ from: fileURLToPath(new URL('../resources/tray-windows.ico', import.meta.url)), to: 'tray.ico' }] : []),
     ],
     mac: {
-      icon: fileURLToPath(new URL('../resources/icon-macos.png', import.meta.url)),
+      icon: fileURLToPath(new URL(novaFlow ? '../resources/icon-macos.icns' : '../resources/icon-macos.png', import.meta.url)),
       category: 'public.app-category.developer-tools',
       // macOS matches the application locale against this bundle, not Electron Framework resources.
       extendInfo: {
@@ -200,7 +202,7 @@ export function createElectronBuilderConfig(
         contents: [
           { x: 172, y: 145, type: 'file' },
           { x: 548, y: 145, type: 'link', path: '/Applications' },
-          { x: 568, y: 327, type: 'file', path: dmgResource('修复 NovaFlow.command') },
+          { x: 568, y: 327, type: 'file', path: dmgResource('修复 ArkFlow.command') },
           // Finder also positions these generated files when “Show hidden files” is enabled.
           { x: 100, y: 650, type: 'file', name: '.background.tiff', path: dmgResource('guide.tiff') },
           { x: 280, y: 650, type: 'file', name: '.VolumeIcon.icns', path: dmgResource('volume.icns') },
@@ -265,7 +267,7 @@ export function createElectronBuilderConfig(
       )
     },
     win: {
-      icon: fileURLToPath(new URL('../resources/icon-windows.png', import.meta.url)),
+      icon: fileURLToPath(new URL(novaFlow ? '../resources/icon-windows.ico' : '../resources/icon-windows.png', import.meta.url)),
       forceCodeSigning: !unsigned,
       signtoolOptions: {
         sign: windowsSigner,
@@ -280,6 +282,7 @@ export function createElectronBuilderConfig(
     },
     nsis: {
       uninstallDisplayName: '${productName}',
+      ...(novaFlow ? { shortcutName: 'ArkFlow' } : {}),
       installerSidebar: join(buildPaths.root, 'installer-ui', 'uninstaller-sidebar.bmp'),
       uninstallerSidebar: join(buildPaths.root, 'installer-ui', 'uninstaller-sidebar.bmp'),
       include: fileURLToPath(new URL('./installer.nsh', import.meta.url)),

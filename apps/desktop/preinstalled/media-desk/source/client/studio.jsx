@@ -154,7 +154,7 @@ function IdeaCard({ item, live, settings }) {
       {running ? <ProgressCard production={{ ...production, id: item.id }} live={live} settings={settings} /> : null}
       {production?.status === 'failed' ? <p className="md-idea-hint is-error">{production.error}</p> : null}
       {canStart && !withImages ? <p className="md-idea-hint">{t('这次只出文字版，之后仍可以单张补画。')}</p> : null}
-      {canStart && withImages && !settings?.imageReady ? <p className="md-idea-hint">{t('请在 NovaFlow「设置 → 模型」中选择图片生成模型。')}</p> : null}
+      {canStart && withImages && !settings?.imageReady ? <p className="md-idea-hint">{t('请在 ArkFlow「设置 → 模型」中选择图片生成模型。')}</p> : null}
       {production?.notice ? <p className="md-idea-hint">{production.notice}</p> : null}
     </div>
   )

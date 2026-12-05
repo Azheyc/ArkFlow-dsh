@@ -1,6 +1,6 @@
 # 故障排查
 
-适用于 NovaFlow 插件 2.6.1，兼容的 DSH 版本见[使用说明](../README.md)。先记录插件版本、DSH 版本、操作系统、错误码和脱敏状态。定位源码见[开发手册](DEVELOPMENT.md)，实际分发核验见[测试与发布](RELEASE.md)。
+适用于 ArkFlow 插件 2.6.1，兼容的 DSH 版本见[使用说明](../README.md)。先记录插件版本、DSH 版本、操作系统、错误码和脱敏状态。定位源码见[开发手册](DEVELOPMENT.md)，实际分发核验见[测试与发布](RELEASE.md)。
 
 ## 优先检查的状态
 
@@ -29,13 +29,13 @@
 | `SIGNOUT_REQUIRED` | 已连接或仍保存旧设备凭据，不能直接发起另一登录；先退出清理旧凭据，再重新登录 |
 | `NETWORK_ERROR`／`PLATFORM_ERROR` | 分别检查网络和平台响应。不能仅凭网络失败断言用户授权被撤销 |
 | `INVALID_RESPONSE` | 核对平台 `{code,data}` 包装、发行方、令牌格式、目录 schema 和期限，不放宽校验来消除报错 |
-| 刷新结果未知／要求重新登录 | 已写刷新标记但未确认新令牌时，不重放旧 refresh。平台会因重放撤销设备。在账户与余额中退出清除旧凭据及 NovaFlow 受管模型，再重新登录从平台目录重建配置 |
+| 刷新结果未知／要求重新登录 | 已写刷新标记但未确认新令牌时，不重放旧 refresh。平台会因重放撤销设备。在账户与余额中退出清除旧凭据及 ArkFlow 受管模型，再重新登录从平台目录重建配置 |
 | 取消后旧回调到达 | 当前代次应拒绝旧回调；重新从账户页发起，检查 attempt ID 和卸载／取消的晚到结果保护 |
 | 退出提示远端撤销失败 | 本机清理与平台撤销分别判断。到平台“安全与访问”手动撤销当前设备，不要求删除后台专属模型 Key |
 
 ## 余额显示与刷新
 
-2.6.0余额来自 NovaFlow New API 已有的 `GET /api/novaflow/v1/plugin/usage`，使用 `nfds_` 设备 access。标准 `/v1/dashboard/billing/subscription`／`usage` 不接受 creator 令牌，也不适用于企业钱包；不要改用网页登录 Cookie、PAT 或后台模型 Key，不需要修改后端。
+2.6.0余额来自 ArkFlow New API 已有的 `GET /api/novaflow/v1/plugin/usage`，使用 `nfds_` 设备 access。标准 `/v1/dashboard/billing/subscription`／`usage` 不接受 creator 令牌，也不适用于企业钱包；不要改用网页登录 Cookie、PAT 或后台模型 Key，不需要修改后端。
 
 | 现象／状态 | 检查与处理 |
 |---|---|
@@ -60,7 +60,7 @@
 | POST返回空405且Allow为GET, HEAD | 核对Host是否加载路由修复：WebServer注册前缀必须为 `/novaflow/models`，带尾斜杠会落入静态回退；桥内部路径校验的 `/novaflow/models/` 则保留。见[模型修复记录](MODEL_405_REPAIR.md) |
 | 404 `ROUTE_NOT_FOUND` | 核对响应来源、provider、协议baseURL、端点、允许查询和当前授权目录。用户已确认default失败、low成功；不能仅凭该错误认定是启动空路由。启动屏障是单独防护 |
 | 仍看到default或off | 确认加载 `explicit-high-v1` 修复后再同步；受管provider的reasoning须为high，模型及显式override映射去掉default/off且含high。default是宿主按默认档位生成的选项，仅删除映射中的default不够 |
-| 新会话仍为low | 首次迁移将当时受管NovaFlow默认选择设为high；后续用户主动改为low会保留。检查保存的默认选择和迁移记录，不为测试反复重置用户档位。已有会话需自行重选 |
+| 新会话仍为low | 首次迁移将当时受管ArkFlow默认选择设为high；后续用户主动改为low会保留。检查保存的默认选择和迁移记录，不为测试反复重置用户档位。已有会话需自行重选 |
 | 思考档位或图片输入不可用 | 查看原生高级设置、实际adapter／SDK序列化及上游支持。受管模型优先用官方metadata，缺少metadata时使用协议回退档位并补high，不额外声明adaptive；显式false也会被新思考策略规范。客户端选项不是服务端能力保证 |
 | 想重新启用图片和思考档位 | `configure_models`显式重设家族协议，并重新启用text/image和协议原生档位；普通刷新保留图片设置，但仍规范思考档位及提供商high默认值 |
 | 只想修正旧统一Responses协议 | 使用HTTP或Agent动作 `migrate_protocols`，仅一次家族迁移，保留图片设置和有效自定义档位；跨协议转换清理不适用compat，同时去掉default/off并补high |
@@ -79,13 +79,13 @@
 
 登录不再启动安装器或检查包管理运行时。如仍出现推荐安装 UI，请核对是否启动了旧客户端资源。账户旧安装动作返回 UNSUPPORTED_ACTION，不能通过重新登录重试安装。社区插件的手动安装、更新、卸载仍由插件管理器提供；其包管理问题与登录无关。预装与一次性迁移规则见[整合说明](../INTEGRATION.zh.md)。
 
-## 内置 NovaFlow Image MCP
+## 内置 ArkFlow Image MCP
 
 | 现象／错误 | 检查与处理 |
 |---|---|
 | `serverName "novaflow-image" is already in use` | 检查自定义 MCP 配置，移除与内置服务重名的自定义条目。 |
 | 仍提示去 Magpie 选择模型 | 核对实际可见 Tool schema 与 MCP instructions 是否来自本插件；旧工具说明不能证明新服务已连接 |
-| 图片模型没权限 | 前往「设置 → 模型 → NovaFlow Image」重新选择有权限的分组和模型 |
+| 图片模型没权限 | 前往「设置 → 模型 → ArkFlow Image」重新选择有权限的分组和模型 |
 | `VIDEO_MODEL_REQUIRED` | 在模型配置中选择视频生成模型后提交 |
 | 同名模型有多个 group | 请用户明确路由，不自动决定计费组 |
 | 返回运行中 ID | 使用 `generation_result` 查询原 ID，不再次调用生成 |

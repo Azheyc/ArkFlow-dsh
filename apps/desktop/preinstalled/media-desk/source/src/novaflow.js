@@ -33,10 +33,10 @@ export async function generateDeskImage(media, image, prompt, signal) {
   } catch (error) {
     const english = currentLang() === 'en'
     const message = error?.code === 'AUTH_REQUIRED'
-      ? (english ? 'Sign in to NovaFlow to generate images.' : '请先登录 NovaFlow 账号。')
+      ? (english ? 'Sign in to ArkFlow to generate images.' : '请先登录 ArkFlow 账号。')
       : ['MEDIA_MODEL_UNAVAILABLE', 'MEDIA_GROUP_REQUIRED'].includes(error?.code)
-        ? (english ? 'Select an image model in NovaFlow Settings → Models.' : '请在 NovaFlow「设置 → 模型」中选择可用的图片生成模型。')
-        : (english ? 'Image generation did not return a file. Check NovaFlow generation history before retrying.' : '生图未返回图片，请先查看 NovaFlow 生成历史再决定是否重试。')
+        ? (english ? 'Select an image model in ArkFlow Settings → Models.' : '请在 ArkFlow「设置 → 模型」中选择可用的图片生成模型。')
+        : (english ? 'Image generation did not return a file. Check ArkFlow generation history before retrying.' : '生图未返回图片，请先查看 ArkFlow 生成历史再决定是否重试。')
     throw Object.assign(new Error(message, { cause: error }), { permanent: true })
   }
 }

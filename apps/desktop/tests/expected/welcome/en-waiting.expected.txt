@@ -1,7 +1,7 @@
-NovaFlow
-NovaFlow
+ArkFlow
+ArkFlow
 Continue in your browser
 Copy sign-in link
 Connecting your account and models… [disabled]
 Cancel
-Sign in and authorize on NovaFlow. This window continues automatically. If your browser did not open, copy the link below.
+Sign in and authorize on ArkFlow. This window continues automatically. If your browser did not open, copy the link below.

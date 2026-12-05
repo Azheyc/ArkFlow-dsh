@@ -256,10 +256,10 @@ globalThis.fetch = (input, init) => {
         body: JSON.stringify({ name: 'dshmarket', restore: true }),
       })
       expect(marketUpdate.status).toBe(400)
-      await expect(marketUpdate.json()).resolves.toMatchObject({ error: 'NovaFlow manages the installed market version.' })
+      await expect(marketUpdate.json()).resolves.toMatchObject({ error: 'ArkFlow manages the installed market version.' })
       const imClient = readFileSync(join(paths.profile, 'node_modules', '@xmanrui/dsh-im/lib/client.js'), 'utf8')
       expect(imClient).toContain('pageCtx.locale.bind(IM_LOCALE_NAMESPACE)("连接手机")')
-      expect(imClient).toContain('h2("p", null, "让NovaFlow触手可及")')
+      expect(imClient).toContain('h2("p", null, "让ArkFlow触手可及")')
       expect(imClient).toContain('sidebarVisible = true')
       expect(imClient).not.toContain('"im-settings: sidebar visibility"')
       expect(imClient).not.toContain('className: "dim-githubLink"')
@@ -269,7 +269,7 @@ globalThis.fetch = (input, init) => {
         body: JSON.stringify({ name: '@xmanrui/dsh-im', restore: true }),
       })
       expect(imUpdate.status).toBe(400)
-      await expect(imUpdate.json()).resolves.toMatchObject({ error: 'NovaFlow manages the installed DSH-IM version.' })
+      await expect(imUpdate.json()).resolves.toMatchObject({ error: 'ArkFlow manages the installed DSH-IM version.' })
       const providers = await rpc<{ search: Array<{ id: string }> }>('web/listProviders')
       expect(providers.search.map(provider => provider.id)).toContain('exa')
       const settings = await rpc<{ namespaces: Array<{ ns: string; value: unknown }> }>('settings/describe')

@@ -143,7 +143,7 @@ async function bytes(response,limit) {
 const imageType=data=> data.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])) ? 'image/png' : data[0]===255&&data[1]===216 ? 'image/jpeg' : data.toString('ascii',0,4)==='RIFF'&&data.toString('ascii',8,12)==='WEBP' ? 'image/webp' : /^GIF8[79]a/.test(data.toString('ascii',0,6))?'image/gif':null
 const imageExt=type=>({'image/png':'.png','image/jpeg':'.jpg','image/webp':'.webp','image/gif':'.gif'}[type])
 
-// Adapt Magpie v0.1.4794's draw_tier.go to the NovaFlow Images API.
+// Adapt Magpie v0.1.4794's draw_tier.go to the ArkFlow Images API.
 // Explicit pixels take precedence. The relay accepts size, not the MCP resolution field.
 const resolutionEdges = { '1K': 1024, '2K': 2048, '4K': 4096 }
 const minimumResultEdges = { ...resolutionEdges, '4K': 3840 }
@@ -435,7 +435,7 @@ export function createMediaService({account,credentials,api,workspace,fetchImpl=
       ...(job.progress !== undefined && {progress:job.progress}),
       ...(job.diagnostic && {diagnostic:job.diagnostic}),
     }),
-    ...(job.status==='running'?{message:'Generation is running. Call generation_result with this id; do not submit the same request again.'}:job.status==='unknown'?{message:'The submission outcome is unknown and may already be billed. Do not submit it again. Check NovaFlow generation history before deciding what to do.'}:job.status==='failed'&&job.submissionStarted?{message:'The request was submitted but its output could not be completed. Do not retry automatically; check NovaFlow history first.'}:{})})
+    ...(job.status==='running'?{message:'Generation is running. Call generation_result with this id; do not submit the same request again.'}:job.status==='unknown'?{message:'The submission outcome is unknown and may already be billed. Do not submit it again. Check ArkFlow generation history before deciding what to do.'}:job.status==='failed'&&job.submissionStarted?{message:'The request was submitted but its output could not be completed. Do not retry automatically; check ArkFlow history first.'}:{})})
   async function save(job,data,type,index=0,total=1,dimensions) {
     await ensureIdentity(job.owner)
     let target=job.path || (job.kind==='image'?'generated-images/':'generated-videos/')+job.id+(job.kind==='image'?imageExt(type):'.mp4')

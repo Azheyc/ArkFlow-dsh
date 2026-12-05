@@ -60,7 +60,7 @@ describe('desktop welcome presentation', () => {
     act(() => { view.api.onAccountState.mock.calls[0]![0]({ status: 'signed-out',
       links: { usageUrl: '', topUpUrl: '' }, attempt: null }) })
     await expect(view.copy()).toMatchFileSnapshot('./expected/welcome/zh-CN.expected.txt')
-    expect(view.document.body.textContent).not.toContain('恢复 NovaFlow 登录')
+    expect(view.document.body.textContent).not.toContain('恢复 ArkFlow 登录')
     expect(view.api.resetSignIn).not.toHaveBeenCalled()
     expect(view.api.startSignIn).not.toHaveBeenCalled()
   })

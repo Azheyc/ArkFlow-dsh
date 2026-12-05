@@ -356,7 +356,7 @@ export class Producer {
   /** 单独重画一张。 */
   async regenerate(id, target) {
     const settings = await this.settings.read()
-    if (!await this.ready(settings)) throw Object.assign(new Error(currentLang() === 'en' ? 'Select an image model in NovaFlow Settings → Models.' : '请在 NovaFlow「设置 → 模型」中选择图片生成模型。'), { status: 400 })
+    if (!await this.ready(settings)) throw Object.assign(new Error(currentLang() === 'en' ? 'Select an image model in ArkFlow Settings → Models.' : '请在 ArkFlow「设置 → 模型」中选择图片生成模型。'), { status: 400 })
     if (!parseTarget(target)) throw Object.assign(new Error(tr('目标无效')), { status: 400 })
     const key = `${id}:${target}`
     if (this.assets.has(key)) return

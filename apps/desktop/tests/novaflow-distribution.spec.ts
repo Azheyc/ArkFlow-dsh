@@ -14,11 +14,15 @@ import { resolveDesktopPolicyEnvironment } from '../scripts/desktop-policy-envir
 const env = { DSH_DESKTOP_APP_ID: 'vip.ycnovaflow.desktop', DSH_DESKTOP_UNSIGNED: '1' }
 it('keeps the Windows updater and NSIS flow on the mirrored NovaFlow release feed', () => {
   const config = createElectronBuilderConfig(env, 'win32', 'x64')
-  expect(config.productName).toBe('NovaFlow')
-  expect(config.artifactName).toBe('NovaFlow-${version}-${os}-${arch}.${ext}')
+  expect(config.productName).toBe('ArkFlow')
+  expect(config.artifactName).toBe('ArkFlow-${version}-${os}-${arch}.${ext}')
   expect(config.directories.output).toMatch(/[\\/]unsigned-artifacts$/u)
+  expect(config.executableName).toBe('NovaFlow')
   expect(config.win.target).toEqual(['nsis'])
+  const windowIcon = config.extraResources.find(resource => resource.to === 'icon.png')
+  expect(readFileSync(windowIcon!.from).subarray(0, 8)).toEqual(Buffer.from('89504e470d0a1a0a', 'hex'))
   expect(config.nsis.differentialPackage).toBe(true)
+  expect(config.nsis.shortcutName).toBe('ArkFlow')
   expect(config.publish).toEqual([{ provider: 'generic', url: 'https://gh-proxy.com/https://github.com/Azheyc/NovaFlow-dsh/releases/latest/download/', channel: 'nightly' }])
   expect(config.extraMetadata).not.toHaveProperty('dshMandatoryUpdatePolicy')
   expect(config.extraMetadata).toHaveProperty('name', '@novaflow/desktop')
@@ -34,9 +38,10 @@ it('uses the same mirror for both channels and refuses upstream publication', ()
   expect(resolveDesktopPolicyEnvironment(env)).toBeUndefined()
   expect(() => resolveDesktopUploadConfig(env, 'win32', 'x64')).toThrow('GitHub')
   const mac = createElectronBuilderConfig(env, 'darwin', 'arm64')
-  expect(mac.productName).toBe('NovaFlow')
+  expect(mac.productName).toBe('ArkFlow')
   expect(mac.extraMetadata).toHaveProperty('novaFlowManualMacUpdate', true)
-  expect(mac.artifactName).toBe('NovaFlow-${version}-${os}-${arch}.${ext}')
+  expect(mac.artifactName).toBe('ArkFlow-${version}-${os}-${arch}.${ext}')
+  expect(mac.executableName).toBe('NovaFlow')
   expect(mac.mac).toMatchObject({ target: ['dmg', 'zip'] })
   expect(mac.protocols[0].schemes).toEqual(['novaflow'])
   expect(mac.publish?.[0].url).toContain('/Azheyc/NovaFlow-dsh/releases/latest/download/')
@@ -50,7 +55,7 @@ it.each([
   const root = mkdtempSync(join(tmpdir(), 'novaflow-feed-'))
   try {
     const version = '0.2.2-rc.5.20261124.2'
-    const base = `NovaFlow-${version}-${target}`
+    const base = `ArkFlow-${version}-${target}`
     const download = `${base}.${extension}`
     const legacy = `${base}-unsigned.${extension}`
     writeFileSync(join(root, legacy), 'old filename')
@@ -68,8 +73,15 @@ it.each([
     const info = yaml.load(feed) as UpdateInfo
     expect(info.releaseNotes).toBe(notes)
     expect(readFileSync(join(root, channel.replace('stable', 'nightly')), 'utf8')).toBe(feed)
-    if (extension === 'zip') expect(info.files[1]).toMatchObject({ url: expect.stringContaining(`/${base}.dmg`),
-      size: 10, sha512: createHash('sha512').update('disk image').digest('base64') })
+    if (extension === 'zip') {
+      const legacyDmg = `NovaFlow-${version}-mac-arm64.dmg`
+      expect(info.files[1]).toMatchObject({ url: expect.stringContaining(`/${base}.dmg`),
+        size: 10, sha512: createHash('sha512').update('disk image').digest('base64') })
+      expect(info.files.find(file => file.url.endsWith(`/${legacyDmg}`))).toMatchObject({
+        size: info.files[1]?.size, sha512: info.files[1]?.sha512,
+      })
+      expect(readFileSync(join(root, legacyDmg))).toEqual(readFileSync(join(root, `${base}.dmg`)))
+    }
     const checksums = readFileSync(join(root, 'SHA256SUMS'), 'utf8')
     expect(checksums).toContain(`  ${download}.blockmap\n`)
     expect(checksums).not.toContain(legacy)

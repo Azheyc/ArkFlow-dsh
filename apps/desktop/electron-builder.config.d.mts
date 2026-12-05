@@ -4,9 +4,10 @@ import type { AfterPackContext, BeforePackContext } from 'app-builder-lib'
 export interface DesktopElectronBuilderConfig {
   readonly appId: string
   readonly productName: string
+  readonly executableName?: string
   readonly copyright: string
   readonly artifactName: string
-  readonly protocols: readonly [{ readonly name: 'DeepSeek Harness' | 'NovaFlow'; readonly schemes: readonly ['dsh'] | readonly ['novaflow'] }]
+  readonly protocols: readonly [{ readonly name: 'DeepSeek Harness' | 'ArkFlow'; readonly schemes: readonly ['dsh'] | readonly ['novaflow'] }]
   readonly directories: {
     readonly output: string
   }
@@ -51,6 +52,7 @@ export interface DesktopElectronBuilderConfig {
   readonly nsis: {
     readonly differentialPackage: true
     readonly uninstallDisplayName: '${productName}'
+    readonly shortcutName?: string
     readonly include: string
     readonly oneClick: false
     readonly perMachine: false

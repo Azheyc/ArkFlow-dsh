@@ -9,7 +9,8 @@ import { isDesktopUpdateChannel } from './settings-file.ts'
 import type { ProductEventMap, ProductEvent } from '@deepseek-ai/dsh-client-product-analytics/types'
 import { WINDOWS_TITLEBAR_HEIGHT } from './windows-layout.ts'
 import { access, readFile, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { mkdirSync } from 'node:fs'
+import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
   app,
@@ -74,7 +75,20 @@ import { DesktopQuitConfirmation } from './quit-confirmation.ts'
 import { DesktopTray } from './tray.ts'
 import { DesktopBackgroundNotice } from './background-notice.ts'
 
-const novaFlowDesktop = app.name === 'NovaFlow' || app.name === 'NovaFlow Dev'
+const brandedReview = !app.isPackaged && process.env.DSH_DESKTOP_DSH_DIR !== undefined
+  && basename(dirname(process.env.DSH_DESKTOP_DSH_DIR)) === 'novaflow-review'
+const novaFlowDesktop = brandedReview || ['NovaFlow', 'NovaFlow Dev', 'ArkFlow', 'ArkFlow Dev'].includes(app.name)
+if (novaFlowDesktop) {
+  // Pin the original profile path before displaying the new product name. Explicit review/test paths win.
+  const legacyName = brandedReview || app.name.endsWith(' Dev') ? 'NovaFlow Dev' : 'NovaFlow'
+  if (app.isPackaged && app.name.startsWith('ArkFlow') && !process.argv.some(arg => arg === '--user-data-dir' || arg.startsWith('--user-data-dir='))) {
+    // Electron requires the directory to exist when assigning a custom userData path.
+    const userData = join(app.getPath('appData'), legacyName)
+    mkdirSync(userData, { recursive: true })
+    app.setPath('userData', userData)
+  }
+  app.name = legacyName.endsWith(' Dev') ? 'ArkFlow Dev' : 'ArkFlow'
+}
 if (novaFlowDesktop && app.isPackaged && process.platform === 'darwin') {
   process.env.DSH_HOME ??= join(app.getPath('userData'), 'dsh')
   process.env.DSH_AGENTS_HOME ??= join(app.getPath('userData'), 'agents')
@@ -103,7 +117,7 @@ const rendererConsole = new RendererConsoleTail()
 app.setAppLogsPath()
 
 function currentDesktopLocale(): ReturnType<typeof resolveDesktopLocale> {
-  return resolveDesktopLocale(windowsLanguage ?? app.getLocale())
+  return resolveDesktopLocale(windowsLanguage ?? app.getLocale(), novaFlowDesktop)
 }
 /** Quit without the task confirmation; the caller has already decided the application must stop. */
 function quitWithoutConfirmation(): void {
@@ -449,7 +463,7 @@ async function main(): Promise<void> {
     ...(channelState?.error === undefined ? {} : { configurationError: channelState.error }) })
   const systemLanguages = app.getPreferredSystemLanguages()
   let locale = windowsLanguage === undefined
-    ? resolveDesktopStartupLocale(null, systemLanguages) : resolveDesktopLocale(windowsLanguage)
+    ? resolveDesktopStartupLocale(null, systemLanguages, novaFlowDesktop) : resolveDesktopLocale(windowsLanguage, novaFlowDesktop)
   windowsLanguage = locale.id
   let mandatoryPolicy: DesktopMandatoryUpdatePolicy | undefined
   let mandatoryUI: DesktopMandatoryUpdateWindow | undefined
@@ -950,7 +964,7 @@ async function main(): Promise<void> {
     const window = mainWindow
     if (window === undefined || event.sender !== window.webContents || event.senderFrame !== window.webContents.mainFrame
       || typeof next !== 'string') return
-    const current = resolveDesktopStartupLocale(next, systemLanguages)
+    const current = resolveDesktopStartupLocale(next, systemLanguages, novaFlowDesktop)
     writeDesktopLocaleCache(app.getPath('userData'), current.id)
     if (current.id === locale.id) return
     locale = current
@@ -1216,10 +1230,15 @@ async function main(): Promise<void> {
     updates.dispose()
   })
 
-  const applicationIconPath = development ? join(app.getAppPath(), 'resources', 'icon-windows.png')
+  const applicationIconPath = development ? join(app.getAppPath(), 'resources', process.platform === 'darwin' ? 'icon-macos.png' : 'icon-windows.png')
     : join(process.resourcesPath, 'icon.png')
+  if (novaFlowDesktop && development && app.dock !== undefined) {
+    const icon = nativeImage.createFromPath(applicationIconPath)
+    // Keep the native bundle icon as the fallback if development artwork is unavailable.
+    if (!icon.isEmpty()) app.dock.setIcon(icon)
+  }
   app.setAboutPanelOptions({
-    applicationName: novaFlowDesktop ? 'NovaFlow' : 'DeepSeek Harness',
+    applicationName: novaFlowDesktop ? 'ArkFlow' : 'DeepSeek Harness',
     applicationVersion: app.getVersion(),
     // The release has no separate build number; omit Electron's bundle version.
     version: '',
@@ -1228,7 +1247,7 @@ async function main(): Promise<void> {
   })
   // A custom application menu replaces Electron's default menu, so macOS needs
   // its standard menus and application hide commands declared explicitly.
-  // Keep app.name stable: Electron derives its default userData directory from it.
+  // The branded app pins its compatible userData directory before the menu is built.
   const darwin = process.platform === 'darwin'
   // A copy of Electron 44's macOS Edit menu that binds Paste and Match Style to Shift+Command+V
   // (#7782) and keeps Electron's Option+Shift+Command+V as a hidden alias.
@@ -1321,9 +1340,7 @@ async function main(): Promise<void> {
     // macOS raises the open alert with the application; Electron exposes no handle to the Windows task
     // dialog, so a repeated request there only joins the open decision.
     focus: () => { if (process.platform === 'darwin') app.focus({ steal: true }) },
-    // The task dialog draws its main icon at the system icon size; the multi-size ICO yields that
-    // size directly, where the 1024 px PNG would be scaled down by GDI.
-    ...(process.platform === 'win32' ? { icon: nativeImage.createFromPath(trayIconPath) } : {}),
+    ...(process.platform === 'win32' ? { icon: nativeImage.createFromPath(applicationIconPath) } : {}),
   })
 
   if (process.platform === 'win32') {
@@ -1527,7 +1544,7 @@ async function main(): Promise<void> {
     const state = await readWelcomeState()
     if (isQuitting() || backend.state.phase !== 'ready') return
     nativeTheme.themeSource = state.themePreference
-    locale = resolveDesktopStartupLocale(state.localePreference, systemLanguages)
+    locale = resolveDesktopStartupLocale(state.localePreference, systemLanguages, novaFlowDesktop)
     writeDesktopLocaleCache(app.getPath('userData'), locale.id)
     windowsLanguage = locale.id
     refreshApplicationMenu()

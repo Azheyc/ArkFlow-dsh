@@ -51,7 +51,7 @@ it('ships install metadata with the built web application', async () => {
   expect(index).toContain('<link rel="manifest" href="./manifest.webmanifest" />')
   expect(index).toContain('<link rel="apple-touch-icon" href="./apple-touch-icon.png" />')
   expect(index).toContain('<meta name="mobile-web-app-capable" content="yes" />')
-  expect(index).toContain('<meta name="apple-mobile-web-app-title" content="DSH" />')
+  expect(index).toContain('<meta name="apple-mobile-web-app-title" content="ArkFlow" />')
   // No `theme-color` here: `ThemePresenter` owns the single metadata node and
   // follows the resolved in-application theme, which a static media query
   // cannot. The manifest's `theme_color` covers the surrounding chrome before
@@ -62,8 +62,8 @@ it('ships install metadata with the built web application', async () => {
   // so only an absent `id`, which defaults to the resolved `start_url`, gives
   // each mount its own identity. `public-mount.e2e.ts` reads the resolved form.
   expect(manifest).toEqual({
-    name: 'DeepSeek Harness',
-    short_name: 'DSH',
+    name: 'ArkFlow',
+    short_name: 'ArkFlow',
     start_url: './',
     scope: './',
     // `standalone` keeps the phone's status bar; `fullscreen` hides it and the
@@ -79,7 +79,7 @@ it('ships install metadata with the built web application', async () => {
   })
 })
 
-it('decodes every generated and shipped icon with its full artwork and opaque corners', async () => {
+it('keeps app-mark corners transparent except on icons that the launcher masks', async () => {
   const browser = await chromium.launch({ headless: true })
   try {
     const page = await browser.newPage()
@@ -98,7 +98,8 @@ it('decodes every generated and shipped icon with its full artwork and opaque co
       for (const bytes of [png, await readFile(join(DIST_ROOT, variant.file))]) {
         const image = await pixels(page, pngUrl(bytes), variant.size)
         expect([image.width, image.height], variant.file).toEqual([variant.size, variant.size])
-        expect(image.corners, variant.file).toEqual([255, 255, 255, 255])
+        const corner = variant.kind === 'tile' ? 0 : 255
+        expect(image.corners, variant.file).toEqual([corner, corner, corner, corner])
         expect(image.ink, variant.file).toBeGreaterThan(0)
         // Two pixels allow rasterizer and downsampling differences without
         // accepting missing or undersized artwork in the published PNG.
@@ -115,9 +116,14 @@ it('ships fixed-color favicons selected by document media queries', async () => 
   const light = await readFile(join(DIST_ROOT, 'favicon.svg'), 'utf8')
   const dark = await readFile(join(DIST_ROOT, 'favicon-dark.svg'), 'utf8')
   expect(light).not.toContain('<style>')
-  expect(light).toContain('fill="#000"')
-  expect(light).toContain('fill="#fff"')
+  expect(light).toMatch(/fill="#(?:000|000000)"/iu)
+  expect(light).toMatch(/fill="#(?:fff|ffffff)"/iu)
   expect(dark).toBe(light)
+  const browser = await chromium.launch({ headless: true })
+  try {
+    const page = await browser.newPage()
+    expect((await pixels(page, svgUrl(light), 256)).corners).toEqual([0, 0, 0, 0])
+  } finally { await browser.close() }
 })
 
 it('preserves fractional coverage along the Apple icon curves', async () => {
@@ -171,7 +177,6 @@ it('keeps the shipped maskable artwork inside its opaque platform safe zone', as
     expect(scaled.radius).toBeLessThanOrEqual(MASKABLE_SAFE_RADIUS_RATIO * size)
     expect(scaled.radius).toBeGreaterThan(unscaled.radius * MASKABLE_ARTWORK_SCALE - 2)
     expect(scaled.corners).toEqual([255, 255, 255, 255])
-    expect(unscaled.radius).toBeGreaterThan(MASKABLE_SAFE_RADIUS_RATIO * size)
   } finally {
     await browser.close()
   }

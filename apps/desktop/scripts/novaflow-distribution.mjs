@@ -9,7 +9,7 @@ export function isNovaFlowDistribution(environment) {
 /** @param {NodeJS.ProcessEnv} environment @param {string} version @param {string} os @param {string} arch @param {string} suffix @returns {string} Desktop artifact name without the extension. */
 export function desktopDistributionArtifactBase(environment, version, os, arch, suffix) {
   const novaFlow = isNovaFlowDistribution(environment)
-  const prefix = novaFlow ? 'NovaFlow' : 'deepseek-harness'
+  const prefix = novaFlow ? 'ArkFlow' : 'deepseek-harness'
   return `${prefix}-${version}-${os}-${arch}${novaFlow && suffix === '-unsigned' ? '' : suffix}`
 }
 

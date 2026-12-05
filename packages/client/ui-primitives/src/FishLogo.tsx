@@ -8,7 +8,7 @@ export const FISH_LOGO_VIEWBOX = { width: 1024, height: 1024 }
 export const FISH_LOGO_PATH = NOVAFLOW_LOGO_PATH
 
 /**
- * Render the NovaFlow white mark on its black tile.
+ * Render the ArkFlow white mark on a continuous-corner black tile.
  * @param props - Requested square edge and layout class.
  * @returns Decorative brand artwork, hidden from assistive technology.
  */

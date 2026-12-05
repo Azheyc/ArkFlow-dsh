@@ -278,14 +278,17 @@ describe('product icon set', () => {
 })
 
 describe('FishLogo', () => {
-  it('renders the NovaFlow mark with fixed contrast on a square tile', () => {
+  it('renders the ArkFlow mark with fixed contrast and continuous corners', () => {
     const { container } = render(<primitives.FishLogo />)
     const svg = container.querySelector('svg')!
     expect(svg.getAttribute('width')).toBe('24')
     expect(svg.getAttribute('height')).toBe('24')
     expect(svg.getAttribute('viewBox')).toBe('0 0 1024 1024')
-    expect([...svg.querySelectorAll('path')].map(path => path.getAttribute('fill'))).toEqual(['#000', '#fff'])
-    expect(container.innerHTML).not.toContain('M0 0L23.16')
+    const [tile, mark] = svg.querySelectorAll('path')
+    expect(tile!.getAttribute('fill')).toBe('#000')
+    expect(tile!.getAttribute('d')).toMatch(/^M300 0H724C820 0 866 0 917 27C/u)
+    expect(mark!.getAttribute('fill')).toBe('#fff')
+    expect(mark!.getAttribute('d')).toBe(primitives.FISH_LOGO_PATH)
   })
 })
 

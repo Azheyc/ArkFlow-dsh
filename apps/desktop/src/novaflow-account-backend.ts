@@ -1,4 +1,4 @@
-/** Native welcome adapter for the bundled NovaFlow plugin's owner-authenticated API. */
+/** Native welcome adapter for the bundled ArkFlow plugin's owner-authenticated API. */
 import type { AccountView, SignInAttemptId } from '@deepseek-ai/dsh-deepseek-account/types'
 import type { DesktopAccountBackend } from './account-backend.ts'
 import type { DesktopAccountView } from './welcome-api.ts'
@@ -16,20 +16,20 @@ function record(value: unknown): value is Record<string, unknown> {
 /** Decode only presentation fields; never forward plugin payloads or device credentials. */
 function project(value: unknown): DesktopAccountView {
   if (!record(value) || typeof value.connected !== 'boolean' || typeof value.hasCredential !== 'boolean'
-    || (value.error !== null && typeof value.error !== 'string')) throw new Error('NovaFlow: invalid account state')
+    || (value.error !== null && typeof value.error !== 'string')) throw new Error('ArkFlow: invalid account state')
   const requiresSignOut = value.hasCredential && !value.connected && value.error === 'AUTH_REQUIRED'
   let attempt: AccountView['attempt'] = null
   if (value.attempt !== null) {
     const a = value.attempt
     if (!record(a) || typeof a.id !== 'string' || typeof a.phase !== 'string' || !Object.hasOwn(phases, a.phase)
-      || typeof a.expiresAt !== 'number' || !Number.isFinite(a.expiresAt)) throw new Error('NovaFlow: invalid login attempt')
+      || typeof a.expiresAt !== 'number' || !Number.isFinite(a.expiresAt)) throw new Error('ArkFlow: invalid login attempt')
     let authorizeUrl: string | undefined
     if (a.authorizeUrl !== undefined) {
-      if (typeof a.authorizeUrl !== 'string') throw new Error('NovaFlow: invalid authorization URL')
+      if (typeof a.authorizeUrl !== 'string') throw new Error('ArkFlow: invalid authorization URL')
       const url = new URL(a.authorizeUrl)
       if (url.origin !== PLATFORM || url.pathname !== '/desktop/authorize' || url.username || url.password || url.hash
         || [...url.searchParams.keys()].some(key => key !== 'request') || url.searchParams.getAll('request').length !== 1
-        || !url.searchParams.get('request')) throw new Error('NovaFlow: invalid authorization URL')
+        || !url.searchParams.get('request')) throw new Error('ArkFlow: invalid authorization URL')
       authorizeUrl = url.href
     }
     const phase = phases[a.phase as keyof typeof phases]
@@ -48,7 +48,7 @@ function project(value: unknown): DesktopAccountView {
 }
 
 /**
- * Share NovaFlow login, restoration, cancellation and logout with the in-app plugin.
+ * Share ArkFlow login, restoration, cancellation and logout with the in-app plugin.
  * @param origin - Authenticated local Host origin.
  * @param cookie - Main-process-only Host authentication cookie.
  * @param send - HTTP transport, injectable for local protocol tests.
@@ -66,9 +66,9 @@ export function novaFlowAccountBackend(
       body: JSON.stringify({ action, ...(attemptId === undefined ? {} : { attemptId }) }),
       signal: signal === undefined ? AbortSignal.timeout(30_000) : AbortSignal.any([signal, AbortSignal.timeout(30_000)]),
     })
-    if (!response.ok) throw new Error('NovaFlow: account operation failed')
+    if (!response.ok) throw new Error('ArkFlow: account operation failed')
     const envelope: unknown = await response.json()
-    if (!record(envelope) || envelope.ok !== true) throw new Error('NovaFlow: account operation failed')
+    if (!record(envelope) || envelope.ok !== true) throw new Error('ArkFlow: account operation failed')
     return envelope.value
   }
   const mutate = async (action: string, id?: SignInAttemptId): Promise<DesktopAccountView> => {

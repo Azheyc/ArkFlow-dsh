@@ -1,4 +1,4 @@
-// NovaFlow 存储位置：默认使用插件数据目录，可在设置中选择其他目录。
+// ArkFlow 存储位置：默认使用插件数据目录，可在设置中选择其他目录。
 // 状态文件只记录根目录编号，旧文件在更换目录后仍从原目录读取。
 import { createHash } from 'node:crypto'
 import { constants } from 'node:fs'

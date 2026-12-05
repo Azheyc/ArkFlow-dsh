@@ -36,7 +36,7 @@ def render(scale):
     logo = Image.open(ROOT.parents[1] / 'resources/icon-macos.png').convert('RGBA')
     logo.thumbnail((35 * scale, 35 * scale), Image.Resampling.LANCZOS)
     image.paste(logo, (20 * scale, 9 * scale), logo)
-    text(62, 26, 'NovaFlow', 19, bold=True)
+    text(62, 26, 'ArkFlow', 19, bold=True)
     text(170, 27, 'macOS 安装与修复向导 · Setup Guide', 14, MUTED)
     rect((522, 12, 698, 39), 13, '#ffffff', '#c6d2e1')
     text(536, 26, '本机临时签名 · Ad Hoc', 12, MUTED, True)
@@ -44,7 +44,7 @@ def render(scale):
     rect((20, 53, 700, 235), 17, '#ffffff', '#c7d3e1')
     rect((38, 66, 153, 92), 12, BLUE)
     text(47, 79, 'STEP 1 · 安装', 13, '#ffffff', True)
-    text(166, 79, '将 NovaFlow 拖入右侧 Applications 文件夹', 16, bold=True)
+    text(166, 79, '将 ArkFlow 拖入右侧 Applications 文件夹', 16, bold=True)
     slot((70, 104, 274, 220), '#cbd6e4', '#f7f9fd')
     slot((446, 104, 650, 220), '#a8c7fa', '#eff5ff')
     rect((316, 132, 404, 161), 14, '#edf3ff', '#bad0fa')
@@ -68,7 +68,7 @@ def render(scale):
     text(47, 439, 'i', 15, BLUE, True)
     text(73, 430, '为什么会提示“已损坏”？', 13, bold=True)
     text(254, 430, '此版本使用临时签名，macOS 可能会拦截从网上下载的应用。', 12, MUTED)
-    text(73, 452, '修复工具会验证已安装的 NovaFlow，按需修复签名并移除其下载隔离标记。', 12, MUTED)
+    text(73, 452, '修复工具会验证已安装的 ArkFlow，按需修复签名并移除其下载隔离标记。', 12, MUTED)
     return image
 
 

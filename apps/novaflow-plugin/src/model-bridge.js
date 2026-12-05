@@ -38,7 +38,7 @@ function fail(res, status, code) {
   // Once an SSE response started, terminate it instead of injecting JSON into its protocol.
   if (res.headersSent) { res.destroy(); return }
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store, private', 'Referrer-Policy': 'no-referrer', 'Connection': 'close' })
-  res.end(JSON.stringify({ error: { type: 'novaflow_bridge_error', code, message: 'NovaFlow model request could not be completed. Check account access and retry.' } }))
+  res.end(JSON.stringify({ error: { type: 'novaflow_bridge_error', code, message: 'ArkFlow model request could not be completed. Check account access and retry.' } }))
 }
 function aborted(signal) {
   if (signal.aborted) throw new BridgeError(signal.reason === 'timeout' ? 504 : 503, signal.reason === 'timeout' ? 'BRIDGE_TIMEOUT' : 'BRIDGE_CANCELLED')
@@ -231,7 +231,7 @@ export function createModelBridge({ account, origin, fetchImpl = globalThis.fetc
     }
     await response.body?.cancel().catch(()=>{})
     if (response.status === 401) await account.rejectToken?.(token)
-    return Response.json({error:{message:'NovaFlow model request failed',code:'UPSTREAM_ERROR'}},{status:response.status})
+    return Response.json({error:{message:'ArkFlow model request failed',code:'UPSTREAM_ERROR'}},{status:response.status})
   }
   return {setRoutes,clear,dispose,handler,platformFetch}
 }

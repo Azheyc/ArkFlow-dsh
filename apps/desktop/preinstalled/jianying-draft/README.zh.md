@@ -4,7 +4,7 @@
 
 ## 在会话中生成草稿
 
-在 NovaFlow 对话中可以说「用当前工作区的 `opening.mp4`、`cover.png` 和 `subtitles.srt`，生成名为『开场』的 1080 × 1920 剪映草稿」。客户端将 `jianying_create_draft` 注册为会话工具，可直接通过自然语言调用。上游 pyJianYingDraft 0.3.1 未提供 `SKILL.md`，因此技能列表中没有这个插件的条目。
+在 ArkFlow 对话中可以说「用当前工作区的 `opening.mp4`、`cover.png` 和 `subtitles.srt`，生成名为『开场』的 1080 × 1920 剪映草稿」。客户端将 `jianying_create_draft` 注册为会话工具，可直接通过自然语言调用。上游 pyJianYingDraft 0.3.1 未提供 `SKILL.md`，因此技能列表中没有这个插件的条目。
 
 工具将视频和图片按顺序排在主轨，将音频排在独立音轨，并导入 UTF-8 编码的 SRT 字幕。媒体片段可按毫秒指定截取起点和时长，图片默认显示三秒。工具生成 `draft_content.json` 和 `draft_meta_info.json`，并返回草稿目录、内容文件路径和时间线时长。
 

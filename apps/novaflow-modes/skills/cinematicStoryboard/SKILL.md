@@ -7,7 +7,7 @@ metadata:
 
 # 老唐电影级分镜skill-s10至臻版
 
-在 NovaFlow 对话中交付分镜表和提示词。用户需要可下载的预览时，通过技能所附的 `scripts/render_preview.py` 将 HTML 和 Markdown 写入工作区。用户明确要求生成视频时，使用 NovaFlow Image 的视频生成工具和已选视频模型；仅传工具支持的参数与参考图，保留作业 ID 以查询结果。分镜中规划的声音、机位和时间点作为提示词内容传达。
+在 ArkFlow 对话中交付分镜表和提示词。用户需要可下载的预览时，通过技能所附的 `scripts/render_preview.py` 将 HTML 和 Markdown 写入工作区。用户明确要求生成视频时，使用 ArkFlow Image 的视频生成工具和已选视频模型；仅传工具支持的参数与参考图，保留作业 ID 以查询结果。分镜中规划的声音、机位和时间点作为提示词内容传达。
 
 ## 本版范围
 

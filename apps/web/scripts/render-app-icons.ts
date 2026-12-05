@@ -19,8 +19,8 @@ export interface AppIconVariant {
   readonly file: string
   /** Square edge in pixels. */
   readonly size: number
-  /** Whether to shrink the artwork into the platform safe zone. */
-  readonly kind: 'tile' | 'maskable'
+  /** How the launcher handles the icon's perimeter. */
+  readonly kind: 'tile' | 'maskable' | 'apple-touch'
 }
 
 /** PNG sizes required by web launchers and iOS. */
@@ -28,11 +28,11 @@ export const APP_ICON_VARIANTS: readonly AppIconVariant[] = [
   { file: 'icon-192.png', size: 192, kind: 'tile' },
   { file: 'icon-512.png', size: 512, kind: 'tile' },
   { file: 'icon-maskable-512.png', size: 512, kind: 'maskable' },
-  { file: 'apple-touch-icon.png', size: 180, kind: 'tile' },
+  { file: 'apple-touch-icon.png', size: 180, kind: 'apple-touch' },
 ]
 
 /**
- * Validate the shared tile, keeping its opaque background.
+ * Validate the shared continuous-corner tile.
  * @param source - Complete 1024-unit SVG tile.
  * @returns The validated document.
  */
@@ -40,8 +40,14 @@ export function tileDocument(source: string): string {
   const trimmed = source.trim()
   if (!/^<svg\b[^>]*viewBox="0 0 1024 1024"/u.test(trimmed)) throw new Error('app icons: no square tile root element')
   if (!trimmed.includes('<g id="brand-glyph">')) throw new Error('app icons: no artwork group')
-  // Launcher icons supply their own platform mask and require opaque corners.
-  return trimmed.replace('<rect width="1024" height="1024" rx="160"', '<rect width="1024" height="1024"')
+  if (!trimmed.includes('<path id="brand-tile"')) throw new Error('app icons: no tile background path')
+  return trimmed
+}
+
+function opaqueTileDocument(source: string): string {
+  // iOS and maskable launchers apply the final outer shape themselves.
+  return tileDocument(source).replace(/<path id="brand-tile"[^>]*\/>/u,
+    '<rect width="1024" height="1024" fill="#000000"/>')
 }
 
 /**
@@ -50,7 +56,7 @@ export function tileDocument(source: string): string {
  * @returns A maskable tile with the same opaque background.
  */
 export function maskableDocument(source: string): string {
-  return tileDocument(source).replace('<g id="brand-glyph">',
+  return opaqueTileDocument(source).replace('<g id="brand-glyph">',
     `<g id="brand-glyph" transform="translate(512 512) scale(${String(MASKABLE_ARTWORK_SCALE)}) translate(-512 -512)">`)
 }
 
@@ -58,6 +64,7 @@ function documentForVariant(source: string, kind: AppIconVariant['kind']): strin
   switch (kind) {
     case 'tile': return tileDocument(source)
     case 'maskable': return maskableDocument(source)
+    case 'apple-touch': return opaqueTileDocument(source)
     default: return assertNever(kind)
   }
 }

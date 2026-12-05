@@ -845,13 +845,13 @@ index b6a7690..044b354 100644
 +++ b/src/host/skills/ds-bot-manual/references/getting-started.md
 @@ -1,24 +1,9 @@
 -# Install and first run
-+# First use in NovaFlow
++# First use in ArkFlow
  
 -DS Bot is a persistent Bot team built on DeepSeek Harness (DSH). The desktop app includes a pinned DSH. The plugin uses the DSH installation where it is enabled. Teams, chats and memory are stored on the computer hosting DS Bot.
-+1. Sign in to NovaFlow. In the standard sidebar, select **进入团队模式** above the account button.
++1. Sign in to ArkFlow. In the standard sidebar, select **进入团队模式** above the account button.
 +2. Use the round settings button in the lower-left corner. The first settings tour covers Overview, the default model for new Bots, team members, and appearance. Replay it from **概览 → 引导**.
-+3. In **通用 → 默认模型**, choose a model available to the team. To change existing Bots together, open **模型 → Bot 模型**. If NovaFlow models are missing, use the round back button to the left of Settings, then open **账户与余额 → 刷新模型配置** from the standard sidebar account button.
-+4. Open **团队 → Bots** to create a member or edit one. Use the names in the current roster when guiding the user. The back button returns to the standard NovaFlow workspace.
++3. In **通用 → 默认模型**, choose a model available to the team. To change existing Bots together, open **模型 → Bot 模型**. If ArkFlow models are missing, use the round back button to the left of Settings, then open **账户与余额 → 刷新模型配置** from the standard sidebar account button.
++4. Open **团队 → Bots** to create a member or edit one. Use the names in the current roster when guiding the user. The back button returns to the standard ArkFlow workspace.
 +5. For phone conversations, return to the standard sidebar and open **连接手机**. See [Phone conversations](remote-access.md) for channel setup.
  
 -## User steps
@@ -890,7 +890,7 @@ index 820c5d8..58c6541 100644
  ## Steps
  
 -1. The user opens **Settings → Models → Providers** to configure provider access.
-+1. NovaFlow supplies the signed-in account’s models. In team **Settings → Models → Providers**, expand a provider to see its models. For new Bots choose **General → Default model**.
++1. ArkFlow supplies the signed-in account’s models. In team **Settings → Models → Providers**, expand a provider to see its models. For new Bots choose **General → Default model**.
  2. Open **Settings → Bots**, select the Bot, then **Model** to choose its model and supported thinking level.
  3. Use **Settings → Bot models** to review model choices across the team. **Settings → Usage** shows usage information.
  
@@ -916,10 +916,10 @@ index 8417714..77dbb5d 100644
 +++ b/src/host/skills/ds-bot-manual/references/remote-access.md
 @@ -1,28 +1,7 @@
 -# IM, phone and mobile access
-+# Phone conversations in NovaFlow
++# Phone conversations in ArkFlow
  
 -Remote access talks to the team running on the host computer. It does not move that team's files and model runtime onto the phone.
-+Return to the standard NovaFlow sidebar with the round back button beside team Settings. Open **连接手机** and select the messaging channel.
++Return to the standard ArkFlow sidebar with the round back button beside team Settings. Open **连接手机** and select the messaging channel.
  
 -## Phone and browser pairing
 +On supported setup pages, use **新接入账号的对话对象** before pairing. **独立** uses an independent conversation. **团队：<Bot name>** uses a member of the current team. On Feishu or Weixin, QR pairing binds the verified owner's private chat to the selected Bot. For manual setup or other channels, confirm the private chat from **对话对象** beside the connected account. Send a private message first if no conversation is listed, then refresh.
@@ -1014,7 +1014,7 @@ index c38d5de..e12d9ce 100644
  - A read-only browser cannot click. Review **Settings → Browser → Browser access**.
  - Browser profiles do not share logins between Bots. Payments require user handoff.
 -- Browser remote needs a Relay Server serving the web build. Sensitive actions need the phone app or computer.
-+- For phone conversations open **连接手机** in the standard NovaFlow sidebar. Check the channel account and its selected conversation partner.
++- For phone conversations open **连接手机** in the standard ArkFlow sidebar. Check the channel account and its selected conversation partner.
  - An old fact outside active context is not necessarily lost. Call `read_own_chat`, `read_group_chat` or `bot_recall` as appropriate.
  - Approval denial is not a transient failure. Do not retry through a different tool.
  

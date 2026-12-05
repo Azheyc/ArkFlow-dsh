@@ -185,6 +185,7 @@ const harness = await vi.hoisted(async () => {
     getAppPath: (): string => 'desktop-test-app',
     setAppLogsPath: vi.fn(),
     getPath: vi.fn<(name: string) => string>(),
+    setPath: vi.fn<(name: string, value: string) => void>(),
     setAboutPanelOptions: vi.fn<(options: Electron.AboutPanelOptionsOptions) => void>(),
     requestSingleInstanceLock: () => true,
     setAsDefaultProtocolClient: vi.fn(),
@@ -875,7 +876,7 @@ describe('desktop main startup', () => {
     expect({ menu: [{ label: about!.label, role: about!.role }, separator], options: { ...options, iconPath: '<app icon>' } })
       .toEqual(expected[`${platform}:${locale}`])
     expect(options.iconPath).toBe(packaged ? join('desktop-test-resources', 'icon.png')
-      : join('desktop-test-app', 'resources', 'icon-windows.png'))
+      : join('desktop-test-app', 'resources', platform === 'darwin' ? 'icon-macos.png' : 'icon-windows.png'))
     if (platform !== 'win32') { expect(about!.click).toBeUndefined(); return }
     // Windows reuses the dimmed update dialog because Electron's fallback is a bare message box.
     harness.dialog.showMessageBox.mockResolvedValueOnce({ response: 0 })
@@ -1625,6 +1626,18 @@ describe('desktop main startup', () => {
     await harness.navigated.promise
     return harness.hosts[0]!
   }
+
+  it('keeps the packaged ArkFlow profile at the original application data path', async () => {
+    const previousName = harness.app.name
+    harness.app.name = 'ArkFlow'
+    onTestFinished(() => { harness.app.name = previousName })
+    vi.stubGlobal('process', { ...process, platform: 'win32', argv: ['desktop'] })
+    const legacyProfile = join(harness.app.getPath('appData'), 'NovaFlow')
+    await readyForUpdate()
+    expect(harness.app.setPath).toHaveBeenCalledWith('userData', legacyProfile)
+    expect(existsSync(legacyProfile)).toBe(true)
+    expect(harness.app.name).toBe('ArkFlow')
+  })
 
   it.each([
     ['win32', ['--updated'], true],

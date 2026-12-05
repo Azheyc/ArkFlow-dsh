@@ -5,17 +5,17 @@ settings:
   excludeLinksFromLockfile: false
 
 patchedDependencies:
-  ds-bot@0.4.2: 0daa046f3a4211aa960ef5c1f74e4243658004c9db444216688ae4c351518ae5
+  ds-bot@0.4.2: b88e8b0e07c66b3628dcf6670371ee0b236a998b5bf42a541b93da9c45d053fc
   dsh-auto-memory@1.11.0: d021837ddd7bb648b3293038d5bc668064ad7a4e0a18bcec04607a72084e0679
-  dshmarket@1.85.0: ebf49fa4f87d1d21641843d8217c383f8cda4023455f5aa5cdbac7fc4b3b1849
+  dshmarket@1.85.0: 70c20e9b1e1a131a6b7859bcac2154806cb57fb0ca4226bca6ce9e4677f76955
 
 importers:
 
   .:
     dependencies:
       '@michengai/dsh-archive-manager':
-        specifier: 1.5.1
-        version: 1.5.1
+        specifier: 1.5.2
+        version: 1.5.2
       '@michengai/dsh-skills-manager':
         specifier: 1.5.5
         version: 1.5.5
@@ -30,13 +30,13 @@ importers:
         version: 0.1.218(@types/node@16.9.1)
       ds-bot:
         specifier: 0.4.2
-        version: 0.4.2(patch_hash=0daa046f3a4211aa960ef5c1f74e4243658004c9db444216688ae4c351518ae5)(@deepseek-ai/schemastery@3.19.0)
+        version: 0.4.2(patch_hash=b88e8b0e07c66b3628dcf6670371ee0b236a998b5bf42a541b93da9c45d053fc)(@deepseek-ai/schemastery@3.19.0)
       dsh-auto-memory:
         specifier: 1.11.0
         version: 1.11.0(patch_hash=d021837ddd7bb648b3293038d5bc668064ad7a4e0a18bcec04607a72084e0679)
       dsh-ffmpeg:
-        specifier: 0.7.22
-        version: 0.7.22
+        specifier: 0.7.23
+        version: 0.7.23
       dsh-ops:
         specifier: 0.5.7
         version: 0.5.7
@@ -45,7 +45,7 @@ importers:
         version: 0.26.0(@deepseek-ai/schemastery@3.19.0)
       dshmarket:
         specifier: 1.85.0
-        version: 1.85.0(patch_hash=ebf49fa4f87d1d21641843d8217c383f8cda4023455f5aa5cdbac7fc4b3b1849)(@deepseek-ai/schemastery@3.19.0)
+        version: 1.85.0(patch_hash=70c20e9b1e1a131a6b7859bcac2154806cb57fb0ca4226bca6ce9e4677f76955)(@deepseek-ai/schemastery@3.19.0)
 
 packages:
 
@@ -338,8 +338,8 @@ packages:
   '@matrix-org/olm@3.2.15':
     resolution: {integrity: sha512-S7lOrndAK9/8qOtaTq/WhttJC/o4GAzdfK0MUPpo8ApzsJEC0QjtwrkC3KBXdFP1cD1MXi/mlKR7aaoVMKgs6Q==}
 
-  '@michengai/dsh-archive-manager@1.5.1':
-    resolution: {integrity: sha512-yQflTR35foYk+QsexqQCcR6IYYjcHbuGg58V9QygLMkf0fvnkrkxuJd/LACE7rplUG/rx7R3+9TdeZQ2tSJLHg==}
+  '@michengai/dsh-archive-manager@1.5.2':
+    resolution: {integrity: sha512-gE46isixWm+bIrTAJ0MZ4euK3P4eSb/lhaTSS/Od+WY4JKdrtBeHqGCSR7CBKeJ3uP0i7aOsm0WJ0JycSMeTmA==}
     engines: {dsh: '>=0.2.2-rc.1 <0.3.0-0', node: ^22.19.0 || >=24.0.0}
     peerDependencies:
       '@deepseek-ai/cordis': '>=4.0.1 <5.0.0'
@@ -660,8 +660,8 @@ packages:
       '@deepseek-ai/dsh-system-prompt': '>=0.1.5-rc.2 <0.3.0'
       '@deepseek-ai/dsh-tools': '>=0.1.5-rc.2 <0.3.0'
 
-  dsh-ffmpeg@0.7.22:
-    resolution: {integrity: sha512-CeKm9OYlg0rWbgOfrNS8QnYpuLcurfYNenK/bPtTyEBNrkh87PGQLk0WAfWBdfoaacR4Qav63Pss1aTrlE3DjQ==}
+  dsh-ffmpeg@0.7.23:
+    resolution: {integrity: sha512-mCXOe2jkx12O8PSn768t8/rk5IOHA6BR61gMPkPSdgVkUVw5UM1H4U2D3zZS+9p6sF5HHkH9+h7EahiXTmy7QA==}
     engines: {dsh: '>=0.2.2-rc.3', node: ^22.19.0 || >=24.0.0}
 
   dsh-ops@0.5.7:
@@ -1710,7 +1710,7 @@ snapshots:
 
   '@matrix-org/olm@3.2.15': {}
 
-  '@michengai/dsh-archive-manager@1.5.1': {}
+  '@michengai/dsh-archive-manager@1.5.2': {}
 
   '@michengai/dsh-skills-manager@1.5.5':
     dependencies:
@@ -1974,7 +1974,7 @@ snapshots:
       domelementtype: 2.3.0
       domhandler: 5.0.3
 
-  ds-bot@0.4.2(patch_hash=0daa046f3a4211aa960ef5c1f74e4243658004c9db444216688ae4c351518ae5)(@deepseek-ai/schemastery@3.19.0):
+  ds-bot@0.4.2(patch_hash=b88e8b0e07c66b3628dcf6670371ee0b236a998b5bf42a541b93da9c45d053fc)(@deepseek-ai/schemastery@3.19.0):
     dependencies:
       '@modelcontextprotocol/client': 2.4.0
       deep-view: 0.1.2
@@ -1999,7 +1999,7 @@ snapshots:
       '@deepseek-ai/schemastery': 3.19.0
       yaml: 2.9.1
 
-  dsh-ffmpeg@0.7.22:
+  dsh-ffmpeg@0.7.23:
     dependencies:
       '@stardustlc/dsh-updates': 0.2.10
 
@@ -2009,7 +2009,7 @@ snapshots:
     optionalDependencies:
       '@deepseek-ai/schemastery': 3.19.0
 
-  dshmarket@1.85.0(patch_hash=ebf49fa4f87d1d21641843d8217c383f8cda4023455f5aa5cdbac7fc4b3b1849)(@deepseek-ai/schemastery@3.19.0):
+  dshmarket@1.85.0(patch_hash=70c20e9b1e1a131a6b7859bcac2154806cb57fb0ca4226bca6ce9e4677f76955)(@deepseek-ai/schemastery@3.19.0):
     dependencies:
       js-yaml: 4.3.2
       undici: 7.30.2

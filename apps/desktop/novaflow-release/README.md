@@ -1,12 +1,12 @@
-# NovaFlow desktop releases
+# ArkFlow desktop releases
 
 English | [中文](README.zh.md)
 
-This directory contains public packaging settings only. The application id selects NovaFlow branding, its mirrored GitHub feed, and no upstream mandatory-update policy. Signing credentials must never be placed here. Windows C++ Build Tools and the Windows SDK are required.
+This directory contains public packaging settings only. The application id selects ArkFlow branding, its mirrored GitHub feed, and no upstream mandatory-update policy. Signing credentials must never be placed here. Windows C++ Build Tools and the Windows SDK are required.
 
 ## Build
 
-Before packaging, run `node --import tsx apps/desktop/scripts/check-novaflow-plugin-versions.ts --refresh` and commit the refreshed registry pins and lockfile. Both target builds check npm `latest`. For the customized market, DSH-IM, DS Bot, dsh-auto-memory, billion-context and Media Desk, assess upstream features, conflicts and test coverage, then request maintainer approval before merging. NovaFlow-owned plugins follow this repository.
+Before packaging, run `node --import tsx apps/desktop/scripts/check-novaflow-plugin-versions.ts --refresh` and commit the refreshed registry pins and lockfile. Both target builds check npm `latest`. For the customized market, DSH-IM, DS Bot, dsh-auto-memory, billion-context and Media Desk, assess upstream features, conflicts and test coverage, then request maintainer approval before merging. ArkFlow-owned plugins follow this repository.
 
 Build from the repository root with the pinned pnpm and a new increasing version. This command builds Windows x64.
 
@@ -23,15 +23,19 @@ Build macOS Apple Silicon on macOS with the same release version in `$version`.
 DSH_PACKAGING_PRESET=test DSH_PACKAGING_CONFIG_DIR="$PWD/apps/desktop/novaflow-release" NODE_USE_ENV_PROXY=1 node node_modules/pnpm/bin/pnpm.mjs --filter @deepseek-ai/dsh-desktop exec tsx scripts/package-target.ts mac-arm64 --unsigned --build-version "$version"
 ```
 
-The test preset isolates release settings from the upstream test policy service. NovaFlow installer names use the version, platform and architecture. Build and release records indicate signing status. Windows may show an unknown publisher. Signing uses NovaFlow's own certificate and the existing signing pipeline.
+The test preset isolates release settings from the upstream test policy service. ArkFlow installer names use the version, platform and architecture. Build and release records indicate signing status. Windows may show an unknown publisher. Signing uses ArkFlow's own certificate and the existing signing pipeline.
 
-The ad-hoc NovaFlow DMG displays a two-step setup guide in Finder. Drag NovaFlow to Applications. If macOS reports that the app is damaged, quit the app and double-click `修复 NovaFlow.command` in the disk image. The helper verifies the source and the installed copy and removes the app’s download quarantine. It attempts to re-sign only when the application contents match the disk image and the outer signature is damaged. A different version or modified content requires reinstalling from the matching DMG. On macOS, `dmg/render-guide.py` renders the standard and Retina background layers with Pillow and `tiffutil`.
+The ad-hoc ArkFlow DMG displays a two-step setup guide in Finder. Drag ArkFlow to Applications. If macOS reports that the app is damaged, quit the app and double-click `修复 ArkFlow.command` in the disk image. The helper verifies the source and the installed copy and removes the app’s download quarantine. It attempts to re-sign only when the application contents match the disk image and the outer signature is damaged. A different version or modified content requires reinstalling from the matching DMG. On macOS, `dmg/render-guide.py` renders the standard and Retina background layers with Pillow and `tiffutil`.
+
+The public artifacts use the ArkFlow prefix. The physical app bundle, executable and install directory keep their existing names and the original app ID, data paths, package IDs, authorization protocol and feed URL. The Mac feed includes a byte-identical `NovaFlow-<version>-mac-arm64.dmg` alias so released clients can still download the installer. Both the new and old DMG entries require size and SHA-512 metadata.
+
+The icon master is `resources/novaflow/app-icon.svg`. Run `node --import tsx apps/desktop/scripts/render-novaflow-brand.ts` to regenerate native and client artwork. The Dock, bundled application icons, startup, plugin, favicon and installer graphics share one continuous-corner tile. Tray and animation artwork use the transparent mark. Apple touch and maskable web icons retain a full background for the launcher to mask. Regenerate the Finder guide with `dmg/render-guide.py` after changing the artwork.
 
 ## Publish
 
 Windows and Mac share the client's update dialog. A short description follows the download and installation steps. Release notes appear on one page when they fit, with page controls only when the text exceeds the reading area.
 
-On ad-hoc signed macOS builds, the update dialog downloads the DMG from the mirror and shows progress. After size and SHA-512 verification, choose **Open installer**, quit NovaFlow and drag the new app into Applications. Older clients may still open the release page. Windows uses its existing installer.
+On ad-hoc signed macOS builds, the update dialog downloads the DMG from the mirror and shows progress. After size and SHA-512 verification, choose **Open installer**, quit ArkFlow and drag the new app into Applications. Older clients may still open the release page. Windows uses its existing installer.
 
 From the repository root, run `node apps/desktop/scripts/prepare-novaflow-release.mjs <artifact-directory> <version> <release-notes-file>` for each platform. Use the same user-facing notes file for both feeds and the GitHub release body. The stable and nightly feeds carry the notes for that version and immutable mirror asset URLs. Keep the ZIP first in the Mac feed for signed clients. Combine the platform checksums in one `SHA256SUMS`.
 

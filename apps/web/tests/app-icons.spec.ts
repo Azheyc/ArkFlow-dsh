@@ -16,15 +16,16 @@ describe('web install icons', () => {
     }
   })
 
-  it('retains the opaque tile and scales only the maskable artwork', async () => {
+  it('retains the continuous-corner tile and applies an opaque base to the maskable artwork', async () => {
     const source = await readFile(TILE_SOURCE, 'utf8')
     const tile = tileDocument(source)
     const maskable = maskableDocument(source)
     expect(tile).toContain('viewBox="0 0 1024 1024"')
-    expect(tile).toContain('<rect width="1024" height="1024" fill="#000"/>')
+    expect(tile).toContain('<path id="brand-tile" d="M300 0H724C820 0 866 0 917 27C')
     expect(tile).not.toContain(`scale(${MASKABLE_ARTWORK_SCALE})`)
     expect(tile).toContain('<g id="brand-glyph">')
-    expect(tile).toContain(source.match(/<path\b[^>]*>/u)![0])
+    expect(maskable).toContain('<rect width="1024" height="1024" fill="#000000"/>')
+    expect(maskable).not.toContain('id="brand-tile"')
     expect(maskable).toContain(`transform="translate(512 512) scale(${MASKABLE_ARTWORK_SCALE}) translate(-512 -512)"`)
   })
 

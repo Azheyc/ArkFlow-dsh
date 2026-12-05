@@ -298,7 +298,7 @@ export async function createModelBinding(ctx, account, config, libraries, { when
       const details = groupDetails.get(groupId)
       const previousName = prior?.catalogGroupName || owners.providers[source]?.catalogGroupName || groupId
       const title = existing?.displayName ?? template?.displayName
-      const generated = !title || title === previousName || title === 'NovaFlow · '+groupId
+      const generated = !title || title === previousName || title === 'NovaFlow · '+groupId || title === 'ArkFlow · '+groupId
       next.displayName = generated ? details?.name || previousName : title
       next.reasoning='high'
       if (template?.modelOverrides) {

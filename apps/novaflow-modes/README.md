@@ -1,8 +1,8 @@
-# NovaFlow session modes
+# ArkFlow session modes
 
 English | [中文](README.zh.md)
 
-The Host adds the NovaFlow client identity to the shared system prompt in every shipped mode. DeepSeek Harness remains the framework name, and skills, commands and paths retain their upstream names.
+The Host adds the ArkFlow client identity to the shared system prompt in every shipped mode. DeepSeek Harness remains the framework name, and skills, commands and paths retain their upstream names.
 
 The new-session picker and Agent presets settings hide Creator (`cordis`), OPS (PTC) (`ops-ptc`), and PTC (`ptc`). The settings page omits the Creator entry as well. The Host keeps these presets registered for existing sessions and plugin workflows.
 

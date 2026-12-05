@@ -1,5 +1,5 @@
 /** Write platform feeds and checksums beside a completed NovaFlow release build. */
-import { createReadStream, existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { createReadStream, existsSync, linkSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { join, resolve } from 'node:path'
 import yaml from 'js-yaml'
@@ -10,9 +10,9 @@ if (!directory || !version || !valid(version) || !notesFile) throw new Error('Us
 const releaseNotes = readFileSync(notesFile, 'utf8').trim()
 if (!releaseNotes) throw new Error('Release notes are empty')
 const root = resolve(directory)
-const publicUpdates = new Set([`NovaFlow-${version}-win-x64.exe`, `NovaFlow-${version}-mac-arm64.zip`])
+const publicUpdates = new Set([`ArkFlow-${version}-win-x64.exe`, `ArkFlow-${version}-mac-arm64.zip`])
 const updates = readdirSync(root).filter(name => publicUpdates.has(name))
-if (updates.length !== 1) throw new Error('Expected one NovaFlow platform update package with the public filename for the selected version')
+if (updates.length !== 1) throw new Error('Expected one ArkFlow platform update package with the public filename for the selected version')
 const update = updates[0]
 const mac = update.endsWith('.zip')
 const assets = [update, `${update}.blockmap`]
@@ -20,6 +20,13 @@ if (mac) {
   const dmg = update.replace(/\.zip$/, '.dmg')
   assets.push(dmg)
   if (existsSync(join(root, `${dmg}.blockmap`))) assets.push(`${dmg}.blockmap`)
+  // Released Mac clients construct this exact name rather than discovering DMGs by extension.
+  const legacy = dmg.replace(/^ArkFlow-/, 'NovaFlow-')
+  if (!existsSync(join(root, legacy))) linkSync(join(root, dmg), join(root, legacy))
+  const original = statSync(join(root, dmg))
+  const alias = statSync(join(root, legacy))
+  if (original.dev !== alias.dev || original.ino !== alias.ino) throw new Error('Legacy installer alias is not the current build')
+  assets.push(legacy)
 }
 async function hash(name, algorithm, format) {
   const digest = createHash(algorithm)

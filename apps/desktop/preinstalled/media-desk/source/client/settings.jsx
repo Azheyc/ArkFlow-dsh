@@ -1,4 +1,4 @@
-// NovaFlow 设置：存储位置、成稿默认、配图数量、分镜格数和分辨率。生图模型在 NovaFlow「设置 → 模型」里选。
+// ArkFlow 设置：存储位置、成稿默认、配图数量、分镜格数和分辨率。生图模型在 ArkFlow「设置 → 模型」里选。
 import React from 'react'
 import { saveSettings, setDesk, useDesk } from './desk.js'
 import { t, useLang } from './i18n.js'

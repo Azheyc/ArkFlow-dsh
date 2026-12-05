@@ -37,6 +37,14 @@ describe('desktop locale dictionaries', () => {
     expect(resolveDesktopStartupLocale(null, [id]).id).toBe(id === 'zh' ? 'zh-CN' : id)
   })
 
+  it.each(SHIPPED_LOCALE_IDS)('uses ArkFlow in the packaged app locale %s', (id) => {
+    const { messages } = resolveDesktopStartupLocale(null, [id], true)
+    expect(messages.welcomeBrand).toBe('ArkFlow')
+    expect(messages.aboutProduct).toBe('ArkFlow')
+    expect(messages.quitApplication).toContain('ArkFlow')
+    expect(Object.values(messages).join(' ')).not.toMatch(/NovaFlow/i)
+  })
+
   it('formats named values without consuming unknown placeholders', () => {
     expect(formatDesktopMessage('{name}@{version} {missing}', { name: 'plugin', version: '1.2.3' }))
       .toBe('plugin@1.2.3 {missing}')

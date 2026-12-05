@@ -243,7 +243,7 @@ function mountBetterSidebar(ctx) {
     if (typeof sidebar?.registerTab !== 'function') return
     inner.effect(() => sidebar.registerTab({
       id: `${PANEL_ID}:workbench`,
-      title: () => t('NovaFlow 内容工作台'),
+      title: () => t('ArkFlow 内容工作台'),
       description: () => t('灵感、内容、排期、复盘、风格'),
       icon: size => <PanelIcon size={size} />,
       order: 60,

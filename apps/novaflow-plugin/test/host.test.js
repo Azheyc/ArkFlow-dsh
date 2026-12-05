@@ -60,7 +60,7 @@ test('Host activates against actual installed libraries; management route is own
   let status,body
   const res={setHeader:()=>{},writeHead:n=>{status=n},end:value=>{body=value}}
   await webRoutes.find(route=>route.path==='/novaflow/callback').handler({method:'GET',headers:{host:'evil.example'},url:'/novaflow/callback'},res)
-  assert.equal(status,400);assert.equal(body,'Invalid NovaFlow callback.')
+  assert.equal(status,400);assert.equal(body,'Invalid ArkFlow callback.')
   const refresh = t.mock.method(account, 'refresh', async () => account.snapshot())
   const day = 24 * 60 * 60 * 1000
   t.mock.timers.tick(day)

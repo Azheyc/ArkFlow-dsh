@@ -52,7 +52,7 @@ const text=result=>JSON.parse(result.content.find(item=>item.type==='text').text
 test('actual installed MCP SDK initializes stateless HTTP, receives instructions and lists exact tools/schemas',async t=>{
   const f=await fixture(t),client=await f.connect()
   assert.equal(client.getInstructions(),MEDIA_MCP_INSTRUCTIONS)
-  assert.match(client.getInstructions(),/NovaFlow Settings > Models/)
+  assert.match(client.getInstructions(),/ArkFlow Settings > Models/)
   assert.match(client.getInstructions(),/Never upscale, enlarge, or resample/)
   assert.equal(client.getServerVersion().name,'novaflow-image')
   const result=await client.listTools()

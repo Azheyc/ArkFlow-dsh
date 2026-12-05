@@ -107,7 +107,7 @@ index e4e619d..eed4192 100644
 -/** Whether the policy's `allow` list lets this entry be shown and installed. */
 +const desktopNames = new Set([...builtins.names, 'dsh-market', 'dsh-media-desk']);
 +const desktopRepos = new Set(builtins.repositories);
-+/** Whether NovaFlow and the organization's policy allow this catalog entry. */
++/** Whether ArkFlow and the organization's policy allow this catalog entry. */
  export function entryAllowed(entry, allow) {
 +    const repository = String(entry.url).replace(/(?:\.git)?\/?$/, '').toLowerCase();
 +    if (desktopNames.has(entry.npm) || desktopNames.has(entry.name) || desktopRepos.has(repository))
@@ -482,7 +482,7 @@ index 21961e6..5927d93 100644
                      const body = (await readJsonBody(request));
                      const name = typeof body.name === 'string' ? body.name : '';
 +                    if (SELF_NAMES.has(name) || name === '@xmanrui/dsh-im') {
-+                        sendJson(response, 400, { error: SELF_NAMES.has(name) ? 'NovaFlow manages the installed market version.' : 'NovaFlow manages the installed DSH-IM version.' });
++                        sendJson(response, 400, { error: SELF_NAMES.has(name) ? 'ArkFlow manages the installed market version.' : 'ArkFlow manages the installed DSH-IM version.' });
 +                        return;
 +                    }
                      const drainCall = drainCallOf(request);

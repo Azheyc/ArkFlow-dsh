@@ -1,7 +1,7 @@
 {
   "name": "@local/novaflow-dsh-plugin",
   "version": "2.6.1",
-  "description": "NovaFlow account, native models and built-in image/video MCP for DeepSeek Harness",
+  "description": "ArkFlow account, native models and built-in image/video MCP for DeepSeek Harness",
   "repository": { "type": "git", "url": "https://github.com/Azheyc/novaflow-dsh-plugin.git" },
   "homepage": "https://github.com/Azheyc/novaflow-dsh-plugin#readme",
   "bugs": { "url": "https://github.com/Azheyc/novaflow-dsh-plugin/issues" },

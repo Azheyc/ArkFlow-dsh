@@ -21,13 +21,13 @@ class JianyingDraftError extends HarnessError {}
 
 async function bundledPython() {
   const root = process.env.DSH_PRIMARY_RUNTIME
-  if (!root) throw new JianyingDraftError('剪映草稿需要 NovaFlow 客户端随包的 Python 运行时。', 'JIANYING_RUNTIME_UNAVAILABLE')
+  if (!root) throw new JianyingDraftError('剪映草稿需要 ArkFlow 客户端随包的 Python 运行时。', 'JIANYING_RUNTIME_UNAVAILABLE')
   try {
     const manifest = await readPrimaryRuntime(root)
     if (!manifest.pythonPackages.pyJianYingDraft) throw new Error('pyJianYingDraft is missing from the runtime manifest')
     return workspaceDependencyPaths(root, manifest).python
   } catch (cause) {
-    throw new JianyingDraftError('剪映草稿运行时不完整，请更新 NovaFlow 客户端。', 'JIANYING_RUNTIME_UNAVAILABLE', { cause })
+    throw new JianyingDraftError('剪映草稿运行时不完整，请更新 ArkFlow 客户端。', 'JIANYING_RUNTIME_UNAVAILABLE', { cause })
   }
 }
 

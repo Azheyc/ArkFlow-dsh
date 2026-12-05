@@ -10,15 +10,15 @@ export async function downloadNovaFlowDmg(info: UpdateInfo, cache: string,
   request: (url: string, options: RequestInit) => Promise<Response>, signal: AbortSignal,
   progress: (percent: number) => void): Promise<string> {
   if (!valid(info.version)) throw new Error('Invalid installer version')
-  const name = `NovaFlow-${info.version}-mac-arm64.dmg`
-  const url = `https://gh-proxy.com/https://github.com/Azheyc/NovaFlow-dsh/releases/download/v${info.version}/${name}`
-  const file = info.files.find(entry => entry.url === url)
+  const base = `https://gh-proxy.com/https://github.com/Azheyc/NovaFlow-dsh/releases/download/v${info.version}/`
+  const names = [`ArkFlow-${info.version}-mac-arm64.dmg`, `NovaFlow-${info.version}-mac-arm64.dmg`]
+  const file = names.map(name => info.files.find(entry => entry.url === base + name)).find(entry => entry !== undefined)
   if (!file || !file.size || !Number.isSafeInteger(file.size) || file.size < 1 || !/^[A-Za-z0-9+/]{86}==$/u.test(file.sha512)) {
     throw new Error('Missing verified DMG in the update feed')
   }
   await mkdir(cache, { recursive: true, mode: 0o700 })
   const temporary = join(cache, `${randomUUID()}.part`)
-  const destination = join(cache, 'NovaFlow.dmg')
+  const destination = join(cache, 'ArkFlow.dmg')
   const timeout = new AbortController()
   const combined = AbortSignal.any([timeout.signal, signal])
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -28,7 +28,7 @@ export async function downloadNovaFlowDmg(info: UpdateInfo, cache: string,
   }
   arm()
   try {
-    const response = await request(url, { signal: combined, credentials: 'omit' })
+    const response = await request(file.url, { signal: combined, credentials: 'omit' })
     if (!response.ok || !response.body) throw new Error(`Installer download failed (HTTP ${response.status})`)
     const expected = file.size
     const hash = createHash('sha512')

@@ -1,6 +1,6 @@
-# NovaFlow 插件文档索引
+# ArkFlow 插件文档索引
 
-适用版本：NovaFlow 插件 **2.6.1**，DeepSeek Harness **0.2.2-rc.2、0.2.2-rc.3**，Node.js **24 及以上**。核对日期：2026-11-17，包含本地尚未发布的模型修复。
+适用版本：ArkFlow 插件 **2.6.1**，DeepSeek Harness **0.2.2-rc.2、0.2.2-rc.3**，Node.js **24 及以上**。核对日期：2026-11-17，包含本地尚未发布的模型修复。
 
 本文档描述独立的 DSH 插件包 `@local/novaflow-dsh-plugin`。平台文档中已归档的旧 DSH 桌面客户端是另一项目，不能用其交付记录证明本插件状态。
 
@@ -25,10 +25,10 @@
 
 ## 当前行为基线
 
-- NovaFlow 浏览器 PKCE 授权；设备凭据由 DSH Credentials 服务保存。
+- ArkFlow 浏览器 PKCE 授权；设备凭据由 DSH Credentials 服务保存。
 - New API既有 `plugin/usage` 以 `nfds_` 设备access读取个人／公司共享钱包；主显可用、总额／冻结与更新时间，CNY金额直接展示，成员限额另列。`refresh_balance`独立刷新；UI轮询只读Host，读取失败不影响模型登录、旧数据标旧，无数据不显示假0。退出／拒绝／换身份清理旧余额。
 - 模型交给官方“设置 → 模型”管理；Claude系列采用 Anthropic Messages，其他文本模型采用 OpenAI Responses。家族策略一次迁移旧协议，保留source标识，混合source按家族拆分并保留原生名称、容量、删除和overrides；迁移后保留用户原生编辑。
-- 受管模型应用 `explicit-high-v1`：去掉default/off、补足high、提供商默认high；首次迁移当前NovaFlow默认选择到high，后续用户选择有效档位保留。优先用官方metadata，缺失时按协议回退，不额外声明adaptive。
+- 受管模型应用 `explicit-high-v1`：去掉default/off、补足high、提供商默认high；首次迁移当前ArkFlow默认选择到high，后续用户选择有效档位保留。优先用官方metadata，缺失时按协议回退，不额外声明adaptive。
 - `migrate_protocols`仅迁移旧协议，保留图片和有效自定义档位，同时规范思考策略；可离线处理且不发布缓存桥权限。`configure_models`显式重新启用图片和协议原生档位。
 - 拆分时默认模型迁至新提供商；已有会话引用被拆走的模型时需重新选择。模型显示原始ID，计费路由按授权group区分。
 - 图片和视频模型在「设置 → 模型」中选择。长任务查询原作业，不自动重复提交。
