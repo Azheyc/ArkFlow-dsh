@@ -2,9 +2,9 @@
   "name": "@local/novaflow-dsh-plugin",
   "version": "2.6.1",
   "description": "ArkFlow account, native models and built-in image/video MCP for DeepSeek Harness",
-  "repository": { "type": "git", "url": "https://github.com/Azheyc/novaflow-dsh-plugin.git" },
-  "homepage": "https://github.com/Azheyc/novaflow-dsh-plugin#readme",
-  "bugs": { "url": "https://github.com/Azheyc/novaflow-dsh-plugin/issues" },
+  "repository": { "type": "git", "url": "https://github.com/Azheyc/ArkFlow-dsh.git", "directory": "apps/novaflow-plugin" },
+  "homepage": "https://github.com/Azheyc/ArkFlow-dsh/tree/main/apps/novaflow-plugin#readme",
+  "bugs": { "url": "https://github.com/Azheyc/ArkFlow-dsh/issues" },
   "engines": { "node": ">=24", "dsh": "0.2.2-rc.2 || 0.2.2-rc.3 || 0.2.2-rc.5" },
   "scripts": { "test": "node --test test/*.test.js", "check": "node --check index.js && node --check client.js" },
   "private": true,
@@ -46,6 +46,7 @@
   },
   "keywords": [
     "deepseek-harness",
+    "arkflow",
     "novaflow",
     "account",
     "provider"

@@ -13,5 +13,9 @@ export function desktopDistributionArtifactBase(environment, version, os, arch, 
   return `${prefix}-${version}-${os}-${arch}${novaFlow && suffix === '-unsigned' ? '' : suffix}`
 }
 
+/** Mirrored release roots. The historical root remains valid for releases and installed updaters. */
+export const ARKFLOW_RELEASE_ROOT = 'https://gh-proxy.com/https://github.com/Azheyc/ArkFlow-dsh/releases/'
+export const LEGACY_NOVAFLOW_RELEASE_ROOT = 'https://gh-proxy.com/https://github.com/Azheyc/NovaFlow-dsh/releases/'
+
 /** GitHub latest release assets must include both stable.yml and nightly.yml. */
-export const NOVAFLOW_UPDATE_URL = 'https://gh-proxy.com/https://github.com/Azheyc/NovaFlow-dsh/releases/latest/download/'
+export const NOVAFLOW_UPDATE_URL = `${ARKFLOW_RELEASE_ROOT}latest/download/`

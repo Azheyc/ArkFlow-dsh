@@ -4,15 +4,18 @@ import { join } from 'node:path'
 import { pipeline } from 'node:stream/promises'
 import { valid } from 'semver'
 import type { UpdateInfo } from 'electron-updater'
+import { ARKFLOW_RELEASE_ROOT, LEGACY_NOVAFLOW_RELEASE_ROOT } from '../../scripts/novaflow-distribution.mjs'
 
 /** Downloads the version-bound mirror asset and exposes a local path only after verification. */
 export async function downloadNovaFlowDmg(info: UpdateInfo, cache: string,
   request: (url: string, options: RequestInit) => Promise<Response>, signal: AbortSignal,
   progress: (percent: number) => void): Promise<string> {
   if (!valid(info.version)) throw new Error('Invalid installer version')
-  const base = `https://gh-proxy.com/https://github.com/Azheyc/NovaFlow-dsh/releases/download/v${info.version}/`
-  const names = [`ArkFlow-${info.version}-mac-arm64.dmg`, `NovaFlow-${info.version}-mac-arm64.dmg`]
-  const file = names.map(name => info.files.find(entry => entry.url === base + name)).find(entry => entry !== undefined)
+  const urls = [
+    `${ARKFLOW_RELEASE_ROOT}download/v${info.version}/ArkFlow-${info.version}-mac-arm64.dmg`,
+    `${LEGACY_NOVAFLOW_RELEASE_ROOT}download/v${info.version}/NovaFlow-${info.version}-mac-arm64.dmg`,
+  ]
+  const file = urls.map(url => info.files.find(entry => entry.url === url)).find(entry => entry !== undefined)
   if (!file || !file.size || !Number.isSafeInteger(file.size) || file.size < 1 || !/^[A-Za-z0-9+/]{86}==$/u.test(file.sha512)) {
     throw new Error('Missing verified DMG in the update feed')
   }

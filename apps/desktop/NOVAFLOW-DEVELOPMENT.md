@@ -94,7 +94,7 @@ Preinstalled packages inside ASAR require recursive read/write copying, not nati
 
 ## Releases and handoff
 
-Follow the [NovaFlow release manual](novaflow-release/README.md). Source is published to Azheyc/NovaFlow-dsh main; the local customization branch can retain its own name. The upstream origin is reference-only; the novaflow remote is the fork. Never reuse an already published version or overwrite its assets. Current unsigned releases do not claim a verified publisher. Both update channels currently receive the same release through gh-proxy.com.
+Follow the [NovaFlow release manual](novaflow-release/README.md). Source is published to Azheyc/ArkFlow-dsh main; the local customization branch can retain its own name. The upstream origin is reference-only; the novaflow remote is the fork. Never reuse an already published version or overwrite its assets. Current unsigned releases do not claim a verified publisher. Both update channels currently receive the same release through gh-proxy.com.
 
 The five content skills ship in `apps/novaflow-modes/skills/` and register in the Host's global skill registry. Existing Content platform sessions and defaults resolve to Standard. Persistent authorization depends on the platform accepting the documented credential protocol.
 

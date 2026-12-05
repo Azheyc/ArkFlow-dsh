@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto'
 import { join, resolve } from 'node:path'
 import yaml from 'js-yaml'
 import { valid } from 'semver'
+import { ARKFLOW_RELEASE_ROOT, LEGACY_NOVAFLOW_RELEASE_ROOT } from './novaflow-distribution.mjs'
 
 const [directory, version, notesFile] = process.argv.slice(2)
 if (!directory || !version || !valid(version) || !notesFile) throw new Error('Usage: node prepare-novaflow-release.mjs <artifact-directory> <version> <release-notes-file>')
@@ -34,7 +35,7 @@ async function hash(name, algorithm, format) {
   return digest.digest(format)
 }
 const files = await Promise.all(assets.filter(name => !name.endsWith('.blockmap')).map(async name => ({
-  url: `https://gh-proxy.com/https://github.com/Azheyc/NovaFlow-dsh/releases/download/v${version}/${encodeURIComponent(name)}`,
+  url: `${name.startsWith('NovaFlow-') ? LEGACY_NOVAFLOW_RELEASE_ROOT : ARKFLOW_RELEASE_ROOT}download/v${version}/${encodeURIComponent(name)}`,
   sha512: await hash(name, 'sha512', 'base64'), size: statSync(join(root, name)).size,
 })))
 const feed = yaml.dump({ version, files, path: files[0].url, sha512: files[0].sha512, releaseNotes, releaseDate: new Date().toISOString() })

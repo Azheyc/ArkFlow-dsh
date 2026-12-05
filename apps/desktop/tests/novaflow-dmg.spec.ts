@@ -9,7 +9,7 @@ it.each(['ArkFlow', 'NovaFlow'])('downloads the verified %s DMG and rejects inva
   const cache = await mkdtemp(join(tmpdir(), 'novaflow-dmg-'))
   onTestFinished(() => rm(cache, { recursive: true, force: true }))
   const version = '1.0.2'
-  const url = `https://gh-proxy.com/https://github.com/Azheyc/NovaFlow-dsh/releases/download/v${version}/${brand}-${version}-mac-arm64.dmg`
+  const url = `https://gh-proxy.com/https://github.com/Azheyc/${brand}-dsh/releases/download/v${version}/${brand}-${version}-mac-arm64.dmg`
   const contents = Buffer.from('disk image')
   const sha512 = createHash('sha512').update(contents).digest('base64')
   const file = { url, size: contents.length, sha512 }

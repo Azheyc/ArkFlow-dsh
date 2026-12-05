@@ -2,6 +2,8 @@
 export const NOVAFLOW_APP_ID: 'vip.ycnovaflow.desktop'
 /** Mirrored GitHub latest release asset directory. */
 export const NOVAFLOW_UPDATE_URL: string
+export const ARKFLOW_RELEASE_ROOT: string
+export const LEGACY_NOVAFLOW_RELEASE_ROOT: string
 /**
  * Select the NovaFlow distribution without affecting upstream builds.
  * @param environment Packaging environment.

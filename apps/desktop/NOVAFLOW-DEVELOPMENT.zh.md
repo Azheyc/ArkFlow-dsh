@@ -94,7 +94,7 @@ ASAR 中的预装包必须递归读取并写出，不能使用原生 cpSync。�
 
 ## 发布与交接
 
-遵循 [NovaFlow 发布手册](novaflow-release/README.zh.md)。源码发布到 Azheyc/NovaFlow-dsh 的 main，本地定制分支可保留独立名称。上游 origin 仅供参考，novaflow remote 指向个人仓库。不得复用已发布版本或覆盖资产。当前未签名发行不声称具备已验证发布者身份，两个更新频道目前通过 gh-proxy.com 接收同一版本。
+遵循 [NovaFlow 发布手册](novaflow-release/README.zh.md)。源码发布到 Azheyc/ArkFlow-dsh 的 main，本地定制分支可保留独立名称。上游 origin 仅供参考，novaflow remote 指向个人仓库。不得复用已发布版本或覆盖资产。当前未签名发行不声称具备已验证发布者身份，两个更新频道目前通过 gh-proxy.com 接收同一版本。
 
 五项内容技能随 `apps/novaflow-modes/skills/` 打包，由 Host 注册到全局技能目录。已有内容平台会话及默认预设按标准模式运行。长期授权取决于平台接受文档约定的凭据协议。
 
