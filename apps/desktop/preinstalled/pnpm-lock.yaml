@@ -14,8 +14,8 @@ importers:
   .:
     dependencies:
       '@michengai/dsh-archive-manager':
-        specifier: 1.5.2
-        version: 1.5.2
+        specifier: 1.6.0
+        version: 1.6.0
       '@michengai/dsh-skills-manager':
         specifier: 1.5.5
         version: 1.5.5
@@ -338,8 +338,8 @@ packages:
   '@matrix-org/olm@3.2.15':
     resolution: {integrity: sha512-S7lOrndAK9/8qOtaTq/WhttJC/o4GAzdfK0MUPpo8ApzsJEC0QjtwrkC3KBXdFP1cD1MXi/mlKR7aaoVMKgs6Q==}
 
-  '@michengai/dsh-archive-manager@1.5.2':
-    resolution: {integrity: sha512-gE46isixWm+bIrTAJ0MZ4euK3P4eSb/lhaTSS/Od+WY4JKdrtBeHqGCSR7CBKeJ3uP0i7aOsm0WJ0JycSMeTmA==}
+  '@michengai/dsh-archive-manager@1.6.0':
+    resolution: {integrity: sha512-SBrYl1QTolunXYWuUZ8lqiO+SH7L4kUv6Av60W0SC3DcDDpM8X8hsLtMzRRZxr7BOfHp/VB3oal96TdmsEiDBA==}
     engines: {dsh: '>=0.2.2-rc.1 <0.3.0-0', node: ^22.19.0 || >=24.0.0}
     peerDependencies:
       '@deepseek-ai/cordis': '>=4.0.1 <5.0.0'
@@ -1710,7 +1710,7 @@ snapshots:
 
   '@matrix-org/olm@3.2.15': {}
 
-  '@michengai/dsh-archive-manager@1.5.2': {}
+  '@michengai/dsh-archive-manager@1.6.0': {}
 
   '@michengai/dsh-skills-manager@1.5.5':
     dependencies:

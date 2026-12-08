@@ -1,8 +1,14 @@
-# NovaFlow 开发文档
+# ArkFlow 开发文档
 
 [English](NOVAFLOW-DEVELOPMENT.md) | 中文
 
-本文列出 NovaFlow 定制功能对应的源码与验证入口。客户端基于官方 [`dsh-v0.2.2-rc.5`](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.5)，源码位于独立的 deepseek-harness 仓库。开始前阅读 [`AGENTS.md`](../../AGENTS.md)。
+本文列出 ArkFlow 定制功能对应的源码与验证入口。客户端基于官方 [`dsh-v0.2.2-rc.5`](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.5)，源码位于独立的 deepseek-harness 仓库。开始前阅读 [`AGENTS.md`](../../AGENTS.md)。
+
+## 品牌与升级兼容
+
+桌面图标使用黑底白舟。修改图形时，从[矢量母版](resources/novaflow/app-icon.svg)取帆和船体，由[品牌生成脚本](scripts/render-novaflow-brand.ts)套用连续圆角底板。核对侧栏、首页、Finder、Dock 及 Windows 安装图标，浅色背景下四角应透明。
+
+产品和发行仓库使用 ArkFlow。升级使用既有应用标识 `vip.ycnovaflow.desktop`、用户数据目录及 `NovaFlow.app` / `NovaFlow.exe` 安装名。发布时为旧版 macOS 更新器提供与 ArkFlow 主文件字节相同的 `NovaFlow-…-mac-arm64.dmg`，分别从新旧更新入口核对下载与摘要。详见[桌面发布手册](novaflow-release/README.zh.md)。
 
 ## 功能归属
 
@@ -16,7 +22,7 @@
 | 归档会话 | `prepareLocalArchiveManager()` 移除内置归档页标题旁的 GitHub 和问题反馈入口。 |
 | 连接手机 | `prepareLocalIm()` 将 [`@xmanrui/dsh-im`](https://github.com/xmanrui/dsh-im) 的客户端适配纳入离线预装。插件启用时注册侧栏「连接手机」入口，客户端设置不显示「IM 机器人」。客户端更新替换本地插件文件，沿用现有包名和机器人配置。 |
 | 自媒体工作台 | 从 `preinstalled/media-desk/source/` 编译 `novaflow-media-desk`，随客户端离线预装。该目录基于 [dsh-media-desk v2.7.2](https://github.com/woniuniuniu/dsh-media-desk/tree/v2.7.2)，MIT 许可随包保留。 |
-| 全局技能与旧预设兼容 | [NovaFlow 技能与预设](../novaflow-modes/README.zh.md) |
+| 全局技能与旧预设兼容 | [ArkFlow 技能与预设](../novaflow-modes/README.zh.md) |
 | 首页提示词与设置 | [提示词插件](../../plugins/prompt-presets/README.zh.md)。维护所有模式共用的内置预设时编辑 `catalog.js`。`index.js` 保存自定义库，`client.jsx` 在新会话展示预设，并在设置中直接打开自定义编辑器。 |
 | 模型地址与请求 | [模型同步](../novaflow-plugin/src/native-models.js)负责受管地址迁移；[请求鉴权](../novaflow-plugin/src/model-bridge.js)负责平台令牌和分组头；[适配器入口](../../packages/llm/llm-pi-ai/src/index.ts)接入推理与发现 |
 | Logo 与首页动画 | resources/novaflow、scripts/render-novaflow-brand.ts、scripts/render-novaflow-animation.ts、packages/client/ui-brand-official |
@@ -31,7 +37,7 @@
 
 工作区 review 启动脚本保留 .desktop-build/novaflow-review，调试端口为 9329、9322、9330。上游普通开发入口使用 .desktop-build/development，端口为 9229、9222、9230。首次安装测试使用独立 home，不能清空已有用户的登录、会话或模型设置。日志可能含本地认证令牌，必须保留在私有本机目录。
 
-macOS 的 NovaFlow 开发版快捷方式会在启动 Electron 前从仓库执行 `node --import tsx apps/desktop/scripts/prepare-novaflow-preinstalled.ts apps/desktop/.desktop-build/novaflow-review/project`。该命令按当前锁文件同步 review 运行时的预装资源，保留独立的用户配置和会话目录。
+macOS 的 ArkFlow 开发版快捷方式会在启动 Electron 前从仓库执行 `node --import tsx apps/desktop/scripts/prepare-novaflow-preinstalled.ts apps/desktop/.desktop-build/novaflow-review/project`。该命令按当前锁文件同步 review 运行时的预装资源，保留独立的用户配置和会话目录。
 
 ## 预装插件升级
 
@@ -44,14 +50,14 @@ macOS 的 NovaFlow 开发版快捷方式会在启动 Electron 前从仓库执行
 | 公司技能同步 | `preinstalled/skills-manager/company-panel.js` 在固定版本的技能插件中增加公司入口。账户 Host 使用设备授权请求 `/skill-sync`，核验 ZIP 和逐文件摘要，按当前成员和公司注册技能。修改此处时运行账户插件的 `test/company-skills.test.js` 和桌面端 `welcome-flow.e2e.ts`。 |
 | FFmpeg | 预装资源包含 `dsh-ffmpeg` 和它的 npm 依赖。音视频工具使用系统 PATH 上的 `ffmpeg` 和 `ffprobe`，也可通过插件配置的 `ffmpegPath` 和 `ffprobePath` 指定。运行 `ffmpeg_health` 可检查两个可执行文件。 |
 | 剪映草稿 | `novaflow-jianying-draft` 随客户端预装，桌面运行时提供锁定的 Python 依赖。 [工具能力与打包入口](preinstalled/jianying-draft/README.zh.md) |
-| 团队模式 | `ds-bot@0.4.2` 补丁保留登录后的标准界面及其设置。进入团队模式时才按需创建团队工作区。DS Bot 使用 NovaFlow 模型目录，保留本地 Agent 和自有连接页面的限制。连接手机负责渠道配置和团队 Bot 选择。网页搜索和读取仍默认使用 Exa 和 HTTP。DS Bot 不检查自身或 DSH 的更新；NovaFlow 独立检查客户端更新。 |
-| 上下文压缩 | NovaFlow 使用 [billion-context](https://github.com/ranxianglei/billion-context) 和 [acp-kernel](https://github.com/ranxianglei/acp-kernel) 处理会话上下文。DSH 原生插件通过本机代理压缩。预装构建关闭 WebUI 的 HTML 路由、会话上下文标签、设置和插件配置面板，保留压缩接口与健康检查。插件版本由桌面发布统一维护。 |
+| 团队模式 | `ds-bot@0.4.2` 补丁保留登录后的标准界面及其设置。进入团队模式时才按需创建团队工作区。DS Bot 使用 ArkFlow 模型目录，保留本地 Agent 和自有连接页面的限制。连接手机负责渠道配置和团队 Bot 选择。网页搜索和读取仍默认使用 Exa 和 HTTP。DS Bot 不检查自身或 DSH 的更新；ArkFlow 独立检查客户端更新。 |
+| 上下文压缩 | ArkFlow 使用 [billion-context](https://github.com/ranxianglei/billion-context) 和 [acp-kernel](https://github.com/ranxianglei/acp-kernel) 处理会话上下文。DSH 原生插件通过本机代理压缩。预装构建关闭 WebUI 的 HTML 路由、会话上下文标签、设置和插件配置面板，保留压缩接口与健康检查。插件版本由桌面发布统一维护。 |
 | 持久记忆 | 「设置 → 记忆」打开 dsh-auto-memory 的完整管理面板。内置补丁在获取设置锁之前创建数据目录。「陪伴（日常）」默认使用 32 KB 预算和重要度门槛 1。已有的用户设置优先。 |
 | 插件市场 | `dshmarket@1.85.0` 补丁保留目录分批加载和按宿主版本筛选更新，移除赞助展示及顶部检查失败提示，保护客户端内置插件。默认可从「插件」页进入市场，侧栏入口可手动开启。企业账号不可用。市场因 Host 重载时仍正常返回插件安装和更新结果。 |
-| 连接手机 | `prepareLocalIm()`。保留包名和机器人配置，隐藏 GitHub 和插件自身更新入口，启用插件时始终显示「连接手机」。页面副标题为「让NovaFlow触手可及」。 |
-| 自媒体工作台 | 保留独立「无限画布」入口、每张画布独立的 DSH 会话和 NovaFlow Image 接入。默认目录是 `$DSH_HOME/media-desk/files`，用户可修改或恢复默认，旧文件按原目录读取。图像节点支持 1K、2K，使用客户端模型页选中的生图模型。 |
+| 连接手机 | `prepareLocalIm()`。保留包名和机器人配置，隐藏 GitHub 和插件自身更新入口，启用插件时始终显示「连接手机」。页面副标题为「让ArkFlow触手可及」。 |
+| 自媒体工作台 | 保留独立「无限画布」入口、每张画布独立的 DSH 会话和 ArkFlow Image 接入。默认目录是 `$DSH_HOME/media-desk/files`，用户可修改或恢复默认，旧文件按原目录读取。图像节点支持 1K、2K，使用客户端模型页选中的生图模型。 |
 | 提示词预设 | `plugins/prompt-presets/`。所有模式共用内置库，设置只开放自定义预设，客户端升级替换内置库并保留用户自定义内容。 |
-| Exa 与 Agent 预设 | `seedExaSearchDefault()` 为未配置的搜索提供方默认选 Exa。NovaFlow 模式筛选继续隐藏 OPS 和创造模式。 |
+| Exa 与 Agent 预设 | `seedExaSearchDefault()` 为未配置的搜索提供方默认选 Exa。ArkFlow 模式筛选继续隐藏 OPS 和创造模式。 |
 
 自媒体工作台首次进入「灵感」。点击独立的「无限画布」入口会直接打开上次使用的画布，找不到时打开列表首项。`POST /media-desk/canvas/open` 在保存队列中检查画布列表，列表为空时只创建一张「未命名」。合并上游时在 `preinstalled/media-desk/source/client/board/` 保留节点编辑与工具栏交互，在 `src/canvas*.js` 保留画布会话、生成任务和存储流程。
 
@@ -94,7 +100,7 @@ ASAR 中的预装包必须递归读取并写出，不能使用原生 cpSync。�
 
 ## 发布与交接
 
-遵循 [NovaFlow 发布手册](novaflow-release/README.zh.md)。源码发布到 Azheyc/ArkFlow-dsh 的 main，本地定制分支可保留独立名称。上游 origin 仅供参考，novaflow remote 指向个人仓库。不得复用已发布版本或覆盖资产。当前未签名发行不声称具备已验证发布者身份，两个更新频道目前通过 gh-proxy.com 接收同一版本。
+遵循 [ArkFlow 发布手册](novaflow-release/README.zh.md)。源码发布到 Azheyc/ArkFlow-dsh 的 main，本地定制分支可保留独立名称。上游 origin 仅供参考，novaflow remote 指向个人仓库。不得复用已发布版本或覆盖资产。当前未签名发行不声称具备已验证发布者身份，两个更新频道目前通过 gh-proxy.com 接收同一版本。
 
 五项内容技能随 `apps/novaflow-modes/skills/` 打包，由 Host 注册到全局技能目录。已有内容平台会话及默认预设按标准模式运行。长期授权取决于平台接受文档约定的凭据协议。
 

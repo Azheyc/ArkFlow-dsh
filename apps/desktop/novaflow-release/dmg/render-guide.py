@@ -33,7 +33,7 @@ def render(scale):
     def slot(box, stroke, fill):
         rect(box, 13, fill, stroke)
 
-    logo = Image.open(ROOT.parents[1] / 'resources/icon-macos.png').convert('RGBA')
+    logo = Image.open(ROOT.parents[1] / 'resources/icon.png').convert('RGBA')
     logo.thumbnail((35 * scale, 35 * scale), Image.Resampling.LANCZOS)
     image.paste(logo, (20 * scale, 9 * scale), logo)
     text(62, 26, 'ArkFlow', 19, bold=True)

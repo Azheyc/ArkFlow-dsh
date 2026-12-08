@@ -1,8 +1,14 @@
-# NovaFlow development
+# ArkFlow development
 
 English | [中文](NOVAFLOW-DEVELOPMENT.zh.md)
 
-This reference maps NovaFlow customization to its owning source and validation. The client uses upstream [`dsh-v0.2.2-rc.5`](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.5) and lives in the independent deepseek-harness checkout. Read [`AGENTS.md`](../../AGENTS.md) before making changes.
+This reference maps ArkFlow customization to its owning source and validation. The client uses upstream [`dsh-v0.2.2-rc.5`](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.5) and lives in the independent deepseek-harness checkout. Read [`AGENTS.md`](../../AGENTS.md) before making changes.
+
+## Branding and upgrade compatibility
+
+The desktop icon shows a white boat on a black tile. The [brand generator](scripts/render-novaflow-brand.ts) reads the sails and hull from the [vector master](resources/novaflow/app-icon.svg) and applies the continuous-corner outline. Check the sidebar, home screen, Finder, Dock and Windows installer against a light background to verify the transparent corners.
+
+The product and release repository use ArkFlow. Upgrades retain the `vip.ycnovaflow.desktop` application ID, existing profile directories and the `NovaFlow.app` / `NovaFlow.exe` installation names. Publish a byte-identical `NovaFlow-…-mac-arm64.dmg` alias for older macOS updaters. Verify downloads and digests through both update feeds. See the [desktop release manual](novaflow-release/README.md).
 
 ## Feature ownership
 
@@ -15,8 +21,8 @@ This reference maps NovaFlow customization to its owning source and validation. 
 | Built-in plugins in Settings | `apps/novaflow-plugin/cordis.patch.yml` leaves the built-in inventory section unmounted. Official plugin configuration remains in the sidebar Plugins page. |
 | Archived conversations | `prepareLocalArchiveManager()` removes the GitHub and issue links from the built-in archive page header. |
 | Connect phone | `prepareLocalIm()` adapts the [`@xmanrui/dsh-im`](https://github.com/xmanrui/dsh-im) client for the offline seed. The plugin registers its sidebar entry when enabled and omits the IM bots section from desktop Settings. Desktop updates replace the bundled files with the same package name and bot configuration. |
-| NovaFlow Media Desk | Desktop builds compile `novaflow-media-desk` from `preinstalled/media-desk/source/` for offline installation. The source is based on [dsh-media-desk v2.7.2](https://github.com/woniuniuniu/dsh-media-desk/tree/v2.7.2) and ships its MIT license. |
-| Shared skills and legacy presets | [NovaFlow skills and presets](../novaflow-modes/README.md) |
+| ArkFlow Media Desk | Desktop builds compile `novaflow-media-desk` from `preinstalled/media-desk/source/` for offline installation. The source is based on [dsh-media-desk v2.7.2](https://github.com/woniuniuniu/dsh-media-desk/tree/v2.7.2) and ships its MIT license. |
+| Shared skills and legacy presets | [ArkFlow skills and presets](../novaflow-modes/README.md) |
 | Home prompts and settings | [Prompt presets](../../plugins/prompt-presets/README.md). Edit `catalog.js` to release built-ins shared by every mode. `index.js` saves the custom library. `client.jsx` shows suggestions in new conversations and opens the custom editor in Settings. |
 | Model endpoints and requests | [Model synchronization](../novaflow-plugin/src/native-models.js) migrates managed URLs, [request authentication](../novaflow-plugin/src/model-bridge.js) supplies the platform token and group header, and the [adapter entry](../../packages/llm/llm-pi-ai/src/index.ts) connects inference and discovery. |
 | Logo and home animation | resources/novaflow, scripts/render-novaflow-brand.ts, scripts/render-novaflow-animation.ts, packages/client/ui-brand-official |
@@ -31,7 +37,7 @@ Use the repository's pinned pnpm and required Node version. On Windows, use the 
 
 The workspace review launcher preserves .desktop-build/novaflow-review and uses debugger ports 9329, 9322 and 9330. Ordinary upstream development uses .desktop-build/development and ports 9229, 9222 and 9230. Test fresh installation with a separate home, never by clearing an existing user's login, conversations or model settings. Logs can contain local authentication tokens and must remain private.
 
-On macOS, the NovaFlow development shortcut runs `node --import tsx apps/desktop/scripts/prepare-novaflow-preinstalled.ts apps/desktop/.desktop-build/novaflow-review/project` from the repository before opening Electron. The command refreshes the review runtime's preinstalled resources with the current lockfile and leaves the review profile and session directories in place.
+On macOS, the ArkFlow development shortcut runs `node --import tsx apps/desktop/scripts/prepare-novaflow-preinstalled.ts apps/desktop/.desktop-build/novaflow-review/project` from the repository before opening Electron. The command refreshes the review runtime's preinstalled resources with the current lockfile and leaves the review profile and session directories in place.
 
 ## Bundled plugin upgrades
 
@@ -43,15 +49,15 @@ The build caches a separate seed for each target OS and architecture. Only the m
 | --- | --- |
 | Company skill sync | `preinstalled/skills-manager/company-panel.js` adds the company tab to the pinned Skills Manager. The account Host uses the device grant for `/skill-sync`, verifies ZIP and file hashes, and registers installed skills only for the active membership and company. Run `test/company-skills.test.js` in the account plugin and `welcome-flow.e2e.ts` when changing this integration. |
 | FFmpeg | The seed installs `dsh-ffmpeg` and its npm dependencies. Audio and video tools use the system `ffmpeg` and `ffprobe` on PATH or configured through `ffmpegPath` and `ffprobePath` in the plugin config. Run `ffmpeg_health` to check both executables. |
-| Jianying drafts | NovaFlow preinstalls `novaflow-jianying-draft`, and the desktop runtime supplies its pinned Python dependencies. [Tool and packaging reference](preinstalled/jianying-draft/README.md) |
-| Team mode | The `ds-bot@0.4.2` patch keeps the standard interface and its Settings after sign-in. Enter team mode creates the team workspace only when needed. DS Bot uses the NovaFlow model catalog and leaves local agents and its own connection pages unavailable. DSH-IM handles channel setup and team Bot selection. The default web providers remain Exa and HTTP. DS Bot does not check for DS Bot or DSH updates; NovaFlow checks for desktop updates separately. |
-| Context compression | NovaFlow uses [billion-context](https://github.com/ranxianglei/billion-context) and [acp-kernel](https://github.com/ranxianglei/acp-kernel) to manage session context. The native DSH plugin uses a local compression proxy. The bundled build disables the WebUI HTML routes, conversation context tab, Settings section and plugin configuration panel while retaining compression and health endpoints. Desktop releases manage the package version. |
+| Jianying drafts | ArkFlow preinstalls `novaflow-jianying-draft`, and the desktop runtime supplies its pinned Python dependencies. [Tool and packaging reference](preinstalled/jianying-draft/README.md) |
+| Team mode | The `ds-bot@0.4.2` patch keeps the standard interface and its Settings after sign-in. Enter team mode creates the team workspace only when needed. DS Bot uses the ArkFlow model catalog and leaves local agents and its own connection pages unavailable. DSH-IM handles channel setup and team Bot selection. The default web providers remain Exa and HTTP. DS Bot does not check for DS Bot or DSH updates; ArkFlow checks for desktop updates separately. |
+| Context compression | ArkFlow uses [billion-context](https://github.com/ranxianglei/billion-context) and [acp-kernel](https://github.com/ranxianglei/acp-kernel) to manage session context. The native DSH plugin uses a local compression proxy. The bundled build disables the WebUI HTML routes, conversation context tab, Settings section and plugin configuration panel while retaining compression and health endpoints. Desktop releases manage the package version. |
 | Persistent memory | Settings → Memory opens the full dsh-auto-memory management panel. The bundled patch creates its data directory before acquiring the settings lock. The default Companion preset uses a 32 KB budget and minimum importance 1. Existing user overrides take precedence. |
 | Plugin market | The `dshmarket@1.85.0` patch keeps paged catalog loading and host-compatible update selection. It removes sponsor placement and the top-level update-check notice, protects desktop bundles, and keeps the sidebar entry opt-in. The market is unavailable for enterprise accounts. In-flight install and update requests still return their result after a Host remount. |
-| Connect phone | `prepareLocalIm()` retains the package name and bot settings, removes the GitHub and self-update actions, and always registers the sidebar entry while the plugin is enabled. The page subtitle is “NovaFlow at your fingertips”. |
-| Media Desk | Preserve the separate Infinite canvas entry, per-canvas DSH sessions and NovaFlow Image integration. The default directory is `$DSH_HOME/media-desk/files`. Users can change or restore it, and older files resolve to their original roots. Image nodes offer 1K and 2K and use the image model selected in client settings. |
+| Connect phone | `prepareLocalIm()` retains the package name and bot settings, removes the GitHub and self-update actions, and always registers the sidebar entry while the plugin is enabled. The page subtitle is “ArkFlow at your fingertips”. |
+| Media Desk | Preserve the separate Infinite canvas entry, per-canvas DSH sessions and ArkFlow Image integration. The default directory is `$DSH_HOME/media-desk/files`. Users can change or restore it, and older files resolve to their original roots. Image nodes offer 1K and 2K and use the image model selected in client settings. |
 | Prompt presets | `plugins/prompt-presets/` supplies one built-in library across all modes and shows only custom presets in Settings. Desktop updates replace built-ins and retain user presets. |
-| Exa and Agent presets | `seedExaSearchDefault()` defaults unconfigured search to Exa. NovaFlow's preset filters keep OPS and Creator hidden. |
+| Exa and Agent presets | `seedExaSearchDefault()` defaults unconfigured search to Exa. ArkFlow's preset filters keep OPS and Creator hidden. |
 
 Media Desk opens Inspiration on first use. The separate Infinite canvas entry opens the last-used canvas, falling back to the first item if needed. `POST /media-desk/canvas/open` checks the list in the save queue and creates one Untitled canvas when the list is empty. Preserve node and toolbar interactions in `preinstalled/media-desk/source/client/board/` and canvas sessions, generation jobs and storage in `src/canvas*.js` when merging upstream.
 
@@ -94,7 +100,7 @@ Preinstalled packages inside ASAR require recursive read/write copying, not nati
 
 ## Releases and handoff
 
-Follow the [NovaFlow release manual](novaflow-release/README.md). Source is published to Azheyc/ArkFlow-dsh main; the local customization branch can retain its own name. The upstream origin is reference-only; the novaflow remote is the fork. Never reuse an already published version or overwrite its assets. Current unsigned releases do not claim a verified publisher. Both update channels currently receive the same release through gh-proxy.com.
+Follow the [ArkFlow release manual](novaflow-release/README.md). Source is published to Azheyc/ArkFlow-dsh main; the local customization branch can retain its own name. The upstream origin is reference-only; the novaflow remote is the fork. Never reuse an already published version or overwrite its assets. Current unsigned releases do not claim a verified publisher. Both update channels currently receive the same release through gh-proxy.com.
 
 The five content skills ship in `apps/novaflow-modes/skills/` and register in the Host's global skill registry. Existing Content platform sessions and defaults resolve to Standard. Persistent authorization depends on the platform accepting the documented credential protocol.
 

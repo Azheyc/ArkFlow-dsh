@@ -6,12 +6,38 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createHash } from 'node:crypto'
 import yaml from 'js-yaml'
+import sharp from 'sharp'
 import type { UpdateInfo } from 'electron-updater'
 import { createElectronBuilderConfig } from '../scripts/electron-builder-config.mjs'
 import { resolveDesktopAutoUpdateConfig, resolveDesktopUploadConfig } from '../scripts/desktop-auto-update-environment.mjs'
 import { resolveDesktopPolicyEnvironment } from '../scripts/desktop-policy-environment.mjs'
 
 const env = { DSH_DESKTOP_APP_ID: 'vip.ycnovaflow.desktop', DSH_DESKTOP_UNSIGNED: '1' }
+it('preserves the macOS application icon padding in the Dock PNG and every ICNS bitmap', async () => {
+  const png = readFileSync(new URL('../resources/icon-macos.png', import.meta.url))
+  const icns = readFileSync(new URL('../resources/icon-macos.icns', import.meta.url))
+  const bitmaps = [png]
+  for (let offset = 8; offset < icns.length;) {
+    const length = icns.readUInt32BE(offset + 4)
+    expect(length).toBeGreaterThan(8)
+    bitmaps.push(icns.subarray(offset + 8, offset + length))
+    offset += length
+  }
+  expect(bitmaps).toHaveLength(8)
+  for (const bitmap of bitmaps) {
+    const { data, info } = await sharp(bitmap).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+    const { width, height, channels } = info
+    expect(width).toBe(height)
+    const center = Math.floor(height / 2) * width
+    const row = Array.from({ length: width }, (_, x) => data[(center + x) * channels + 3]!)
+    const edge = Math.round(width * 100 / 1024)
+    // Downsampling can shift the half-opacity boundary by one pixel.
+    const tolerance = width < 1024 ? 1 : 0
+    expect(Math.abs(row.findIndex(alpha => alpha > 127) - edge)).toBeLessThanOrEqual(tolerance)
+    expect(Math.abs(row.findLastIndex(alpha => alpha > 127) - (width - edge - 1))).toBeLessThanOrEqual(tolerance)
+  }
+})
+
 it('keeps the Windows updater and NSIS flow on the mirrored NovaFlow release feed', () => {
   const config = createElectronBuilderConfig(env, 'win32', 'x64')
   expect(config.productName).toBe('ArkFlow')

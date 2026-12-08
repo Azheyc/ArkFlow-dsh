@@ -16,5 +16,5 @@ minimumReleaseAgeExclude:
   - "@michengai/dsh-skills-manager@1.5.5"
   - dsh-ops@0.5.7
   - dsh-rewind-plugin@0.26.0
-  - "@michengai/dsh-archive-manager@1.5.2"
   - dsh-ffmpeg@0.7.23
+  - "@michengai/dsh-archive-manager@1.6.0"
