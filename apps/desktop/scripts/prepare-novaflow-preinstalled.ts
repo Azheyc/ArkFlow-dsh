@@ -105,7 +105,7 @@ function prepareLocalArchiveManager(target: string): void {
   const client = readFileSync(entry, 'utf8')
   const titleLinks = new RegExp([
     String.raw`,\(0,n\.jsxs\)\("div",\{className:"dsham_settingsLinks",children:\[`,
-    String.raw`.{1,1000}?children:h\("archives\.feedback"\)\}\)\]\}\)`,
+    String.raw`.{1,1000}?children:[\w$]+\("archives\.feedback"\)\}\)\]\}\)`,
   ].join(''), 'g')
   if ([...client.matchAll(titleLinks)].length !== 1) throw new Error('Cannot locate the pinned Archive Manager header links')
   writeFileSync(entry, client.replace(titleLinks, ''))
