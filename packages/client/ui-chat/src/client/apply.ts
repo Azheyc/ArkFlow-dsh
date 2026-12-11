@@ -169,7 +169,12 @@ export function apply(ctx: Context): void {
       }),
     }, LinkOpeningRow))
   })
-  const transcriptView = new TranscriptViewPolicy(chatSettings, 'dshDesktop' in globalThis ? 'standard' : DEFAULT_TRANSCRIPT_VIEW_MODE)
+  const { __DSH_DEFAULT_FOLDED_REPLIES__: defaultFoldedReplies } = globalThis as { __DSH_DEFAULT_FOLDED_REPLIES__?: unknown }
+  const transcriptView = new TranscriptViewPolicy(
+    chatSettings,
+    'dshDesktop' in globalThis ? 'standard' : DEFAULT_TRANSCRIPT_VIEW_MODE,
+    defaultFoldedReplies === 'final' ? 'final' : undefined,
+  )
   const presentation = derivePresentationPolicy(transcriptView.mode, transcriptView.collapseTiming, transcriptView.foldedReplies)
   const performancePolicy = new PerformanceUsagePolicy(chatSettings)
   ctx.effect(() => () => { transcriptView.dispose(); performancePolicy.dispose() })

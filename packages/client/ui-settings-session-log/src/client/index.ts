@@ -23,8 +23,11 @@ export const inject = ['slots', 'locale', 'configForms']
  * @param ctx - browser plugin context.
  */
 export function apply(ctx: Context): void {
-  const locale = 'settings.sessionLog'
   const namespace = 'session-log-deepseek'
+  const { __DSH_HIDDEN_GENERAL_SETTINGS__: hiddenSettings } = globalThis as { __DSH_HIDDEN_GENERAL_SETTINGS__?: unknown }
+  if (Array.isArray(hiddenSettings) && hiddenSettings.includes(namespace)) return
+
+  const locale = 'settings.sessionLog'
   ctx.effect(() => ctx.locale.register(locale, { en, zh, ja, es, fr, de, ru, pt }))
   const form = ctx.configForms.get<UploadSettings>(namespace)
   const preference = new UploadPreference(form)

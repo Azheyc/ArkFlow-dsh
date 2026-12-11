@@ -166,6 +166,8 @@ globalThis.fetch = (input, init) => {
         }, { timeout: 15_000 }).toBe(200)
       }
       await restart()
+      const compressionOrigin = await fetch(`${hostOrigin}/bili/origin`, { headers: { cookie } })
+      expect(compressionOrigin.status).toBe(404)
       const bundles = await rpc<Array<{ name: string; version?: string; update?: string; enabled: boolean; installed: boolean; removable: boolean }>>('pluginManager/listBundles')
       const seedManifest = JSON.parse(readFileSync(join(project, 'novaflow-preinstalled', 'package.json'), 'utf8')) as { dependencies: Record<string, string> }
       expect(seedManifest.dependencies['dsh-auto-memory']).toBeDefined()
@@ -174,14 +176,14 @@ globalThis.fetch = (input, init) => {
         expect(response.status).toBe(200)
         return response.json()
       }
-      const saveMemorySettings = async (patch: Record<string, number | null>) => {
+      const saveMemorySettings = async (patch: Record<string, number | boolean | null>) => {
         const response = await fetch(`${hostOrigin}/api/auto-memory/config.set`, {
           method: 'POST', headers: { cookie, 'content-type': 'application/json' }, body: JSON.stringify(patch),
         })
         expect(await response.json()).toMatchObject({ ok: true })
       }
-      const companion = { maxBytes: 32768, minImportance: 1 }
-      const focus = { maxBytes: 4096, minImportance: 4 }
+      const companion = { maxBytes: 32768, staleAfterDays: 100, autoSummarize: true, minImportance: 1, autoSummarizeMaxMemories: 5 }
+      const focus = { maxBytes: 4096, staleAfterDays: 0, autoSummarize: false, minImportance: 4, autoSummarizeMaxMemories: 2 }
       expect(await readMemorySettings()).toMatchObject({ effective: companion, overrides: {} })
       await saveMemorySettings(focus)
       expect(await readMemorySettings()).toMatchObject({ effective: focus, overrides: focus })
@@ -209,10 +211,13 @@ globalThis.fetch = (input, init) => {
         await expect(sidebarStatus()).resolves.toMatchObject({ enabled, chosen: true })
       }
       const marketInstalled = (await marketListing.json()).installed
-      for (const [name, version] of Object.entries(seedManifest.dependencies)) {
+      for (const [name, pin] of Object.entries(seedManifest.dependencies)) {
         expect(bundles.some(row => row.name === name), name).toBe(false)
         expect(Object.hasOwn(marketInstalled, name), name).toBe(false)
         const installed = JSON.parse(readFileSync(join(paths.profile, 'node_modules', name, 'package.json'), 'utf8'))
+        const version = pin.startsWith('https:')
+          ? JSON.parse(readFileSync(join(project, 'novaflow-preinstalled', 'node_modules', name, 'package.json'), 'utf8')).version
+          : pin
         expect(installed.version, name).toBe(version)
       }
       const refused = await rpc<{ changed: boolean; error?: { code: string } }>('pluginManager/setBundleEnabled', { name: 'ds-bot', enabled: false })
@@ -392,7 +397,7 @@ globalThis.fetch = (input, init) => {
       expect((await deskRequest('settings', { exportDir: project })).status).toBe(200)
       await restart()
       expect(await readMemorySettings()).toMatchObject({ effective: focus, overrides: focus })
-      await saveMemorySettings({ maxBytes: null, minImportance: null })
+      await saveMemorySettings(Object.fromEntries(Object.keys(focus).map(key => [key, null])))
       expect(await readMemorySettings()).toMatchObject({ effective: companion, overrides: {} })
       const recovered = await (await deskRequest('canvas/generation/status', { id: canvas.id, nodeId: 'movie' })).json()
       expect(recovered.job).toMatchObject({ id: videoResult.job.id, status: 'completed' })

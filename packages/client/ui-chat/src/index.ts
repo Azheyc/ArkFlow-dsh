@@ -21,7 +21,7 @@ export interface Config {
   /** When completed work details return to their historical presentation. */
   collapseTiming: Volatile<CollapseTiming>
   /** Assistant replies kept visible while a completed Turn folds its process. */
-  foldedReplies: Volatile<FoldedReplies>
+  foldedReplies: Volatile<FoldedReplies | undefined>
   /** Performance and usage detail level. */
   performanceUsage: Volatile<PerformanceUsageMode>
   /** Default destination for Chat HTTP(S) links. */

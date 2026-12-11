@@ -3,16 +3,17 @@
   "private": true,
   "version": "1.0.0",
   "dependencies": {
-    "@michengai/dsh-archive-manager": "1.6.0",
-    "@michengai/dsh-skills-manager": "1.5.8",
+    "@michengai/dsh-archive-manager": "1.7.0",
+    "@michengai/dsh-skills-manager": "1.5.9",
     "@tonydua/dsh-web-search-exa": "0.2.3",
     "@xmanrui/dsh-im": "5.12.0",
     "billion-context": "0.1.219",
-    "ds-bot": "0.4.7",
+    "ds-bot": "0.4.10",
     "dsh-auto-memory": "1.13.0",
     "dsh-ffmpeg": "0.7.23",
+    "dsh-model-rank": "https://codeload.github.com/Jingxuan-WH/dsh-model-rank/tar.gz/a0803bb94fc84af166983ce4eab1c0dfa41b0496",
     "dsh-ops": "0.5.7",
     "dsh-rewind-plugin": "0.26.0",
-    "dshmarket": "1.86.1"
+    "dshmarket": "1.88.0"
   }
 }

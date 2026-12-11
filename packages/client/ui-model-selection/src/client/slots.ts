@@ -1,4 +1,5 @@
 /** Composer model selection injection and inline label extension. */
+import type { ReactElement, ReactNode } from 'react'
 import type { RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
 import type { ModelSelection } from '@deepseek-ai/dsh-api-remotes/client'
 import type { ModelCatalogModel, ModelProviderGroup } from '@deepseek-ai/dsh-api-session-controller/types'
@@ -19,6 +20,17 @@ export interface ModelLabelOwner {
 
 declare module '@deepseek-ai/dsh-client-ui-slots' {
   interface SlotMap {
+    /** Navigation actions next to the model search field. */
+    'conversation.input.model.actions': {
+      kind: 'list'
+      scope: 'session'
+      owner: {
+        dismiss: () => void
+        reload: () => void
+        reportFailure: (message: string) => void
+        renderAction: (action: { label: string; icon: ReactNode; onClick: () => void; disabled?: boolean; busy?: boolean }) => ReactElement
+      }
+    }
     /** Session options appended after model and reasoning controls in the root menu. */
     'conversation.input.model.options': {
       kind: 'list'

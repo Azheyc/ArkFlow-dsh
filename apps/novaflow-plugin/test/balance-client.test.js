@@ -46,6 +46,7 @@ async function mount(initialState, language = 'en') {
     useSyncExternalStore: (_subscribe, getSnapshot) => getSnapshot(),
     useState: initial => [initial, () => {}],
     useEffect() {},
+    useId: () => 'media-hint',
     useRef:()=>({current:null}),
   }
   const eventTarget = {addEventListener(name, callback) {events.set(name, callback)}, removeEventListener(name) {events.delete(name)}}
@@ -75,6 +76,8 @@ async function mount(initialState, language = 'en') {
   const card = () => nodes(view(), node => node.type === 'section' && node.props['aria-label'] === locales[language].balanceAvailable)[0]
   return {
     card, view, requests, queued, timers, required, dictionaries,
+    modelSettings: () => slots.get('novaflow-media-models')(),
+    refreshModels: (reload, reportFailure) => slots.get('arkflow-refresh-model-config')({ renderAction: props => props, reload, reportFailure }),
     dialog:()=>slots.get('novaflow-plugin-install-confirmation')?.() ?? null,
     async setState(state) {currentState = state; events.get('focus')(); await flush()},
     async poll(state) {
@@ -96,7 +99,7 @@ test('real account slot keeps the inline locale contract and only requires React
     assert.deepEqual(client.required, ['react'])
     const cards = nodes(client.view(), node => node.props.className === 'nf-card')
     assert.equal(cards.length, 1)
-    assert.match(text(cards[0]), /Test account Available balance 10\.34 CNY/)
+    assert.match(text(cards[0]), /Test account\s+Available balance 10\.34 CNY/)
     const [wallet] = nodes(client.card(), node => node.type === 'a' && text(node) === 'Top up')
     assert.equal(wallet.props.href, 'https://www.ycnovaflow.vip/wallet')
     assert.equal(wallet.props.target, '_blank')
@@ -221,19 +224,36 @@ test('successful refresh accepts Host loading state and renders the polled balan
   } finally {client.dispose()}
 })
 
+test('refreshes the managed configuration from Models settings and disables the action when signed out', async () => {
+  const client = await mount(account(ready(personal())), 'zh')
+  const button = () => nodes(client.modelSettings(), node => node.type === 'button' && text(node).trim() === '刷新模型配置')[0]
+  try {
+    assert.equal(button().props.disabled, false)
+    await button().props.onClick()
+    assert.deepEqual(client.requests.at(-1).body, {action:'refresh_models'})
+    await client.setState({connected:false, hasCredential:false, models:[]})
+    assert.equal(button().props.disabled, true)
+  } finally {client.dispose()}
+})
+
 test('another account action disables balance refresh without changing its loading state', async () => {
   const client = await mount(account(ready(personal())))
   try {
     let resolve
     client.queued.push(() => new Promise(resolveRequest => {resolve = resolveRequest}))
-    const refreshAccount = nodes(client.view(), node => node.type === 'button' && text(node) === 'Refresh model settings')[0]
-    refreshAccount.props.onClick()
+    assert.equal(nodes(client.view(), node => node.type === 'button' && text(node) === 'Refresh model settings').length, 0)
+    let reloads = 0
+    const refresh = () => client.refreshModels(() => { reloads++ }, assert.fail)
+    const pending = refresh().onClick()
+    assert.equal(refresh().busy, true)
+    assert.equal(refresh().disabled, true)
     assert.equal(client.requests.at(-1).body.action, 'refresh_models')
     assert.equal(client.button().props.disabled, true)
     assert.equal(client.card().props['aria-busy'], false)
     assert.doesNotMatch(text(client.card()), /Refreshing balance/)
     resolve({ok:true,json:async()=>({ok:true,value:account(ready(personal()))})})
-    await flush()
+    await pending
+    assert.equal(reloads, 1)
     assert.equal(client.button().props.disabled, false)
   } finally {client.dispose()}
 })
@@ -242,7 +262,7 @@ test('Chinese account summary uses yuan and omits the model guidance', async () 
   const client = await mount(account(ready(personal())), 'zh')
   try {
     assert.match(text(client.card()), /可用余额 10\.34 元/)
-    assert.match(text(client.view()), /刷新模型配置/)
+    assert.doesNotMatch(text(client.view()), /刷新模型配置/)
     assert.doesNotMatch(text(client.view()), /刷新账户与模型|设置 → 模型|冻结金额|总余额|更新时间/)
   } finally {client.dispose()}
 })
@@ -253,5 +273,19 @@ test('legacy installation state cannot open an installer or send installation re
     assert.equal(client.dialog(),null)
     assert.equal(client.requests.some(request=>/plugins/.test(request.body.action)),false)
     assert.doesNotMatch(text(client.view()),/Install recommended|推荐插件/)
+  } finally {client.dispose()}
+})
+
+test('offers the prefilled enterprise application only to signed-in personal accounts', async () => {
+  const client = await mount({connected:true, models:[], account:{displayName:'Member',role:'personal'}}, 'zh')
+  const link = () => nodes(client.view(), node => node.type === 'a' && node.props.href?.endsWith('/support?template=enterprise'))
+  try {
+    assert.equal(link().length, 1)
+    assert.equal(link()[0].props.href, 'https://www.ycnovaflow.vip/support?template=enterprise')
+    assert.equal(link()[0].props.target, '_blank')
+    for (const state of [{connected:true,account:{role:'enterprise:9'}}, {connected:true,account:{}}, {connected:false,account:{role:'personal'}}]) {
+      await client.setState({...state, models:[]})
+      assert.equal(link().length, 0)
+    }
   } finally {client.dispose()}
 })

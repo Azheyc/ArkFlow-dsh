@@ -98,6 +98,7 @@ describe('ModelSelect label slot', () => {
       return { ok: true as const, value: undefined }
     })
     await runtime.root.declare({
+      'conversation.input.model.actions': { kind: 'list', scope: 'session' },
       'conversation.input.model.label': { kind: 'single', scope: 'session', inline: true },
       'conversation.input.model.options': { kind: 'list', scope: 'session' },
     }, ({ renderSlot, SessionProvider }) => <SessionProvider session={session}>
@@ -203,6 +204,45 @@ describe('ModelSelect catalog badges', () => {
     } })
     expect(screen.getByRole('button', { name: '选择模型，当前 DeepSeek-V4.1-Flash' }).textContent).toBe('DeepSeek-V4.1-Flash [info]')
     expect(screen.queryByText('新')).toBeNull()
+  })
+})
+
+describe('ModelSelect automatic routing', () => {
+  it.each(['确认', '以后都不再显示', null])('keeps the menu open after enabling via %s', async (confirmation) => {
+    const preference = 'arkflow.autoRoute.hideConfirmation'
+    onTestFinished(() => localStorage.removeItem(preference))
+    if (confirmation === null) localStorage.setItem(preference, '1')
+    const directory = createSnapshotStore(state({ groups: [
+      ...state().groups,
+      { id: 'jev', name: 'JEV', models: [{ id: 'auto', name: 'Auto', reasoning }] },
+    ] }))
+    const select = vi.fn(async (selection: ModelSelection) => {
+      directory.update((snapshot) => { snapshot.current = selection })
+      return { ok: true as const, value: undefined }
+    })
+    render(<ModelSelect locked={false} available directory={directory} load={vi.fn()}
+      resolveText={resolveText} select={select} t={t} renderSlot={renderLabel} />)
+
+    const trigger = screen.getByRole('button', { name: /^选择模型，当前/ })
+    fireEvent.click(trigger)
+    const toggle = screen.getByRole('switch', { name: '自动模型路由' })
+    fireEvent.click(toggle)
+    if (confirmation !== null) {
+      const dialog = screen.getByRole('dialog', { name: '自动模型路由' })
+      expect(trigger.getAttribute('aria-expanded')).toBe('true')
+      const confirm = screen.getByRole('button', { name: confirmation })
+      fireEvent.mouseDown(confirm)
+      fireEvent.click(confirm)
+      expect(dialog.isConnected).toBe(false)
+    } else {
+      expect(screen.queryByRole('dialog', { name: '自动模型路由' })).toBeNull()
+    }
+    await waitFor(() => {
+      expect(toggle.getAttribute('aria-checked')).toBe('true')
+      expect(trigger.getAttribute('aria-expanded')).toBe('true')
+    })
+    fireEvent.click(screen.getByRole('menuitem', { name: /推理等级/ }))
+    expect(screen.getByRole('menuitemradio', { name: '高' }).getAttribute('aria-checked')).toBe('true')
   })
 })
 

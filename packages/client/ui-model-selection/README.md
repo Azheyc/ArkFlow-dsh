@@ -47,6 +47,8 @@ Both entries list GPT, Claude, Gemini, then other provider groups. Within each f
 
 The composer replaces the model and effort text with the Models icon when the expanded controls cannot share one line, and restores the text when space permits. The full selection remains available in the trigger's accessible name, tooltip, and menu.
 
+ArkFlow bundles Model Rankings. The two icon buttons beside the model search box open the intelligence leaderboard and refresh managed model settings, respectively. Hover to see their names. Plugins contribute these actions through the session-scoped `conversation.input.model.actions` slot.
+
 ### Model label extensions
 
 `conversation.input.model.label` is a session-scoped, inline `single` slot for the composer trigger (`placement: 'trigger'`), the root menu's current value (`'menu'`), and each model option (`'option'`). Its owner props provide `provider: { id, name }`, the exact catalog `model`, `placement`, and `selected`. Provider names are localized display names; match channels by `provider.id`, and identify a model by the provider/model ID pair. Connection URLs and credentials are not passed to the slot.

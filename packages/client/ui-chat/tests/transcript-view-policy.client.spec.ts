@@ -148,6 +148,20 @@ describe('TranscriptViewPolicy', () => {
     policy.dispose()
   })
 
+  it('uses the client default only when the profile has no folded-reply choice', () => {
+    const host = stubConfigForm<ChatSettings>()
+    const policy = new TranscriptViewPolicy(host.scope, 'standard', 'final')
+    const preferences = { linkOpening: 'sidebar', performanceUsage: 'detailed' } as const
+    try {
+      expect(policy.foldedReplies.getSnapshot()).toBe('final')
+      host.publish({ value: preferences, revision: 1 })
+      expect(policy.foldedReplies.getSnapshot()).toBe('final')
+      host.publish({ value: { ...preferences, foldedReplies: 'all' }, revision: 2 })
+      expect(policy.foldedReplies.getSnapshot()).toBe('all')
+      expect(host.set).not.toHaveBeenCalled()
+    } finally { policy.dispose() }
+  })
+
   it.each(['normal', 'expanded'] as const)('reads a later Host %s setting as Detailed without writing it back', (mode) => {
     const host = stubConfigForm<ChatSettings>()
     const policy = new TranscriptViewPolicy(host.scope, 'standard')

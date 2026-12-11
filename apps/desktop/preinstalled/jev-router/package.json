@@ -4,22 +4,17 @@
   "private": true,
   "type": "module",
   "license": "MIT",
-  "description": "ArkFlow account-managed model routing and route history for each session.",
+  "description": "ArkFlow account-managed model routing for each session.",
   "repository": "https://github.com/Azheyc/ArkFlow-dsh",
   "exports": {
     ".": "./index.js",
-    "./client": "./client.js",
     "./package.json": "./package.json",
     "./icon": "./icon.svg",
     "./locale/*.json": "./locale/*.json"
   },
-  "files": ["index.js", "client.js", "locale", "icon.svg", "cordis.patch.yml", "LICENSE", "README.md", "README.zh.md"],
+  "files": ["index.js", "locale", "icon.svg", "cordis.patch.yml", "LICENSE", "README.md", "README.zh.md"],
   "dsh": {
     "manifestVersion": 1,
-    "bundle": { "patch": "./cordis.patch.yml" },
-    "client": {
-      "platform": "web",
-      "inject": ["@deepseek-ai/dsh-client-ui-slots", "@deepseek-ai/dsh-client-locale", "@deepseek-ai/dsh-client-resources"]
-    }
+    "bundle": { "patch": "./cordis.patch.yml" }
   }
 }

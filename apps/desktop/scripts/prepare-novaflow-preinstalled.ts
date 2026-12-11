@@ -109,7 +109,7 @@ function prepareLocalArchiveManager(target: string): void {
   const entry = join(target, 'node_modules/@michengai/dsh-archive-manager/lib/client.js')
   const client = readFileSync(entry, 'utf8')
   const titleLinks = new RegExp([
-    String.raw`,\(0,n\.jsxs\)\("div",\{className:"dsham_settingsLinks",children:\[`,
+    String.raw`,\(0,[\w$]+\.jsxs\)\("div",\{className:"dsham_settingsLinks",children:\[`,
     String.raw`.{1,1000}?children:[\w$]+\("archives\.feedback"\)\}\)\]\}\)`,
   ].join(''), 'g')
   if ([...client.matchAll(titleLinks)].length !== 1) throw new Error('Cannot locate the pinned Archive Manager header links')
@@ -125,14 +125,14 @@ function prepareLocalSkillsManager(target: string, panel: string): void {
     client = client.replace(before, () => after)
   }
   replace('function Ro(r){', `${panel}\nfunction Ro(r){`)
-  replace('var zr=["user","project","repositories","trash"].map', 'var zr=["user","company","project","repositories","trash"].map')
+  replace('var co=["user","project","repositories","trash"].map', 'var co=["user","company","project","repositories","trash"].map')
   replace('var s=e("scope."+a),f=a===', 'var s=a==="company"?companyText("公司技能同步","Company skill sync"):e("scope."+a),f=a===')
-  replace('w=Mr(a);return{value:a,id:"dssm-tab-"', 'w=a==="company"?Ge("M13.5 8A5.5 5.5 0 118 2.5c2.3 0 4.3 1.4 5.1 3.5m.4-3.5v3.5H10"):Mr(a);return{value:a,id:"dssm-tab-"')
+  replace('w=io(a);return{value:a,id:"dssm-tab-"', 'w=a==="company"?Xe("M13.5 8A5.5 5.5 0 118 2.5c2.3 0 4.3 1.4 5.1 3.5m.4-3.5v3.5H10"):io(a);return{value:a,id:"dssm-tab-"')
   replace('width:calc((100% - 4px)/4)!important', 'width:calc((100% - 4px)/5)!important')
   replace('.dssm-scope-tabs{display:grid!important;', '.dssm-scope-scroll{min-width:0;max-width:100%;overflow-x:auto}.dssm-scope-tabs{min-width:max-content;display:grid!important;')
-  replace(/,o\("div",\{className:"dssm-feedback-links"\},o\(We\.Button,.{1,550}?e\("link\.feedback"\)\)\)/, '')
-  replace('co].concat(D==="trash"||D==="repositories"?[]:Hr', 'o("div",{key:"scopes",className:"dssm-scope-scroll"},co)].concat(D==="company"?[o(NovaFlowCompanySkills,{key:"company"})]:[].concat(D==="trash"||D==="repositories"?[]:Hr')
-  replace('e("loading")):D==="trash"?nt():io()]);', 'e("loading")):D==="trash"?nt():io()]));')
+  replace(/,o\("div",\{className:"dssm-feedback-links"\},o\(Ue\.Button,.{1,550}?e\("link\.feedback"\)\)\)/, '')
+  replace('Vr].concat(B==="trash"||B==="repositories"?[]:Ur', 'o("div",{key:"scopes",className:"dssm-scope-scroll"},Vr)].concat(B==="company"?[o(NovaFlowCompanySkills,{key:"company",react:D,Button:Ue.Button,resolveURL:bo})]:[].concat(B==="trash"||B==="repositories"?[]:Ur')
+  replace('e("loading")):B==="trash"?Or():Dr()]);', 'e("loading")):B==="trash"?Or():Dr()]));')
   writeFileSync(entry, client)
 }
 
@@ -237,7 +237,7 @@ export function prepareNovaFlowPreinstalled(buildTarget = resolveDesktopBuildTar
   const marketPatch = `patches/dshmarket@${manifest.dependencies.dshmarket}.patch`
   const botPatch = `patches/ds-bot@${manifest.dependencies['ds-bot']}.patch`
   const memoryPatch = `patches/dsh-auto-memory@${manifest.dependencies['dsh-auto-memory']}.patch`
-  const files = ['package.json', 'pnpm-workspace.yaml', 'pnpm-lock.yaml', marketPatch, botPatch, memoryPatch]
+  const files = ['package.json', 'pnpm-workspace.yaml', 'pnpm-lock.yaml', marketPatch, botPatch, memoryPatch, 'patches/dsh-model-rank@0.5.0.patch']
   const promptSource = resolve(desktop, '../../plugins/prompt-presets')
   const promptFiles = ['package.json', 'index.js', 'catalog.js', 'cordis.patch.yml', 'README.md']
   const promptManifest = JSON.parse(readFileSync(join(promptSource, 'package.json'), 'utf8')) as { name: string; version: string }

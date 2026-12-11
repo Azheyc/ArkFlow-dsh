@@ -16,7 +16,12 @@ export async function checkNovaFlowPluginVersions(refresh = false): Promise<void
   const lockPath = join(source, 'pnpm-lock.yaml')
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as { dependencies: Record<string, string> }
   const workbench = JSON.parse(readFileSync(join(source, 'media-desk/source/package.json'), 'utf8')) as { version: string }
-  const pinned = { ...manifest.dependencies, 'dsh-media-desk': workbench.version.split('+')[0]! }
+  // Model Rank ships from an immutable GitHub archive and has no npm release.
+  const { 'dsh-model-rank': rankArchive, ...registryDependencies } = manifest.dependencies
+  if (!/^https:\/\/codeload\.github\.com\/Jingxuan-WH\/dsh-model-rank\/tar\.gz\/[0-9a-f]{40}$/u.test(rankArchive ?? '')) {
+    throw new Error('Model Rank must be pinned to an upstream commit')
+  }
+  const pinned = { ...registryDependencies, 'dsh-media-desk': workbench.version.split('+')[0]! }
   const versions = await Promise.all(Object.entries(pinned).map(async ([name, current]) => {
     const response = await fetch(`${registry}/${encodeURIComponent(name)}/latest`, { signal: AbortSignal.timeout(30_000) })
     if (!response.ok) throw new Error(`${name}: npm returned ${response.status}`)

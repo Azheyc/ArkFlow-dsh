@@ -10,13 +10,13 @@ import { authenticateWebHost } from '../src/web-document.ts'
 import { prepareDesktopHome } from './harness.ts'
 
 const skillsQuestion = '当我让你配置你的 skills 技能或者插件时你会读取哪些内置技能'
-const frameworkQuestion = 'NovaFlow 基于什么框架？请保留技能、命令和路径的原名。'
-const identity = '用户正在 NovaFlow 客户端中与你对话。'
+const frameworkQuestion = 'ArkFlow 基于什么框架？请保留技能、命令和路径的原名。'
+const identity = '用户正在 ArkFlow 客户端中与你对话。'
 const storyboardQuestion = '请读取电影级分镜技能'
 const contentSkills = ['laotang-asset-extractor', 'laotang-character-board', 'laotang-cinematic-storyboard-s10-free', 'laotang-scene-reference-zh', 'laotang-storycraft-zh']
 
 interface ModelRequest {
-  system: string
+  system: string | { type: 'text'; text: string }[]
   messages: { role: string; content: { type: string; text?: string; content?: unknown }[] }[]
   tools?: unknown[]
 }
@@ -86,8 +86,10 @@ it('delivers the client identity across presets, skill reads and resumed session
     const patch = parseDocument(await readFile(patchPath, 'utf8'))
     if (!isSeq(patch.contents)) throw new Error('Expected a profile patch sequence')
     patch.contents.flow = false
-    patch.add({ id: 'agent-preset-registry', config: { default: 'standard', selectedDefault: 'novaflow-media-creation' } })
+    patch.add({ id: 'agent-preset-registry', config: { default: 'standard', selectedDefault: 'minimal' } })
     const upgradedPatch = String(patch)
+    patch.contents.items.pop()
+    patch.add({ id: 'agent-preset-registry', config: { default: 'standard', selectedDefault: 'novaflow-media-creation' } })
     patch.add({ id: 'novaflow-modes', disabled: true })
     const template = await readFile(new URL('../../../packages/bundle/web-app/presets/standard.patch.yml', import.meta.url), 'utf8')
     const legacyPreset = template.replace('id: preset-standard', 'id: legacy-content').replace('id: standard\n', 'id: novaflow-media-creation\n')
@@ -144,12 +146,13 @@ it('delivers the client identity across presets, skill reads and resumed session
       expect(JSON.stringify(requests[before]?.messages)).toContain(frameworkQuestion)
       if (sessionId === legacy.sessionId) legacyRequests.add(requests[before]!)
     }
-    // The legacy fixture predates the NovaFlow system prompt and retains its original prefix.
+    // The legacy fixture predates the ArkFlow system prompt and retains its original prefix.
     for (const request of requests.filter(request => !legacyRequests.has(request))) {
-      expect(request.system.split(identity)).toHaveLength(2)
-      expect(request.system).toContain(`You are an AI agent powered by DeepSeek Harness.\n\n${identity}`)
-      expect(request.system).toContain('DeepSeek Harness（DSH）是底层框架')
-      expect(request.system).toContain('`dsh-doc`、`dsh`')
+      const system = typeof request.system === 'string' ? request.system : request.system.map(block => block.text).join('\n\n')
+      expect(system.split(identity)).toHaveLength(2)
+      expect(system).toContain(`You are an AI agent powered by DeepSeek Harness.\n\n${identity}`)
+      expect(system).toContain('DeepSeek Harness（DSH）是底层框架')
+      expect(system).toContain('`dsh-doc`、`dsh`')
     }
   } finally {
     await host?.stop()

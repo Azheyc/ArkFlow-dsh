@@ -39,6 +39,10 @@ export function apply(ctx: ClientContext): void {
     if (!result.ok) {
       throw new Error(`pluginInventory.list failed: ${result.error.code}: ${result.error.message}`)
     }
+    if ((globalThis as { __DSH_FIXED_AGENT_PRESET__?: string }).__DSH_FIXED_AGENT_PRESET__ !== undefined) {
+      const { agentPresets: _, ...inventory } = result.value
+      return inventory
+    }
     return result.value
   }
   // Resolved per call over ui-agent-preset's dictionaries, so a language

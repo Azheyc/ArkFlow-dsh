@@ -3,5 +3,5 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write apps/novaflow-modes/README.md
 /arkflow-session-modes:
-  en: 5a2fa2ee9ec2e54b
-  zh: 19a9ae26c01fdfe3
+  en: 4d1954209803b1e0
+  zh: 063cba9b52c71974

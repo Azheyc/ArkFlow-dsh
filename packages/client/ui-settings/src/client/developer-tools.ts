@@ -7,13 +7,15 @@ import type { ConfigForm } from './config-form-types.ts'
 export class DeveloperToolsPreference {
   /** Accepted enablement, observable through renderer-bound hooks. */
   readonly enabled: ObservableSnapshot<boolean>
+  private readonly disabledByProduct =
+    (globalThis as { __DSH_CODE_WORK_VIEW_DISABLED__?: boolean }).__DSH_CODE_WORK_VIEW_DISABLED__ === true
 
   /**
    * @param scope - settings-owned namespace controller.
    */
   constructor(private readonly scope: ConfigForm<DeveloperToolsSettings>) {
     this.enabled = {
-      getSnapshot: () => scope.getSnapshot().value?.enabled ?? false,
+      getSnapshot: () => !this.disabledByProduct && (scope.getSnapshot().value?.enabled ?? false),
       subscribe: (listener) => {
         let previous = this.enabled.getSnapshot()
         return scope.subscribe(() => {
@@ -32,6 +34,6 @@ export class DeveloperToolsPreference {
    * @returns settlement after Host acceptance; rejects after a refused write recovers.
    */
   async setEnabled(enabled: boolean): Promise<void> {
-    if (!await this.scope.set('enabled', enabled)) throw new Error('Developer tools preference was not saved')
+    if (!await this.scope.set('enabled', !this.disabledByProduct && enabled)) throw new Error('Developer tools preference was not saved')
   }
 }

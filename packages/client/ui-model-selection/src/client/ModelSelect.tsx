@@ -37,7 +37,7 @@ import clsx from 'clsx'
 import type { ModelSelection } from '@deepseek-ai/dsh-api-remotes/client'
 import {
   IconCheckOutlineRegular, IconChevronDownOutlineRegular, IconChevronRightOutlineRegular, IconCloseFillRegular,
-  IconDataOutlineRegular, IconWarningOutlineRegular, Input, isMobileDevice, rankByName, StateDot, Tag, Toast,
+  IconDataOutlineRegular, IconRefreshOutlineRegular, IconWarningOutlineRegular, Input, isMobileDevice, rankByName, StateDot, Tag, Toast,
 } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { PropsLocale, PropsRenderSlots, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
 import type { ModelLabelOwner, ModelSelectInjected } from './slots.ts'
@@ -71,7 +71,7 @@ function effortName(id: string, name: string, resolveText: ModelSelectInjected['
 export function ModelSelect(
   { locked, available, directory, load, select, resolveText, t, renderSlot }:
   ModelSelectInjected & Pick<PropsRuntime<'conversation.input.model'>, 'locked'> & PropsLocale<'model'>
-    & Omit<PropsRenderSlots<'conversation.input.model.label' | 'conversation.input.model.options'>, 'SessionProvider'>,
+    & Omit<PropsRenderSlots<'conversation.input.model.label' | 'conversation.input.model.options' | 'conversation.input.model.actions'>, 'SessionProvider'>,
 ) {
   const state = useSyncExternalStore(
     fn => directory.subscribe(fn),
@@ -141,7 +141,7 @@ export function ModelSelect(
   const hasRoot = currentChoice !== undefined || autoChoice !== undefined
   const pane = requestedPane === 'initial' ? (hasRoot ? 'root' : 'model') : requestedPane
   const autoSelected = autoChoice !== undefined && autoChoice === currentChoice
-  const autoLabel = resolveText({ zh: '自动选择模型', en: 'Auto-select model' })
+  const autoLabel = resolveText({ zh: '自动模型路由', en: 'Auto-select model' })
   const reasoning = currentChoice?.model.reasoning
   const effectiveEffort = state.current?.reasoningEffort ?? reasoning?.defaultEffort
   const effortChoices = useMemo<readonly EffortChoice[]>(() => reasoning === undefined
@@ -172,7 +172,7 @@ export function ModelSelect(
   }
 
   useEffect(() => {
-    if (!open) return
+    if (!open || explainingAuto) return
     const closeOutside = (event: MouseEvent): void => {
       // The portaled card is outside the trigger subtree; check both.
       if (rootRef.current?.contains(event.target as Node) === true) return
@@ -181,7 +181,7 @@ export function ModelSelect(
     }
     document.addEventListener('mousedown', closeOutside)
     return () => { document.removeEventListener('mousedown', closeOutside) }
-  }, [open])
+  }, [open, explainingAuto])
 
   useLayoutEffect(() => {
     if (!showSearch) {
@@ -306,6 +306,18 @@ export function ModelSelect(
       }
       return
     }
+    const actionSelector = '[data-slot="conversation.input.model.actions"] button:not(:disabled)'
+    if (pane === 'model' && event.target instanceof HTMLButtonElement && event.target.matches(actionSelector)
+      && ['ArrowLeft', 'ArrowRight', 'Tab'].includes(event.key)) {
+      const buttons = Array.from(menuRef.current?.querySelectorAll<HTMLButtonElement>(actionSelector) ?? [])
+      const backwards = event.key === 'ArrowLeft' || (event.key === 'Tab' && event.shiftKey)
+      const next = buttons[buttons.indexOf(event.target) + (backwards ? -1 : 1)] ?? searchRef.current
+      if (next) { event.preventDefault(); next.focus(); return }
+    }
+    if (pane === 'model' && showSearch && event.target === searchRef.current && event.key === 'Tab' && event.shiftKey) {
+      const action = menuRef.current?.querySelector<HTMLButtonElement>(actionSelector)
+      if (action) { event.preventDefault(); action.focus(); return }
+    }
     if (pane === 'model' && showSearch && event.target instanceof HTMLInputElement
       && (event.key === 'Enter' || (event.key === 'Tab' && !event.shiftKey))) {
       if (event.key === 'Tab' && visibleModels.length === 0) return
@@ -355,6 +367,7 @@ export function ModelSelect(
   }
 
   const onBlur = (event: FocusEvent<HTMLDivElement>): void => {
+    if (explainingAuto) return
     if (event.relatedTarget instanceof Node && (
       rootRef.current?.contains(event.relatedTarget) === true
       || menuRef.current?.contains(event.relatedTarget) === true
@@ -423,9 +436,10 @@ export function ModelSelect(
     if (state.current && currentChoice) lastManual.current = { directory, selection: state.current }
     let skip = false
     try { skip = localStorage.getItem(autoNoticePreference) === '1' } catch { /* Storage may be unavailable. */ }
-    if (skip) { choose(autoChoice.selection); return }
+    if (skip) { submit(autoChoice.selection, true); return }
+    // The confirmation is a sibling portal. Keep the menu mounted and let
+    // the modal return focus to the trigger when it closes.
     triggerRef.current?.focus()
-    close()
     setExplainingAuto(true)
   }
 
@@ -435,14 +449,13 @@ export function ModelSelect(
     if (remember) {
       try { localStorage.setItem(autoNoticePreference, '1') } catch { /* The current selection still applies. */ }
     }
-    choose(autoChoice.selection)
+    submit(autoChoice.selection, true)
   }
 
   const waiting = currentChoice === undefined && state.status === 'loading'
   const modelLabel = waiting
     ? t('trigger.loading')
-    : currentChoice?.model.name
-      ?? t('trigger.fallback')
+    : autoSelected ? autoLabel : currentChoice?.model.name ?? t('trigger.fallback')
   const triggerLabel = effortLabel === undefined ? modelLabel : `${modelLabel} · ${effortLabel}`
   const triggerAria = waiting
     ? t('trigger.loading')
@@ -454,21 +467,24 @@ export function ModelSelect(
   const renderModelLabel = (
     provider: ModelLabelOwner['provider'], model: ModelLabelOwner['model'],
     placement: ModelLabelOwner['placement'], selected: boolean,
-  ) => (
-    <span data-provider-id={provider.id} data-model-id={model.id}>
-      {renderSlot('conversation.input.model.label', {
-        provider, model, placement, selected,
-      }, {
-        fallback: model.badge === undefined ? model.name : (
-          <span className={css.badgedName}>
-            {placement === 'trigger' ? <><Tag className={css.badge} tone={model.badge.tone}>{resolveText(model.badge.text)}</Tag>{' '}</> : null}
-            <span className={css.badgedNameText}>{model.name}</span>
-            {placement === 'trigger' ? null : <>{' '}<Tag className={css.badge} tone={model.badge.tone}>{resolveText(model.badge.text)}</Tag></>}
-          </span>
-        ),
-      })}
-    </span>
-  )
+  ) => {
+    const name = placement === 'trigger' ? modelLabel : model.name
+    return (
+      <span data-provider-id={provider.id} data-model-id={model.id}>
+        {renderSlot('conversation.input.model.label', {
+          provider, model, placement, selected,
+        }, {
+          fallback: model.badge === undefined ? name : (
+            <span className={css.badgedName}>
+              {placement === 'trigger' ? <><Tag className={css.badge} tone={model.badge.tone}>{resolveText(model.badge.text)}</Tag>{' '}</> : null}
+              <span className={css.badgedNameText}>{name}</span>
+              {placement === 'trigger' ? null : <>{' '}<Tag className={css.badge} tone={model.badge.tone}>{resolveText(model.badge.text)}</Tag></>}
+            </span>
+          ),
+        })}
+      </span>
+    )
+  }
   let itemIndex = 0
   let modelIndex = 0
   const itemRef = () => {
@@ -578,35 +594,49 @@ export function ModelSelect(
 
             {pane === 'model' && (
               <>
-                {showSearch && <div className={css.searchRow}>
-                  <Input
-                    ref={searchRef}
-                    className={clsx(css.search, query !== '' && css.searchWithQuery)}
-                    type="text"
-                    role="searchbox"
-                    aria-label={t('search.placeholder')}
-                    aria-controls={`${id}-models`}
-                    aria-activedescendant={activeModelIndex < 0 ? undefined : `${id}-model-${activeModelIndex}`}
-                    placeholder={t('search.placeholder')}
-                    value={query}
-                    readOnly={busy}
-                    onChange={(event) => { changeQuery(event.target.value) }}
-                  />
-                  {query !== '' && (
-                    <button
-                      type="button"
-                      className={css.searchClear}
-                      aria-label={t('search.clear')}
-                      disabled={busy}
-                      onClick={() => {
-                        changeQuery('')
-                        searchRef.current?.focus()
-                      }}
-                    >
-                      <IconCloseFillRegular />
-                    </button>
-                  )}
-                </div>}
+                <div className={css.pickerHeader}>
+                  {showSearch && <div className={css.searchRow}>
+                    <Input
+                      ref={searchRef}
+                      className={clsx(css.search, query !== '' && css.searchWithQuery)}
+                      type="text"
+                      role="searchbox"
+                      aria-label={t('search.placeholder')}
+                      aria-controls={`${id}-models`}
+                      aria-activedescendant={activeModelIndex < 0 ? undefined : `${id}-model-${activeModelIndex}`}
+                      placeholder={t('search.placeholder')}
+                      value={query}
+                      readOnly={busy}
+                      onChange={(event) => { changeQuery(event.target.value) }}
+                    />
+                    {query !== '' && (
+                      <button
+                        type="button"
+                        className={css.searchClear}
+                        aria-label={t('search.clear')}
+                        disabled={busy}
+                        onClick={() => {
+                          changeQuery('')
+                          searchRef.current?.focus()
+                        }}
+                      >
+                        <IconCloseFillRegular />
+                      </button>
+                    )}
+                  </div>}
+                  {renderSlot('conversation.input.model.actions', {
+                    dismiss: () => close(), reload,
+                    reportFailure: text => setToast({ seq: ++toastSeq.current, text }),
+                    renderAction: ({ label, icon, onClick, disabled, busy: refreshing }) => (
+                      <Tooltip portal side="top" label={label}>
+                        <button type="button" role="menuitem" aria-label={label} aria-busy={refreshing || undefined}
+                          disabled={disabled} onClick={onClick} className={clsx(css.pickerAction, icon === 'refresh' && css.refreshAction)}>
+                          {icon === 'refresh' ? <IconRefreshOutlineRegular size={16} aria-hidden="true" /> : icon}
+                        </button>
+                      </Tooltip>
+                    ),
+                  })}
+                </div>
                 {state.status === 'loading' && (
                   <div className={css.status}>{t('status.loading')}</div>
                 )}
@@ -731,11 +761,17 @@ export function ModelSelect(
       </div>
       {explainingAuto && autoChoice && <Modal open title={autoLabel} closeLabel={t('close')}
         onClose={() => setExplainingAuto(false)}
-        description={resolveText({ zh: '自动路由会为每条指令选择最适合的模型。模型选择和任务执行分别计费，额度消耗可能较高。', en: 'Auto routing selects the best-fit model for each task. Model selection and execution are billed separately and may use more credit.' })}
         footer={<>
           <Button variant="outline" disabled={locked || busy} onClick={() => confirmAuto(true)}>{resolveText({ zh: '以后都不再显示', en: 'Don’t show again' })}</Button>
           <Button variant="primary" disabled={locked || busy} data-modal-autofocus onClick={() => confirmAuto(false)}>{resolveText({ zh: '确认', en: 'Confirm' })}</Button>
-        </>} />}
+        </>}>
+        <dl className={css.autoNotice}>
+          <dt>{resolveText({ zh: '如何选择模型', en: 'How models are selected' })}</dt>
+          <dd>{resolveText({ zh: '每当你发送一条新指令，系统会根据任务类型和难度选择合适的模型，由它完成本次任务。', en: 'For each new instruction, the system selects a model based on the task type and complexity. That model carries out the task.' })}</dd>
+          <dt>{resolveText({ zh: '如何计费', en: 'How billing works' })}</dt>
+          <dd>{resolveText({ zh: '每条新指令会额外产生一次模型选择费用。任务执行费用按所选模型的实际用量另计，因此额度消耗可能较高。', en: 'Each new instruction incurs one additional model selection fee. Task execution is billed separately based on actual usage of the selected model, so you may use more credit.' })}</dd>
+        </dl>
+      </Modal>}
     </>
   )
 }

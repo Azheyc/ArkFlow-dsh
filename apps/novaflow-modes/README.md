@@ -4,7 +4,11 @@ English | [中文](README.zh.md)
 
 The Host adds the ArkFlow client identity to the shared system prompt in every shipped mode. DeepSeek Harness remains the framework name, and skills, commands and paths retain their upstream names.
 
-The new-session picker and Agent presets settings hide Creator (`cordis`), OPS (PTC) (`ops-ptc`), and PTC (`ptc`). The settings page omits the Creator entry as well. The Host keeps these presets registered for existing sessions and plugin workflows.
+New sessions use Standard. ArkFlow hides the Agent preset picker, session header label, Settings page, and plugin creation entry. Existing sessions use their recorded presets.
+
+ArkFlow disables the coding view and omits its switch, Session Log upload and the update channel selector from General settings. The update check remains available there.
+
+ArkFlow defaults to **Final answer only** when work details collapse. A saved reply-display preference takes precedence.
 
 The Host registers the skills in `skills/` as a global bundled filesystem source. Story writing, asset extraction, character boards, scene references and S10 cinematic storyboarding are available to every preset with skill loading. The bundled skills keep their names and supporting files.
 

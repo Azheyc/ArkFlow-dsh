@@ -70,18 +70,30 @@ window.__ModuleLoader__.load({
     "cleanupFailed": "Local ArkFlow cleanup did not finish. Sign in again to rebuild your model configuration.",
     "cleanupAndRevokeFailed": "Local ArkFlow cleanup and remote device revocation did not finish. Sign in again to rebuild your model configuration. Revoke the old device in ArkFlow Security and access.",
     "modelThinkingHelp": "In each model’s Advanced settings, configure the reasoning levels it supports. Then choose the reasoning depth for the current conversation in its model picker.",
-    "modelConnectionHelp": "Claude models use Anthropic Messages; other models use OpenAI Responses. Keep the local connection address supplied by the plugin. Manage sign-in and refresh in Account and balance; no API key copying is needed.",
+    "modelConnectionHelp": "Claude models use Anthropic Messages; other models use OpenAI Responses. Keep the local connection address supplied by the plugin. Sign in on the account page and refresh the configuration in Models; no API key copying is needed.",
     "modelFooterTitle": "ArkFlow connection",
     "modelFooterHelp": "Signing in to ArkFlow saves native provider configuration here. Use the editors above to fetch, add, or edit models. Signing out keeps this configuration, but model requests require you to sign in again.",
     "mediaTitle": "ArkFlow Image",
     "imageModel": "Image generation model",
-    "imageResolutionHint": "For best results, use 1K resolution.",
     "videoModel": "Video generation model",
     "chooseMedia": "Choose a model",
     "noMedia": "No models available for this account",
     "mediaSignin": "Sign in to ArkFlow to choose generation models.",
     "mediaUnavailable": "Selected model unavailable. Choose another model.",
-    "mediaHelp": "The built-in ArkFlow Image MCP uses the models and groups selected here."
+    "mediaHelp": "The built-in ArkFlow Image MCP uses the models and groups selected here.",
+    "personalAccount": "Personal account",
+    "enterpriseAccount": "Enterprise account",
+    "enterpriseManagement": "Enterprise account management",
+    "membersTitle": "Members and access",
+    "membersDetail": "Organize members by department and assign model groups.",
+    "budgetsTitle": "Budgets and usage",
+    "budgetsDetail": "Pay from a shared wallet, set daily and monthly member limits, and review usage.",
+    "skillsTitle": "Team skills",
+    "skillsDetail": "Publish shared skills for members to install on demand or sync automatically.",
+    "enterpriseApply": "Apply for an enterprise account",
+    "refreshingModels": "Refreshing…",
+    "lastModelRefresh": "Last refreshed: ",
+    "justNow": "just now"
   },
   "zh": {
     "nav": "账户与余额",
@@ -148,18 +160,30 @@ window.__ModuleLoader__.load({
     "cleanupFailed": "ArkFlow 本机清理未完成。请重新登录以重建模型配置。",
     "cleanupAndRevokeFailed": "ArkFlow 本机清理和远端设备撤销未完成。请重新登录以重建模型配置，并在 ArkFlow「安全与访问」撤销旧设备。",
     "modelThinkingHelp": "在每个模型的「高级」设置中配置它支持的思考档位，再在对话的模型选择器中选择本次使用的思考深度。",
-    "modelConnectionHelp": "Claude 系列使用 Anthropic Messages，其他模型使用 OpenAI Responses。请保留插件填入的本机连接地址；登录与刷新在「账户与余额」管理，无需复制 API Key。",
+    "modelConnectionHelp": "Claude 系列使用 Anthropic Messages，其他模型使用 OpenAI Responses。请保留插件填入的本机连接地址；可在「账户与余额」登录，在「模型」页刷新配置，无需复制 API Key。",
     "modelFooterTitle": "ArkFlow 连接",
     "modelFooterHelp": "ArkFlow 登录后会在此保存原生提供商配置。可直接使用上方编辑器获取、新增或编辑模型；退出登录会保留这些配置，但需重新登录后才能调用。",
     "mediaTitle": "ArkFlow Image",
     "imageModel": "图片生成模型",
-    "imageResolutionHint": "建议优先1k分辨率，效果最好。",
     "videoModel": "视频生成模型",
     "chooseMedia": "选择模型",
     "noMedia": "当前账户暂无可用模型",
     "mediaSignin": "登录 ArkFlow 后可选择生成模型。",
     "mediaUnavailable": "已选模型暂不可用，请重新选择",
-    "mediaHelp": "内置 ArkFlow Image MCP 使用此处选择的模型和分组。"
+    "mediaHelp": "内置 ArkFlow Image MCP 使用此处选择的模型和分组。",
+    "personalAccount": "个人账户",
+    "enterpriseAccount": "企业账户",
+    "enterpriseManagement": "企业账户管理",
+    "membersTitle": "成员与权限",
+    "membersDetail": "按部门管理成员，分配可使用的模型分组。",
+    "budgetsTitle": "额度与用量",
+    "budgetsDetail": "统一账户结算，设置成员日限额和月限额，查看用量明细。",
+    "skillsTitle": "团队技能",
+    "skillsDetail": "发布共享技能，供成员按需安装或自动同步。",
+    "enterpriseApply": "申请企业账户",
+    "refreshingModels": "正在刷新…",
+    "lastModelRefresh": "上次刷新：",
+    "justNow": "刚刚"
   }
 };
     const platform = 'https://www.ycnovaflow.vip';
@@ -187,21 +211,58 @@ window.__ModuleLoader__.load({
       .nf-account-summary h3 {font-size:18px;line-height:26px;overflow-wrap:anywhere;min-width:0}
       .nf-wallet {display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;min-width:0}
       .nf-balance-amount {font-size:24px;line-height:32px;font-weight:500;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-      .nf-account-page > .nf-card {padding:0;gap:0;overflow:hidden;border-radius:16px}
-      .nf-account-page > .nf-card > .nf-account-summary {display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:20px}
-      .nf-account-page .nf-wallet {justify-content:space-between;padding:16px;border-radius:10px;background:var(--dsw-alias-bg-layer-2)}
+      .nf-account-page {container-type:inline-size;gap:14px;padding-block:4px 12px}
+      .nf-account-page h2 {font-size:21px;line-height:1.35;letter-spacing:-.025em}
+      .nf-account-page > .nf-card,.nf-enterprise {padding:0;gap:0;border:1px solid var(--dsw-alias-border-l1);border-radius:18px;background:var(--dsw-alias-bg-layer-1);overflow:hidden}
+      .nf-account-page .nf-account-summary {display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:18px}
+      .nf-identity {display:flex;align-items:center;gap:10px;min-width:0}
+      .nf-identity .nf-initial {display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:12px;background:color-mix(in srgb,var(--dsw-alias-state-business-primary) 12%,var(--dsw-alias-bg-layer-1));font-size:17px;font-weight:600}
+      .nf-identity h3 {font-size:16px;line-height:1.4}
+      .nf-identity small {color:var(--dsw-alias-label-secondary);font-size:12px}
+      .nf-account-page .nf-wallet {position:relative;isolation:isolate;overflow:hidden;justify-content:space-between;gap:16px;padding:22px;border-radius:13px;color:#fff;background:linear-gradient(112deg,#191e30 15%,#293450 72%,#344561)}
+      .nf-account-page .nf-wallet::before {content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-radial-gradient(ellipse at 105% 160%,transparent 0 17px,rgba(163,193,234,.13) 18px,transparent 19px 33px);mask-image:linear-gradient(110deg,transparent 25%,black)}
+      .nf-account-page .nf-wallet .nf-muted {color:#d4dfef}
       .nf-account-page .nf-wallet > div {min-width:0;max-width:100%}
-      .nf-account-page .nf-balance-amount {margin-top:4px;font-size:30px;line-height:1.2}
-      .nf-account-page > .nf-card > .nf-actions {padding:12px 20px;border-top:1px solid var(--dsw-alias-border-l1)}
-      .nf-account-page > .nf-card > [role] {margin:0 20px 16px}
+      .nf-account-page .nf-balance-amount {margin-top:3px;font-size:clamp(27px,6cqi,38px);font-weight:600;letter-spacing:-.035em;line-height:1.2}
+      .nf-account-page .nf-button,.nf-enterprise-link {transition:background-color 180ms ease,transform 180ms ease,box-shadow 180ms ease}
+      .nf-account-page .nf-button {min-height:32px;border-radius:9px}
+      .nf-account-page .nf-wallet .nf-button {color:white;background:#ffffff12;border-color:#ffffff40}
+      .nf-account-page .nf-wallet .nf-top-up {background:#f4f7ff;color:#172136;border-color:transparent;font-weight:600}
+      .nf-account-page > .nf-card > .nf-actions {padding:12px 18px;border-top:1px solid var(--dsw-alias-border-l1)}
+      .nf-account-page > .nf-card > [role] {margin:0 18px 16px}
       .nf-account-page > .nf-card > .nf-actions .nf-signout {margin-inline-start:auto}
-      .nf-account-page .nf-button:hover {background:var(--dsw-alias-bg-layer-2);text-decoration:none}
-      .nf-account-page .nf-button.nf-top-up {padding-inline:17px;background:var(--dsw-alias-button-primary-fill);color:var(--dsw-alias-bg-layer-1);font-weight:500}
-      .nf-account-page .nf-button.nf-top-up:hover {background:var(--dsw-alias-button-primary-hover)}
-      .nf-picker {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
-      .nf-picker select {max-width:100%;min-width:min(200px,100%)}
-      .nf-picker-field {display:flex;flex-direction:column;gap:4px}
-      .nf-picker-hint {font-size:12px;line-height:18px}
+      .nf-enterprise {padding:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--dsw-alias-state-business-primary) 5%,var(--dsw-alias-bg-layer-1)),var(--dsw-alias-bg-layer-1) 70%)}
+      .nf-enterprise-head {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+      .nf-enterprise-head h3 {font-size:16px;font-weight:600}
+      .nf-enterprise-link {display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid color-mix(in srgb,var(--dsw-alias-state-business-primary) 24%,transparent);border-radius:8px;background:color-mix(in srgb,var(--dsw-alias-state-business-primary) 9%,var(--dsw-alias-bg-layer-1));color:var(--dsw-alias-label-primary);font-weight:550;text-decoration:none}
+      .nf-enterprise-link:focus-visible,.nf-wallet .nf-button:focus-visible {outline:2px solid currentColor;outline-offset:2px}
+      .nf-benefits {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:16px 0 0;padding:14px 0 0;border-top:1px solid var(--dsw-alias-border-l1)}
+      .nf-benefits dt {font-weight:600}
+      .nf-benefits dd {margin:4px 0 0;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.6}
+      @container (max-width:460px) { .nf-benefits {grid-template-columns:1fr;gap:12px} .nf-account-page .nf-wallet {padding:16px} }
+      @media (hover:hover) and (pointer:fine) { .nf-account-page .nf-button:hover:not(:disabled),.nf-enterprise-link:hover {text-decoration:none;transform:translateY(-1px);box-shadow:0 2px 7px #14244022} }
+      @keyframes nf-account-enter {from {opacity:0;transform:translateY(6px)} to {opacity:1;transform:none}}
+      @media (prefers-reduced-motion:no-preference) { .nf-account-page > .nf-card {animation:nf-account-enter 260ms ease-out backwards} .nf-enterprise {animation:nf-account-enter 320ms 45ms ease-out backwards} }
+      @media (prefers-reduced-motion:reduce) { .nf-account-page .nf-button,.nf-enterprise-link {transition:none;transform:none!important} }
+      .nf-model-settings {container-type:inline-size;gap:10px}
+      .nf-model-toolbar {display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px 12px}
+      .nf-model-toolbar time {font-size:12px;font-variant-numeric:tabular-nums}
+      .nf-model-toolbar .nf-button {gap:6px;font-weight:550;color:var(--dsw-alias-state-business-primary);border-color:color-mix(in srgb,currentColor 18%,transparent);background:color-mix(in srgb,var(--dsw-alias-state-business-primary) 7%,var(--dsw-alias-bg-layer-1))}
+      .nf-model-toolbar .nf-button:hover:enabled {text-decoration:none;background:color-mix(in srgb,var(--dsw-alias-state-business-primary) 13%,var(--dsw-alias-bg-layer-1))}
+      .nf-media-card {border:1px solid var(--dsw-alias-border-l1);border-radius:14px;background:var(--dsw-alias-bg-layer-1)}
+      .nf-media-head {display:flex;align-items:center;gap:12px;padding:16px;border-radius:inherit;border-end-start-radius:0;border-end-end-radius:0;background:linear-gradient(110deg,color-mix(in srgb,var(--dsw-alias-state-business-primary) 7%,transparent),transparent 78%)}
+      .nf-media-mark {display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:10px;background:color-mix(in srgb,var(--dsw-alias-state-business-primary) 11%,var(--dsw-alias-bg-layer-1));color:var(--dsw-alias-state-business-primary)}
+      .nf-media-head h3 {font-size:15px;font-weight:600;line-height:22px}
+      .nf-media-head p {margin:2px 0 0;font-size:12px;line-height:18px}
+      .nf-media-fields {padding:2px 16px;border-top:1px solid var(--dsw-alias-border-l1)}
+      .nf-picker {display:grid;grid-template-columns:minmax(7em,1fr) minmax(0,2fr);align-items:center;gap:8px 16px;padding:11px 0;font-weight:500}
+      .nf-picker + .nf-picker {border-top:1px solid var(--dsw-alias-border-l1)}
+      .nf-picker select {width:100%;min-width:0;min-height:34px;text-overflow:ellipsis;font-weight:400;background:var(--dsw-alias-bg-layer-2)}
+      .nf-picker select:hover {text-decoration:none}
+      .nf-media-card > p {padding:10px 16px}
+      @container (max-width:400px) { .nf-picker {grid-template-columns:minmax(0,1fr);gap:4px} }
+      @media (prefers-reduced-motion:no-preference) { .nf-model-toolbar [aria-busy=true] svg {animation:nf-model-sync 1s linear infinite} }
+      @keyframes nf-model-sync {to {transform:rotate(360deg)}}
     `;
     return {
       inject: ['slots', 'locale'],
@@ -285,6 +346,7 @@ window.__ModuleLoader__.load({
                 const url = safeAuthorization(state);
                 if (url) window.open(url, '_blank', 'noopener,noreferrer');
               }
+              return state;
             } catch (error) {
               if (action === 'refresh_balance') {
                 publish({ state: { ...snapshot.state, balance: {
@@ -295,7 +357,7 @@ window.__ModuleLoader__.load({
             }
           })();
           actionPromise = work;
-          try { await work; } finally {
+          try { return await work; } finally {
             if (actionPromise === work) actionPromise = undefined;
             publish({ busy: null });
           }
@@ -343,6 +405,15 @@ window.__ModuleLoader__.load({
               button(t(fetching ? 'balanceRefreshing' : 'balanceRefresh'), () => { void act('refresh_balance'); }, !!busy || fetching))
           );
         }
+        function EnterpriseOffer({ t }) {
+          return h('section', {className:'nf-enterprise', 'aria-label':t('enterpriseManagement')},
+            h('div', {className:'nf-enterprise-head'}, h('h3', null, t('enterpriseManagement')),
+              h('a', {className:'nf-enterprise-link', href:`${platform}/support?template=enterprise`, target:'_blank', rel:'noopener noreferrer'},
+                t('enterpriseApply'), h('span', {'aria-hidden':true}, '↗'))),
+            h('dl', {className:'nf-benefits'}, ['members','budgets','skills'].map(key =>
+              h('div', {key}, h('dt', null, t(key+'Title')), h('dd', null, t(key+'Detail')))))
+          );
+        }
         function Account({ compact = false } = {}) {
           const { state, loaded, busy, error, t } = useView();
           const [confirmSignout, setConfirmSignout] = React.useState(false);
@@ -354,12 +425,17 @@ window.__ModuleLoader__.load({
           const authorization = waiting ? safeAuthorization(state) : null;
           const phase = state?.attempt?.phase;
           const terminal = !state?.connected && ['cancelled', 'canceled', 'expired', 'failed'].includes(phase);
+          const role = state?.account?.role;
+          const accountType = role === 'personal' ? 'personalAccount' : role?.startsWith('enterprise:') ? 'enterpriseAccount' : null;
+          const name = state?.connected ? state.account?.displayName || t('accountFallback') : waiting ? t('pending') : t('signedout');
           return h('section', { className: compact ? 'nf-account' : 'nf-account nf-account-page', 'aria-busy': !!busy, 'aria-label': t('title') },
             h('style', null, css),
             !compact && h('h2', null, t('title')),
             !loaded ? h('p', { role: 'status' }, t('loading')) : h('div', { className: 'nf-card' },
               h('div', {className:'nf-account-summary'},
-                h('h3', null, state?.connected ? state.account?.displayName || t('accountFallback') : waiting ? t('pending') : t('signedout')),
+                state?.connected && !compact ? h('div', {className:'nf-identity'},
+                  h('span', {className:'nf-initial', 'aria-hidden':true}, Array.from(name.trim())[0]),
+                  h('div', null, h('h3', null, name), accountType && h('small', null, t(accountType)))) : h('h3', null, name),
                 state?.connected && !compact && h(AvailableBalance, {balance:state.balance,busy,t})),
               waiting && h('div', { role: 'status' }, h('p', null, t('pendingHelp')), h('p', { className: 'nf-muted' }, t('popupHelp'))),
               recovery && !waiting && h('p', { role: 'status' }, t(credentialRejected ? 'reconnectHelp' : 'syncRetryHelp')),
@@ -368,7 +444,7 @@ window.__ModuleLoader__.load({
                 !canSignout && !waiting && button(busy ? t('working') : t('signin'), () => { void act('start'); }, !!busy, true),
                 authorization && external(t('openAuthorization'), authorization),
                 waiting && button(t('cancel'), () => { void act('cancel'); }, !!busy),
-                canSignout && !waiting && !credentialRejected && button(busy ? t('working') : t('refresh'), () => { void act('refresh_models'); }, !!busy),
+                compact && canSignout && !waiting && !credentialRejected && button(busy ? t('working') : t('refresh'), () => { void act('refresh_models'); }, !!busy),
                 external(t('platform')),
                 canSignout && !confirmSignout && h('span', {className:'nf-signout'}, button(t('signout'), () => setConfirmSignout(true), !!busy))
               ),
@@ -380,12 +456,44 @@ window.__ModuleLoader__.load({
                 )
               )
             ),
+            !compact && state?.connected && role === 'personal' && h(EnterpriseOffer, {t}),
             (error || state?.error) && h('div', { className: 'nf-notice', role: 'alert' },
               h('p', null, errorText(t, error || state.error)),
               !credentialRejected && button(t('retry'), () => { if (canSignout && !waiting) void act('refresh'); else void readState(); }, !!busy)
             ),
             state?.warning && h('p', { className: 'nf-notice', role: 'status' }, t(({ REVOKE_FAILED: 'revokeFailed', MODEL_CLEANUP_FAILED: 'cleanupFailed', CLEANUP_AND_REVOKE_FAILED: 'cleanupAndRevokeFailed' })[state.warning] || 'warning'))
           );
+        }
+        function LastModelRefresh({ at, t }) {
+          const [, setTick] = React.useState(0);
+          const elapsed = Math.max(0, Date.now() - at);
+          const unitMs = elapsed >= 86400000 ? 86400000 : elapsed >= 3600000 ? 3600000 : 60000;
+          const count = Math.floor(elapsed / unitMs);
+          React.useEffect(() => {
+            const timer = setTimeout(() => setTick(tick => tick + 1), Math.max(1, at + (count + 1) * unitMs - Date.now()));
+            return () => clearTimeout(timer);
+          }, [at, unitMs, count]);
+          const unit = unitMs === 86400000 ? 'day' : unitMs === 3600000 ? 'hour' : 'minute';
+          const relative = count === 0 ? t('justNow') : new Intl.RelativeTimeFormat(t('balanceDateLocale')).format(-count, unit);
+          return h('time', {className:'nf-muted', dateTime:new Date(at).toISOString()}, t('lastModelRefresh') + relative);
+        }
+        function RefreshModelConfig({ renderAction, reload, reportFailure }) {
+          const { state, busy, t } = useView();
+          const refreshing = busy === 'refresh_models';
+          const disabled = !!busy || !(state?.connected || state?.hasCredential);
+          async function refresh() {
+            const result = await act('refresh_models');
+            if (result) {
+              if (reload) reload();
+            } else if (snapshot.error && reportFailure) reportFailure(errorText(t, snapshot.error));
+          }
+          if (renderAction) return renderAction({ label:t('refresh'), icon:'refresh', disabled, busy:refreshing, onClick:refresh });
+          return h('div', {className:'nf-model-toolbar'},
+            state?.connected && Number.isFinite(state.modelsRefreshedAt) && h(LastModelRefresh, {at:state.modelsRefreshedAt, t}),
+            h('button', {type:'button', className:'nf-button', disabled, 'aria-busy':refreshing, onClick:refresh},
+              h('svg', {width:14,height:14,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.8,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},
+                h('path', {d:'M20 7v5h-5 M4 17v-5h5 M5.6 8a7 7 0 0 1 11.6-2L20 9 M4 15l2.8 3A7 7 0 0 0 18.4 16'})),
+              t(refreshing ? 'refreshingModels' : 'refresh')));
         }
         function Launcher({ wide, openSettings }) {
           const { state, t } = useView();
@@ -400,15 +508,13 @@ window.__ModuleLoader__.load({
         function SignIn() { return h(Account, { compact: true }); }
         function MediaModelSettings() {
           const { state, busy, loaded, error, t } = useView();
-          const imageHintId = React.useId();
-          function picker(kind, title, descriptionId) {
+          function picker(kind, title) {
             const rows = (state.mediaModels || []).filter(row => row.kind === kind);
             const key = row => JSON.stringify([row.group, row.id]);
             const selected = state.media?.selected?.[kind];
             const available = selected && rows.some(row => key(row) === key(selected));
             return h('label', {className:'nf-picker'}, h('span', null, t(title)),
               h('select', {className:'nf-button', value:available ? key(selected) : '',
-                'aria-describedby': descriptionId,
                 disabled:!!busy || !state.media?.owner || !rows.length,
                 onChange:event => {
                   const row = rows.find(item => key(item) === event.target.value);
@@ -416,19 +522,25 @@ window.__ModuleLoader__.load({
                 }}, h('option', {value:'',disabled:true}, t(selected && !available ? 'mediaUnavailable' : rows.length ? 'chooseMedia' : 'noMedia')),
                 rows.map(row => h('option', {key:key(row),value:key(row), title:row.description || undefined}, `${row.id} · ${row.groupName || row.group}${row.priceMultiplier == null ? '' : ` · ${row.priceMultiplier.toFixed(2)}×`}`))));
           }
-          return h('section', {className:'nf-account', 'aria-label':t('mediaTitle')}, h('style', null, css),
-            h('div', {className:'nf-card'}, h('h3', null, t('mediaTitle')),
+          return h('section', {className:'nf-account nf-model-settings', 'aria-label':t('mediaTitle')}, h('style', null, css),
+            h(RefreshModelConfig, {}),
+            h('div', {className:'nf-media-card'},
+              h('header', {className:'nf-media-head'},
+                h('span', {className:'nf-media-mark', 'aria-hidden':true},
+                  h('svg', {width:21,height:21,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.7,strokeLinejoin:'round'},
+                    h('rect', {x:3,y:4,width:18,height:16,rx:3}), h('circle', {cx:8,cy:9,r:1.4}), h('path', {d:'m4 18 5-5 3 3 4-6 5 7'}))),
+                h('div', null, h('h3', null, t('mediaTitle')), loaded && state?.connected && h('p', {className:'nf-muted'}, t('mediaHelp')))),
               !loaded ? h('p', {role:'status'}, t('loading')) : !state?.connected ? h('p', null, t('mediaSignin')) :
-              h(React.Fragment, null, h('p', {className:'nf-muted'}, t('mediaHelp')),
-                h('div', {className:'nf-picker-field'}, picker('image','imageModel',imageHintId),
-                  h('p', {id:imageHintId,className:'nf-muted nf-picker-hint'}, t('imageResolutionHint'))),
-                picker('video','videoModel')),
+              h('div', {className:'nf-media-fields'}, picker('image','imageModel'), picker('video','videoModel')),
               error && h('p', {role:'alert'}, errorText(t,error))));
         }
         ctx.slots.inject('settings.section', () => ctx.slots.register({
           name: 'settings.section', id: 'account', order: -10, priority: 100, label: () => translate('nav'),
         }, Account));
         ctx.slots.inject('settings.launcher', () => ctx.slots.register({ name: 'settings.launcher', priority: 100 }, Launcher));
+        ctx.slots.inject('conversation.input.model.actions', () => ctx.slots.register({
+          name: 'conversation.input.model.actions', id: 'arkflow-refresh-model-config', order: 10,
+        }, RefreshModelConfig));
         ctx.slots.inject('settings.models.sign-in', () => ctx.slots.register({ name: 'settings.models.sign-in', priority: 100 }, SignIn));
         ctx.slots.inject('settings.models.header', () => ctx.slots.register({
           name: 'settings.models.header', id: 'novaflow-media-models', order: 20,

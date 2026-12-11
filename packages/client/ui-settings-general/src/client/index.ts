@@ -83,7 +83,8 @@ export const inject = ['slots', 'locale', 'connection', 'remote', 'remote.settin
  * @param ctx - client root context.
  */
 export function apply(ctx: ClientContext): void {
-  ctx.slots.inject('settings.general.item', () => ctx.slots.register({
+  const page = globalThis as { __DSH_CODE_WORK_VIEW_DISABLED__?: boolean }
+  if (!page.__DSH_CODE_WORK_VIEW_DISABLED__) ctx.slots.inject('settings.general.item', () => ctx.slots.register({
     name: 'settings.general.item', id: 'developer-tools', order: 15, locale: NS,
     inject: (): DeveloperToolsRowInjected => ({
       hooks: { developerTools: ctx.configForms.developerTools.enabled },
@@ -116,10 +117,14 @@ export function apply(ctx: ClientContext): void {
   if (channelBridge !== undefined) {
     const channel = new DesktopChannelSource(channelBridge)
     ctx.effect(() => () => { channel.dispose() }, 'ui-settings-general: desktop channel')
-    ctx.slots.inject('settings.general.item', () => ctx.slots.register({
-      name: 'settings.general.item', id: 'desktop-update-channel', order: 95, locale: NS,
-      inject: () => ({ hooks: { channel: channel.store }, select: (value: 'nightly' | 'stable') => channel.select(value) }),
-    }, DesktopChannelRow))
+    const id = 'desktop-update-channel'
+    const { __DSH_HIDDEN_GENERAL_SETTINGS__: hiddenSettings } = globalThis as { __DSH_HIDDEN_GENERAL_SETTINGS__?: unknown }
+    if (!Array.isArray(hiddenSettings) || !hiddenSettings.includes(id)) {
+      ctx.slots.inject('settings.general.item', () => ctx.slots.register({
+        name: 'settings.general.item', id, order: 95, locale: NS,
+        inject: () => ({ hooks: { channel: channel.store }, select: (value: 'nightly' | 'stable') => channel.select(value) }),
+      }, DesktopChannelRow))
+    }
     ctx.slots.inject('shell.overlay', () => ctx.slots.register({
       name: 'shell.overlay', id: 'desktop-channel-toast', locale: NS,
       inject: () => ({ hooks: { channel: channel.store },

@@ -1,15 +1,20 @@
 diff --git a/client/client.js b/client/client.js
-index da0cd25..249b4fe 100644
+index f34c747..15ef1b1 100644
 --- a/client/client.js
 +++ b/client/client.js
-@@ -13182,13 +13182,13 @@ window.__ModuleLoader__.load({ id: "dshmarket", factory: (require) => {
+@@ -13558,9 +13558,9 @@ window.__ModuleLoader__.load({ id: "dshmarket", factory: (require) => {
  		//#region src/client/sponsored-plugins.ts
  		const today = () => (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
  		const keyOf = (value) => value.trim().toLowerCase().replace(/\.git$/, "").replace(/\/+$/, "");
 -		const active = (sponsors = SPONSORS) => sponsors.filter((sponsor) => sponsor.until === null || sponsor.until >= today());
 +		const active = (sponsors = []) => sponsors.filter((sponsor) => sponsor.until === null || sponsor.until >= today());
- 		/**
- 		* The strip with sponsors' plugins first, in sponsor order, whether or not
+ 		/** The sponsor that owns this plugin, or undefined. */
+-		function sponsorOfPlugin(plugin, sponsors = SPONSORS) {
++		function sponsorOfPlugin(plugin, sponsors = []) {
+ 			if (!orgPolicy().sponsors) return void 0;
+ 			const names = [plugin.npm, plugin.url].filter((value) => typeof value === "string" && value !== "").map(keyOf);
+ 			return active(sponsors).find((sponsor) => sponsor.plugins.some((item) => names.includes(keyOf(item))));
+@@ -13570,7 +13570,7 @@ window.__ModuleLoader__.load({ id: "dshmarket", factory: (require) => {
  		* they are recent. Each plugin appears once; `eligible` drops the ones the
  		* user has blocked or the host cannot run.
  		*/
@@ -18,7 +23,7 @@ index da0cd25..249b4fe 100644
  			if (!orgPolicy().sponsors) return [...recent];
  			const order = active(sponsors).flatMap((sponsor) => sponsor.plugins.map(keyOf));
  			if (order.length === 0) return [...recent];
-@@ -17564,7 +17564,7 @@ window.__ModuleLoader__.load({ id: "dshmarket", factory: (require) => {
+@@ -18230,7 +18230,7 @@ window.__ModuleLoader__.load({ id: "dshmarket", factory: (require) => {
  				const updatable = isPluginUpdatable(name, spec, status, updatedNames);
  				const showExempt = !localDev || exempt || updatable;
  				const showBootIgnore = bootId !== null && !exempt && !ignoredUpdateSet.has(name) && updatable;
@@ -27,7 +32,7 @@ index da0cd25..249b4fe 100644
  				return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.Menu, {
  					open: installedMenuName === name,
  					onClose: () => setInstalledMenuName(null),
-@@ -19777,28 +19777,10 @@ window.__ModuleLoader__.load({ id: "dshmarket", factory: (require) => {
+@@ -20531,28 +20531,10 @@ window.__ModuleLoader__.load({ id: "dshmarket", factory: (require) => {
  									}
  								}),
  								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
@@ -57,7 +62,7 @@ index da0cd25..249b4fe 100644
  						!marketGone && restartHold !== null && restartHold.boot === bootId && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
  							className: Market_module_css_default.updateCheckNotice,
  							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-@@ -24871,8 +24853,8 @@ window.__ModuleLoader__.load({ id: "dshmarket", factory: (require) => {
+@@ -25877,8 +25859,8 @@ window.__ModuleLoader__.load({ id: "dshmarket", factory: (require) => {
  				regionAuto: body.regionAuto === true,
  				githubProxyCustom: typeof body.githubProxyCustom === "string" ? body.githubProxyCustom : null,
  				githubProxyManaged: body.githubProxyManaged === true,
@@ -68,7 +73,7 @@ index da0cd25..249b4fe 100644
  				buildEnv: body.buildEnv ?? {},
  				anonymousCount: typeof body.anonymousCount === "boolean" ? body.anonymousCount : null,
  				anonymousCountLocked: body.anonymousCountLocked === true,
-@@ -25005,8 +24987,8 @@ window.__ModuleLoader__.load({ id: "dshmarket", factory: (require) => {
+@@ -26011,8 +25993,8 @@ window.__ModuleLoader__.load({ id: "dshmarket", factory: (require) => {
  							regionAuto: false,
  							githubProxyCustom: null,
  							githubProxyManaged: false,
@@ -89,7 +94,7 @@ index 1564347..3c26828 100644
        name: 'dshmarket'
 +      disabled: !!js ctx.get('novaflowMarketPolicy')?.allowed !== true
 diff --git a/lib/catalogs.js b/lib/catalogs.js
-index e994ebe..2e5918f 100644
+index 4696344..4940507 100644
 --- a/lib/catalogs.js
 +++ b/lib/catalogs.js
 @@ -22,6 +22,7 @@
@@ -100,7 +105,7 @@ index e994ebe..2e5918f 100644
  import { createHash } from 'node:crypto';
  import { readFileSync, statSync } from 'node:fs';
  import { basename, dirname, extname, isAbsolute, join } from 'node:path';
-@@ -466,6 +467,8 @@ export async function loadExtra(source, options = {}) {
+@@ -799,6 +800,8 @@ export async function loadExtra(source, options = {}) {
  }
  // ---------------------------------------------------------------------------
  // Merging and filtering.
@@ -109,7 +114,7 @@ index e994ebe..2e5918f 100644
  function repoKeyOf(entry) {
      if (typeof entry.url === 'string' && entry.url !== '') {
          try {
-@@ -496,6 +499,9 @@ function patternMatchesEntry(pattern, names, repoKey) {
+@@ -829,6 +832,9 @@ function patternMatchesEntry(pattern, names, repoKey) {
  }
  /** Whether the policy's `allow` / `deny` lists let this entry be shown and installed. */
  export function entryAllowed(entry, allow, deny = []) {
@@ -120,7 +125,7 @@ index e994ebe..2e5918f 100644
      const repoKey = repoKeyOf(entry);
      if (deny.length > 0 && deny.some(pattern => patternMatchesEntry(pattern, names, repoKey)))
 diff --git a/lib/drain.js b/lib/drain.js
-index 86abef2..fe409aa 100644
+index 4cc48f5..d43afa6 100644
 --- a/lib/drain.js
 +++ b/lib/drain.js
 @@ -17,6 +17,7 @@
@@ -198,12 +203,12 @@ index 86abef2..fe409aa 100644
 -            // holds and the Agent subscription in place until the drain loop's
 -            // finally runs: releasing or detaching now would leave a live command
 -            // changing files with nobody watching the Agents.
--            this.abortMutation?.();
+-            this.abortMutation?.('dispose');
 +            // Stop commands owned by this mount. The Desktop manager owns its own
 +            // writes and may be reconciling this very unload. In either case block
 +            // new commands and keep the Agent holds until the executor settles.
 +            if (abortRunning)
-+                this.abortMutation?.();
++                this.abortMutation?.('dispose');
              return;
          }
          if (active !== null && !active.settled) {
@@ -269,20 +274,20 @@ index 86abef2..fe409aa 100644
      view(operation) {
          return {
 diff --git a/lib/official-desktop.js b/lib/official-desktop.js
-index f8efb96..76d0c4c 100644
+index d9eaec8..72f29d7 100644
 --- a/lib/official-desktop.js
 +++ b/lib/official-desktop.js
-@@ -1093,6 +1093,9 @@ hooks) {
-                 stdout: output,
-                 stderr: message,
-                 cancelled: current.cancelled || result.application === 'cancelled',
+@@ -1218,6 +1218,9 @@ hooks) {
+                 // into `{ ok: false, cancelled: true }` and defeated drain's `landed()`
+                 // check whenever the updated plugin reloaded the market tree.
+                 cancelled: !ok && (current.cancelled || result.application === 'cancelled'),
 +                ...(command === 'add' && ok && typeof result.bundle === 'string'
 +                    ? { installation: { name: result.bundle, version: result.version, application: result.application } }
 +                    : {}),
                  // No package result means the manager stopped before it ran pnpm: the
                  // profile is untouched, and the route must not try to "restore" it.
-                 // A pre-install host check (#912) is the same shape even when the
-@@ -1156,6 +1159,8 @@ hooks) {
+                 // A pre-install host check (#912) or platform/stale-approval refusal is
+@@ -1285,6 +1288,8 @@ hooks) {
      registerLiveRuntime(slotKey, { token: runtimeToken, runPlugin });
      return {
          runPlugin,
@@ -292,10 +297,10 @@ index f8efb96..76d0c4c 100644
          busy,
          packageWritesSettled: () => pendingManagerWrites().size === 0,
 diff --git a/lib/patch.js b/lib/patch.js
-index c00d839..9d76806 100644
+index d70f665..e1ecd13 100644
 --- a/lib/patch.js
 +++ b/lib/patch.js
-@@ -475,7 +475,10 @@ function foreignDisableIds(rows) {
+@@ -480,7 +480,10 @@ function foreignDisableIds(rows) {
              continue;
          const record = row;
          const id = record.id;
@@ -322,7 +327,7 @@ index 562cdbe..06c986b 100644
      '@deepseek-ai/dsh-web-app',
      '@deepseek-ai/dsh-headless',
 diff --git a/lib/registry.js b/lib/registry.js
-index a39400e..ce7ea7e 100644
+index 8fa13d0..04c6239 100644
 --- a/lib/registry.js
 +++ b/lib/registry.js
 @@ -9,7 +9,7 @@ import { catalogFromPackage } from './catalog-npm.js';
@@ -334,7 +339,7 @@ index a39400e..ce7ea7e 100644
  /**
   * How long a successful catalog load may take before it leaves a line behind.
   *
-@@ -124,8 +124,8 @@ function asRegistry(value) {
+@@ -123,8 +123,8 @@ function asRegistry(value) {
              return { ...rest, category };
          }
          return { ...plugin, category, previousNpm };
@@ -346,10 +351,10 @@ index a39400e..ce7ea7e 100644
  /**
   * Drop the validator and detach any earlier load, so the next call starts an
 diff --git a/lib/routes.js b/lib/routes.js
-index a3d4a72..2878419 100644
+index 45213df..1e73037 100644
 --- a/lib/routes.js
 +++ b/lib/routes.js
-@@ -554,6 +554,14 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
+@@ -560,6 +560,14 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
      // re-applies the same choice on every boot (ported from dsh-plugin-hub).
      const userPatchPath = findUserPatchPath(host, activeProfileDir);
      const commands = commandRuntime ?? { runPlugin: runDshPlugin, probePnpm, provisionPnpm, cancelActive };
@@ -364,15 +369,15 @@ index a3d4a72..2878419 100644
      const checkoutLinks = new PendingCheckoutLinks(activeProfileDir);
      const drainCalls = new WeakMap();
      const drainCallOf = (request) => drainCalls.get(request);
-@@ -598,6 +606,7 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
+@@ -604,6 +612,7 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
              }) ?? null,
          },
          journal: drainJournal,
 +        operations,
          bootId: BOOT_ID,
          log: (level, event, detail) => logEvent(level, event, detail),
-         abortMutation: () => commands.cancelActive(),
-@@ -643,16 +652,15 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
+         abortMutation: reason => reason === 'dispose' && commands.cancelForDispose !== undefined
+@@ -651,16 +660,15 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
       *
       * The HOST decides which doors exist; this only combines the user's
       * preferences, because a request handler cannot see the browser's slots.
@@ -392,7 +397,7 @@ index a3d4a72..2878419 100644
      });
      const closesEveryDoor = (doors) => !doors.settingsSection && !doors.pluginsTab && !doors.sidebarEntry;
      /**
-@@ -868,6 +876,7 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
+@@ -876,6 +884,7 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
       * contract a live carrier toggle already has.
       */
      async function replayDisabledPackage(name) {
@@ -400,7 +405,7 @@ index a3d4a72..2878419 100644
          const carrierRows = carrierRowIds(activeProfileDir, name);
          if (carrierRows.length > 0
              && declaresBundle(activeProfileDir, name)
-@@ -940,7 +949,7 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
+@@ -948,7 +957,7 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
      host.on?.('internal/plugin', (payload) => {
          const fiber = payload;
          const name = fiber.entry?.options?.name;
@@ -409,19 +414,31 @@ index a3d4a72..2878419 100644
              return;
          // A carrier is reconciled by removing its bundle for the next
          // composition, not by disabling its entries. Pushing a matching entry
-@@ -1692,9 +1701,9 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
-      * the source of truth for verifyActivation's `live` state — without the
-      * loader side, every boot-loaded bundle plugin would read as "restart".
+@@ -1707,9 +1716,9 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
+      * mount it": a record the market wrote and the loader no longer holds would
+      * adopt a loader entry that does not exist (#1317).
       */
--    function liveNames() {
-+    function liveNames(loader = host.loader) {
-         const live = new Set(listLiveHotMounts());
+-    function loaderLiveNames() {
++    function loaderLiveNames(loader = host.loader) {
+         const live = new Set();
 -        for (const entry of host.loader.entries()) {
 +        for (const entry of loader.entries()) {
              if (!isLiveFiber(entry.fiber))
                  continue;
              if (entry.options.name !== undefined) {
-@@ -3333,16 +3342,18 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
+@@ -1751,9 +1760,9 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
+      * records a mount this process made is reported live even where the host's
+      * entry listing cannot see it.
+      */
+-    function liveNames() {
++    function liveNames(loader = host.loader) {
+         const live = new Set(listLiveHotMounts());
+-        for (const name of loaderLiveNames())
++        for (const name of loaderLiveNames(loader))
+             live.add(name);
+         return live;
+     }
+@@ -3401,16 +3410,18 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
      const settledRoutes = [];
      const registerRoute = (route) => {
          const handler = route.handler;
@@ -450,7 +467,7 @@ index a3d4a72..2878419 100644
          settledRoutes.push(dispose);
          return dispose;
      };
-@@ -4725,8 +4736,8 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
+@@ -4884,8 +4895,8 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
                      activation,
                      diagnostics,
                      live: listLiveHotMounts(),
@@ -461,7 +478,7 @@ index a3d4a72..2878419 100644
                      groupOrder,
                      notes: readMarketState(activeProfileDir).notes ?? {},
                      // When this market installed/updated each package (#1142). Read
-@@ -6084,7 +6095,7 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
+@@ -6243,7 +6254,7 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
                      // by the user — the card explains a choice it made on their behalf
                      // exactly once, so nobody has to wonder why downloads moved.
                      regionAuto,
@@ -470,7 +487,7 @@ index a3d4a72..2878419 100644
                      // Whether DSH Desktop owns this process (the market cannot restart it).
                      desktopHost: config.desktopHost === true,
                      restart: restartAllowed(config),
-@@ -6103,8 +6114,8 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
+@@ -6262,8 +6273,8 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
                      restartReachable: restartReachableFrom(request),
                      // Same door, one notch wider for the desktop proxy (#903): the
                      // card hides a remove button that could only ever answer 403.
@@ -481,7 +498,7 @@ index a3d4a72..2878419 100644
                      // Whether POST /dsh-market/reload-self can swap a newer build of the
                      // market in without restarting DSH. The page that has just loaded a
                      // newer client than this server reads it to choose between "reload
-@@ -6614,6 +6625,10 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
+@@ -6774,6 +6785,10 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
                          return;
                      const body = read.value;
                      const name = typeof body.name === 'string' ? body.name : '';
@@ -492,17 +509,28 @@ index a3d4a72..2878419 100644
                      const drainCall = drainCallOf(request);
                      if (drainCall === undefined && body.busyPolicy === 'drain') {
                          if (body.restore === true) {
-@@ -8003,7 +8018,8 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
+@@ -8163,15 +8178,11 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
+                                 replacedWhileLive.add(name);
                              else
                                  replacedWhileLive.delete(name);
-                             activation = {
--                                [name]: activationAfterReplace(verifyActivation(config.profile, name, liveNames(), activeProfileDir, disabled.has(name)), staleModule),
-+                                [name]: activationAfterReplace(verifyActivation(config.profile, name,
-+                                    liveNames(disposed && preservesManagerOperation ? host.root.loader : undefined), activeProfileDir, disabled.has(name)), staleModule),
-                             };
+-                            if (!disposed) {
+-                                try {
+-                                    activation = {
+-                                        [name]: activationAfterReplace(verifyActivation(config.profile, name, liveNames(), activeProfileDir, disabled.has(name)), staleModule),
+-                                    };
+-                                }
+-                                catch {
+-                                    // The host disposed this market context while reloading the updated plugin (#1360).
+-                                }
++                            if (!disposed || preservesManagerOperation) {
++                                activation = {
++                                    [name]: activationAfterReplace(verifyActivation(config.profile, name,
++                                        liveNames(disposed && preservesManagerOperation ? host.root.loader : undefined), activeProfileDir, disabled.has(name)), staleModule),
++                                };
+                             }
                              const after = assessProfile(config.profile, activeProfileDir);
                              const risks = introducedRisks(compatibilityBefore, after);
-@@ -8192,6 +8208,7 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
+@@ -8364,6 +8375,7 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
                          // A user-cancelled run is a quiet outcome, not an error.
                          sendJson(response, ok || cancelled ? 200 : result.busy === true ? 409 : 502, {
                              ok,
@@ -510,7 +538,7 @@ index a3d4a72..2878419 100644
                              cancelled: cancelled || undefined,
                              busy: result.busy || undefined,
                              stale: stale || undefined,
-@@ -8414,8 +8431,7 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
+@@ -8590,8 +8602,7 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
              handler: async (request, response) => {
                  if (request.method === 'GET') {
                      sendJson(response, 200, {
@@ -520,7 +548,7 @@ index a3d4a72..2878419 100644
                          // Absent means nobody has ever chosen. On a host with no settings
                          // page the row is then shown by default, because it is the only
                          // way into the market (#846).
-@@ -9866,6 +9882,28 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
+@@ -10117,6 +10128,28 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
                          }
                          drainPhaseOf(request)?.('verifying');
                          const cancelled = result.cancelled;
@@ -549,7 +577,7 @@ index a3d4a72..2878419 100644
                          const portCollisionLanded = !cancelled
                              && isHostPortCollision(result)
                              && installApplied(config.profile, before, activeProfileDir);
-@@ -10237,7 +10275,7 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
+@@ -10472,7 +10505,7 @@ export function mountMarketRoutes(host, config, commandRuntime, agentsLookup, ho
          // Release Agent maintenance holds before the routes disappear. This is the
          // disposer half of the single-finally + disposer guarantee (#411): an
          // unloaded market must never leave an Agent parked behind a hold.
@@ -557,7 +585,7 @@ index a3d4a72..2878419 100644
 +        drainCoordinator.dispose({ abortRunning: !preservesManagerOperation });
          setBuildEnvSource(previousBuildEnvSource);
          configurePersistentLog(null);
-         for (const dispose of disposers)
+     };
 diff --git a/lib/updates.js b/lib/updates.js
 index da8db24..4deaebe 100644
 --- a/lib/updates.js

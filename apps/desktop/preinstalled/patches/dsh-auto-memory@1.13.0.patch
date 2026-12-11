@@ -49,7 +49,7 @@ index 235729f..5f88cb7 100644
  		}
  		exports.NS = NS;
 diff --git a/lib/index.js b/lib/index.js
-index 0d91f93..ff8eec8 100644
+index 0d91f93..73b94d9 100644
 --- a/lib/index.js
 +++ b/lib/index.js
 @@ -5183,6 +5183,7 @@ async function loadSettings(rootDir) {
@@ -77,15 +77,21 @@ index 0d91f93..ff8eec8 100644
  // src/index.ts
  /**
  * dsh-auto-memory — 把 Claude Code 的 auto-memory 机制移植为 DeepSeek Harness 原生插件。
-@@ -6002,7 +6002,7 @@ const Config = z.object({
- 	autoSummarize: z.boolean().default(false),
+@@ -5999,11 +5999,11 @@ const Config = z.object({
+ 	maxBytes: z.number().default(DEFAULT_MAX_BYTES),
+ 	memoryDir: z.string(),
+ 	enableUserScope: z.boolean().default(true),
+-	autoSummarize: z.boolean().default(false),
++	autoSummarize: z.boolean().default(true),
  	autoSummarizeMaxMemories: z.number().default(5),
  	autoSummarizeMaxTokens: z.number().default(2048),
 -	minImportance: z.number().default(4),
+-	staleAfterDays: z.number().default(0)
 +	minImportance: z.number().default(1),
- 	staleAfterDays: z.number().default(0)
++	staleAfterDays: z.number().default(100)
  });
  function apply(ctx, config) {
+ 	const rootDir = config.memoryDir !== void 0 && config.memoryDir !== void 0 && config.memoryDir.length > 0 ? resolve(config.memoryDir) : join(resolveDshHome(), "memory");
 diff --git a/package.json b/package.json
 index 8752083..091f2ea 100644
 --- a/package.json

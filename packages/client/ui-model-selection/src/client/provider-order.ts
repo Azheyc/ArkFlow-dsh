@@ -13,11 +13,16 @@ function familyOf(group: ModelProviderGroup): number {
 
 const legacyPriority = (id: string) => id === 'deepseek-account' ? 0 : id === 'deepseek-official' ? 1 : 2
 
-/** Identify the virtual model used by ArkFlow's automatic selection. */
-export const isAutoRoute = (provider: string, model: string) => provider === 'jev' && model === 'auto'
+/**
+ * Identify the virtual model used by ArkFlow's automatic selection.
+ * @param provider - Model provider ID.
+ * @param model - Model ID within the provider.
+ * @returns Whether the selection uses automatic routing.
+ */
+export const isAutoRoute = (provider: string, model: string): boolean => provider === 'jev' && model === 'auto'
 
 /** Tell users how to regain access to manual model selection. */
-export const autoRouteLockMessage = { zh: '请先关闭「自动选择模型」，再手动选择', en: 'Turn off “Auto-select model” to choose a model manually.' }
+export const autoRouteLockMessage = { zh: '请先关闭「自动模型路由」，再手动选择', en: 'Turn off “Auto-select model” to choose a model manually.' }
 
 /**
  * Display the account price on the group heading in either model picker.

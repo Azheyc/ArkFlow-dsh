@@ -92,6 +92,20 @@ describe('developer tools settings', () => {
   })
 })
 
+it('keeps the coding view off when the product disables it, including stored and onboarding choices', async () => {
+  vi.stubGlobal('__DSH_CODE_WORK_VIEW_DISABLED__', true)
+  onTestFinished(() => { vi.unstubAllGlobals() })
+  const host = stubConfigForm<DeveloperToolsSettings>()
+  const preference = new DeveloperToolsPreference(host.scope)
+  const notify = vi.fn()
+  onTestFinished(preference.enabled.subscribe(notify))
+  host.publish({ status: 'ready', value: { enabled: true } })
+  expect(preference.enabled.getSnapshot()).toBe(false)
+  expect(notify).not.toHaveBeenCalled()
+  await preference.setEnabled(true)
+  expect(host.set).toHaveBeenCalledWith('enabled', false)
+})
+
 it('ignores host revisions that do not change enablement', () => {
   const host = stubConfigForm<DeveloperToolsSettings>()
   const preference = new DeveloperToolsPreference(host.scope)

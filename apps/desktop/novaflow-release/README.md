@@ -8,6 +8,8 @@ This directory contains public packaging settings only. The application id selec
 
 Before packaging, run `node --import tsx apps/desktop/scripts/check-novaflow-plugin-versions.ts --refresh` and commit the refreshed registry pins and lockfile. Both target builds check npm `latest`. For the customized market, DSH-IM, DS Bot, dsh-auto-memory, billion-context and Media Desk, assess upstream features, conflicts and test coverage, then request maintainer approval before merging. ArkFlow-owned plugins follow this repository.
 
+Model Rankings (`dsh-model-rank`) is pinned to a GitHub commit and installs from the offline bundle. Review the commit, patch and lockfile together when upgrading it.
+
 Build from the repository root with the pinned pnpm and a new increasing version. This command builds Windows x64.
 
 ```powershell

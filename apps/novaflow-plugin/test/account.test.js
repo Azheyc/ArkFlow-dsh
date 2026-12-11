@@ -462,3 +462,19 @@ test('startup validation failure clears credentials and allows fresh sign-in wit
     assert.equal((await h.account.start()).attempt.phase, 'waiting')
   }
 })
+
+test('only a successful model catalog sync advances the displayed refresh time', async t => {
+  let fail = false
+  const h = harness(t, { grant: grant(), onCatalog: async () => {
+    if (fail) throw new NovaError('NETWORK_ERROR')
+    return []
+  } })
+  assert.equal((await h.account.initialize()).modelsRefreshedAt, NOW)
+  h.setNow(NOW + 60000)
+  fail = true
+  await assert.rejects(h.account.refresh(false, {resetModels:true}), code('NETWORK_ERROR'))
+  assert.equal(h.account.snapshot().modelsRefreshedAt, NOW)
+  fail = false
+  assert.equal((await h.account.refresh(false, {resetModels:true})).modelsRefreshedAt, NOW + 60000)
+  assert.equal((await h.account.signout()).modelsRefreshedAt, null)
+})

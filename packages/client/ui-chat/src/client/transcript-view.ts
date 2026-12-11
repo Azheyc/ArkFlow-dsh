@@ -16,18 +16,21 @@ export class TranscriptViewPolicy {
   readonly mode: SnapshotStore<TranscriptViewMode>
   /** Reactive collapse timing, defaulting to completion until Host settings arrive. */
   readonly collapseTiming: SnapshotStore<CollapseTiming> = createSnapshotStore<CollapseTiming>(DEFAULT_COLLAPSE_TIMING)
-  /** Reactive folded-reply choice, keeping every reply until Host settings arrive. */
-  readonly foldedReplies: SnapshotStore<FoldedReplies> = createSnapshotStore<FoldedReplies>(DEFAULT_FOLDED_REPLIES)
+  /** Reactive folded-reply choice, including the client default before Host settings arrive. */
+  readonly foldedReplies: SnapshotStore<FoldedReplies>
 
   /**
    * @param host - durable Chat settings scope.
    * @param defaultMode - presentation used without an explicit saved mode.
+   * @param defaultFoldedReplies - replies kept without an explicit saved preference.
    */
   constructor(
     private readonly host: ConfigForm<ChatSettings>,
     private readonly defaultMode: TranscriptViewMode = DEFAULT_TRANSCRIPT_VIEW_MODE,
+    private readonly defaultFoldedReplies: FoldedReplies = DEFAULT_FOLDED_REPLIES,
   ) {
     this.mode = createSnapshotStore(defaultMode)
+    this.foldedReplies = createSnapshotStore(defaultFoldedReplies)
     this.unsubscribe = host.subscribe(() => { this.adopt() })
     this.adopt()
   }
@@ -75,7 +78,7 @@ export class TranscriptViewPolicy {
     if (this.mode.getSnapshot() !== mode) this.mode.set(mode)
     const timing = section.collapseTiming ?? DEFAULT_COLLAPSE_TIMING
     if (this.collapseTiming.getSnapshot() !== timing) this.collapseTiming.set(timing)
-    const replies = section.foldedReplies ?? DEFAULT_FOLDED_REPLIES
+    const replies = section.foldedReplies ?? this.defaultFoldedReplies
     if (this.foldedReplies.getSnapshot() !== replies) this.foldedReplies.set(replies)
   }
 }

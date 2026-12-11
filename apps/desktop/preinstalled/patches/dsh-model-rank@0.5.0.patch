@@ -1,0 +1,87 @@
+--- a/lib/client.js
++++ b/lib/client.js
+@@ -14,10 +14,8 @@
+ 
+   const PLUGIN_ID = 'dsh-model-rank';
+   const PANEL_KEY = 'model-rank';
+-  const SLOT_ORDER = 60;
+   const RPC_BASE = '/_dsh/dsh-model-rank';
+   const CACHE_KEY = 'dsh-model-rank:snapshot';
+-  const TAB_KEY = 'dsh-model-rank:tab';
+   const RPC_TIMEOUT_MS = 20000;
+   // 本机用量（GET /usage，见 .team/API-CONTRACT.md）：缓存 key 与轮询节奏
+   const USAGE_CACHE_KEY = 'dsh-model-rank:usage';
+@@ -46,7 +44,7 @@
+   // ---------------------------------------------------------------------------
+   const STRINGS = {
+     zh: {
+-      'app.title': '模型排行',
++      'app.title': '模型排行榜',
+       'list.sep': '、',
+       'common.unknownError': '未知错误',
+       'common.unknownReason': '未知原因',
+@@ -2303,7 +2301,7 @@
+   }
+ 
+   // tab 文案见 i18n 表 tab.<id> / tab.<id>.note
+-  const TABS = [{ id: 'arena' }, { id: 'aa' }, { id: 'livebench' }, { id: 'week' }, { id: 'month' }, { id: 'share' }, { id: 'local' }];
++  const TABS = [{ id: 'aa' }, { id: 'arena' }, { id: 'livebench' }, { id: 'week' }, { id: 'month' }, { id: 'share' }];
+ 
+   // ---------------------------------------------------------------------------
+   // 组件
+@@ -4557,9 +4555,7 @@
+     const [loading, setLoading] = useState(!cached);
+     const [refreshing, setRefreshing] = useState(false);
+     const [error, setError] = useState(null);
+-    const [tab, setTab] = useState(() => {
+-      try { const saved = localStorage.getItem(TAB_KEY); return TABS.some((tabDef) => tabDef.id === saved) ? saved : 'arena'; } catch { return 'arena'; }
+-    });
++    const [tab, setTab] = useState('aa');
+     const [query, setQuery] = useState('');
+     const [localInput, setLocalQuery] = useState('');
+     const localQuery = React.useDeferredValue(localInput);
+@@ -4692,7 +4688,6 @@
+     const changeTab = useCallback((id) => {
+       setTab(id);
+       setDetail(null); // 切 tab 关闭明细抽屉
+-      try { localStorage.setItem(TAB_KEY, id); } catch { /* noop */ }
+     }, []);
+ 
+     // 明细抽屉稳定接口（designer 阶段 B 的抽屉直接复用；source: arena|aa|week|month|share|livebench）
+@@ -4877,25 +4872,20 @@
+         const stop = slots.register({ name: 'main', key: PANEL_KEY }, Panel);
+         return stop;
+       });
+-      const stopSidebar = slots.inject('sidebar.panellist', () => {
+-        const stop = slots.register({
+-          name: 'sidebar.panellist',
+-          id: PANEL_KEY,
+-          order: SLOT_ORDER,
+-          // 函数形式的 label 由宿主在渲染时求值（与 DSH 内置面板同一写法），切换语言后侧栏提示同步更新
+-          label: () => t('app.title'),
+-        }, PanelIcon);
+-        return stop;
+-      });
+-      return () => {
+-        try { stopSidebar && stopSidebar(); } catch { /* noop */ }
+-        try { stopMain && stopMain(); } catch { /* noop */ }
+-      };
+-    }, `${PLUGIN_ID}: panel + sidebar entry`);
++      const stopLauncher = slots.inject('conversation.input.model.actions', () =>
++        slots.register({
++          name: 'conversation.input.model.actions', id: PANEL_KEY, order: 0,
++          inject: () => ({ openRank: () => ctx.layout.selectPanel(PANEL_KEY) }),
++        }, ({ dismiss, openRank, renderAction }) => renderAction({
++          label: t('app.title'), icon: h(PanelIcon, { size: 16 }),
++          onClick: () => { dismiss(); openRank(); },
++        })));
++      return () => { stopLauncher(); stopMain(); };
++    }, `${PLUGIN_ID}: panel and model picker`);
+   }
+ 
+   module.exports = {
+-    inject: ['slots'],
++    inject: ['slots', 'layout'],
+     apply,
+     // 仅测试出口（validate-client 离线断言用；不参与插件契约，宿主/loader 只读 inject/apply）
+     __test: {

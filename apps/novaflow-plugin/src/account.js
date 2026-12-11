@@ -7,7 +7,7 @@ import { parseBalance } from './balance.js'
 export class NovaAccount {
   constructor({ credentials, api, origin, onState = () => {}, onCatalog = async () => [], onClear = async () => {}, now = Date.now }) {
     Object.assign(this, { credentials, api, origin, onState, onCatalog, onClear, now })
-    this.state = { connected: false, hasCredential: false, account: null, models: [], attempt: null, balance: null, error: null, warning: null, revision: 0 }
+    this.state = { connected: false, hasCredential: false, account: null, models: [], modelsRefreshedAt: null, attempt: null, balance: null, error: null, warning: null, revision: 0 }
     this.generation = 0; this.pending = null; this.disposed = false; this.refreshing = null; this.rotation = null
     this.controller = new AbortController()
     this.balanceRefreshing = null; this.balanceController = null; this.signingOut = false
@@ -34,7 +34,7 @@ export class NovaAccount {
     await this.credentials.deleteRecord(RECORD)
     let warning = null
     try { await this.onClear() } catch { warning = 'MODEL_CLEANUP_FAILED' }
-    this.publish({ connected: false, hasCredential: false, account: null, models: [], balance: null, attempt: null, error: null, warning })
+    this.publish({ connected: false, hasCredential: false, account: null, models: [], modelsRefreshedAt: null, balance: null, attempt: null, error: null, warning })
   }
   assertActive() { if (this.disposed) throw new NovaError('CANCELLED'); if (this.signingOut) throw new NovaError('AUTH_REQUIRED') }
   async start() {
@@ -201,14 +201,14 @@ export class NovaAccount {
         // Apply a verified change of account scope even if model discovery subsequently fails.
         if (this.state.account?.role !== account.role) {
           this.resetBalance()
-          this.publish({ account, balance: null })
+          this.publish({ account, balance: null, modelsRefreshedAt: null })
         }
         const catalog = await this.api.request(PREFIX + '/creator/models', { token, signal: this.controller.signal })
         if (generation !== this.generation || this.disposed) throw new NovaError('CANCELLED')
         const models = await this.onCatalog(catalog, selectDefault, { resetModels })
         if (generation !== this.generation || this.disposed) throw new NovaError('CANCELLED')
         this.routerCapability = routerCapability(catalog)
-        this.publish({ connected: true, hasCredential: true, account, models, mediaModels:mediaModels(catalog), error: null })
+        this.publish({ connected: true, hasCredential: true, account, models, modelsRefreshedAt: this.now(), mediaModels:mediaModels(catalog), error: null })
         // Balance availability must not delay or fail model sign-in/synchronization.
         void this.refreshBalance().catch(()=>{})
         return this.snapshot()
@@ -232,7 +232,7 @@ export class NovaAccount {
       rejected = true
       return {kind:'grant',payload:null}
     })
-    if (rejected) { this.generation++; this.resetBalance(); this.publish({connected:false,hasCredential:false,account:null,models:[],balance:null,attempt:null,error:null}); await this.onClear() }
+    if (rejected) { this.generation++; this.resetBalance(); this.publish({connected:false,hasCredential:false,account:null,models:[],modelsRefreshedAt:null,balance:null,attempt:null,error:null}); await this.onClear() }
   }
   async revoke(grant) { await this.api.request(PREFIX + '/desktop/auth/revoke', { body: {}, token: grant.refreshToken }) }
   async signout() {
@@ -242,7 +242,7 @@ export class NovaAccount {
       if (this.rotation) await this.rotation.catch(() => {})
       const grant = storedGrant(await this.credentials.readRecord(RECORD))
       await this.credentials.deleteRecord(RECORD)
-      this.publish({ connected: false, hasCredential: false, account: null, models: [], balance:null, attempt: null, error: null, warning: null })
+      this.publish({ connected: false, hasCredential: false, account: null, models: [], modelsRefreshedAt: null, balance:null, attempt: null, error: null, warning: null })
       try { await this.onClear(true, { removeProfiles: true }) } catch { this.publish({ warning: 'MODEL_CLEANUP_FAILED' }) }
       if (grant) { try { await this.revoke(grant) } catch { this.publish({ warning: this.state.warning ? 'CLEANUP_AND_REVOKE_FAILED' : 'REVOKE_FAILED' }) } }
       return this.snapshot()

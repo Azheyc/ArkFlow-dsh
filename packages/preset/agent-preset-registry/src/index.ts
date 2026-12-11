@@ -60,6 +60,7 @@ export class AgentPresetRegistry extends TypertRemoteService {
   private agentPresetProjectionHandle!: ProjectionHandle<string | null>
   private readonly owner: Context
   private readonly definitions = new Map<string, Definition>()
+  private pinnedDefault: { readonly id: string } | undefined
   private readonly aliases = new Map<string, string>()
   private readonly generations = new Map<ScopeKey, Generation>()
   private readonly bindings = new WeakMap<ScopeKey, Binding>()
@@ -84,7 +85,19 @@ export class AgentPresetRegistry extends TypertRemoteService {
   }
 
   /** Default preset for a subsequently created session. */
-  get defaultId(): string { return this.canonicalId(this.config.selectedDefault.get() ?? this.config.default) }
+  get defaultId(): string {
+    return this.canonicalId(this.pinnedDefault?.id ?? this.config.selectedDefault.get() ?? this.config.default)
+  }
+
+  /** Pin the deployment default for new sessions, including profiles with a stored choice.
+   * @param id Preset used when a caller omits the preset.
+   * @returns The disposer for this override.
+   */
+  pinDefault(id: string): () => void {
+    const pin = { id }
+    this.pinnedDefault = pin
+    return () => { if (this.pinnedDefault === pin) this.pinnedDefault = undefined }
+  }
 
   private canonicalId(id: string): string
   private canonicalId(id: string | null): string | null

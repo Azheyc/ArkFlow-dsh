@@ -75,7 +75,9 @@ export const inject = [
  * @param ctx - the browser plugin context.
  */
 export function apply(ctx: ClientContext): void {
-  const page = globalThis as { __DSH_HIDDEN_PRESET_CHOICES__?: unknown }
+  ctx.effect(() => ctx.locale.register('settings.agentPreset', { zh, en, ja, es, fr, de, ru, pt }), 'ui-agent-preset: settings row dictionaries')
+  const page = globalThis as { __DSH_HIDDEN_PRESET_CHOICES__?: unknown; __DSH_FIXED_AGENT_PRESET__?: string }
+  if (page.__DSH_FIXED_AGENT_PRESET__ !== undefined) return
   const hiddenChoices = page.__DSH_HIDDEN_PRESET_CHOICES__
   const hiddenPresetChoices = Array.isArray(hiddenChoices)
     ? hiddenChoices.filter((id: unknown): id is string => typeof id === 'string')
@@ -136,8 +138,6 @@ export function apply(ctx: ClientContext): void {
     const binding = summary === undefined ? undefined : ctx.sessions.binding(summary.id)
     return binding === undefined ? undefined : seatFor(binding)
   }
-
-  ctx.effect(() => ctx.locale.register('settings.agentPreset', { zh, en, ja, es, fr, de, ru, pt }), 'ui-agent-preset: settings row dictionaries')
 
   ctx.effect(() => {
     let requested = 0

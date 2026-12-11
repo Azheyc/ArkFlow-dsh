@@ -3,5 +3,5 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write apps/desktop/preinstalled/jev-router/README.md
 /arkflow-automatic-model-selection:
-  en: a09232207ecba7cc
-  zh: 5d6c076e9724bef4
+  en: 7fa0694fd40abaea
+  zh: a13a36ddefd61b89

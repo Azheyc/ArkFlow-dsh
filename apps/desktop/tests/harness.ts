@@ -34,6 +34,10 @@ export async function prepareDesktopHome(root: string): Promise<{ home: string; 
   mkdirSync(home)
   vi.stubEnv('DSH_HOME', home)
   vi.stubEnv('DSH_TELEMETRY_MODE', 'DISABLED')
+  // The compression proxy is shared across DSH hosts and inherits the spawning
+  // test's transport stubs unless it is explicitly disabled here.
+  vi.stubEnv('BILLION_CONTEXT_PLUGIN', '0')
+  vi.stubEnv('BILI_NATIVE_DSH', '0')
   const project = prepareDevelopmentProject({
     projectDir: join(root, 'project'),
     cliDir: join(repository, 'apps/cli'),

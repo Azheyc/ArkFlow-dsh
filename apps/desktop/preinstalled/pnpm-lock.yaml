@@ -5,20 +5,21 @@ settings:
   excludeLinksFromLockfile: false
 
 patchedDependencies:
-  ds-bot@0.4.7: 1761d6d24673cdad9db0d7303b0ed93e71e10cace2ee5eb92025523c1f13812c
-  dsh-auto-memory@1.13.0: 428a8d41c64e62ae1905c82078f0359e21d9d286e1a878e167b622cef633e8e7
-  dshmarket@1.86.1: f712ff9cb40b1ba5b6684dfd756401e50983b93a103885fb3d27a0dd3b68f7b3
+  ds-bot@0.4.10: 50a77147c40b079167d5c06c6648bd1adc6b7918e3da707413209c28a92067d4
+  dsh-auto-memory@1.13.0: 15e4a559e62b7531c072472468f18e480eb0c2aca296b55840853d8bb756246a
+  dsh-model-rank@0.5.0: c95bf9ef74a93360fc050514423cb91144f7fa2a1ae2646334c6c9686e26d94f
+  dshmarket@1.88.0: cb6b8c383727b12ffcdd9ae56c0ef8aad6ee4caf607d276eadb594e3bda0782f
 
 importers:
 
   .:
     dependencies:
       '@michengai/dsh-archive-manager':
-        specifier: 1.6.0
-        version: 1.6.0
+        specifier: 1.7.0
+        version: 1.7.0
       '@michengai/dsh-skills-manager':
-        specifier: 1.5.8
-        version: 1.5.8
+        specifier: 1.5.9
+        version: 1.5.9
       '@tonydua/dsh-web-search-exa':
         specifier: 0.2.3
         version: 0.2.3
@@ -29,14 +30,17 @@ importers:
         specifier: 0.1.219
         version: 0.1.219(@types/node@16.9.1)
       ds-bot:
-        specifier: 0.4.7
-        version: 0.4.7(patch_hash=1761d6d24673cdad9db0d7303b0ed93e71e10cace2ee5eb92025523c1f13812c)(@deepseek-ai/schemastery@3.19.0)
+        specifier: 0.4.10
+        version: 0.4.10(patch_hash=50a77147c40b079167d5c06c6648bd1adc6b7918e3da707413209c28a92067d4)(@deepseek-ai/schemastery@3.19.0)
       dsh-auto-memory:
         specifier: 1.13.0
-        version: 1.13.0(patch_hash=428a8d41c64e62ae1905c82078f0359e21d9d286e1a878e167b622cef633e8e7)
+        version: 1.13.0(patch_hash=15e4a559e62b7531c072472468f18e480eb0c2aca296b55840853d8bb756246a)
       dsh-ffmpeg:
         specifier: 0.7.23
         version: 0.7.23
+      dsh-model-rank:
+        specifier: https://codeload.github.com/Jingxuan-WH/dsh-model-rank/tar.gz/a0803bb94fc84af166983ce4eab1c0dfa41b0496
+        version: https://codeload.github.com/Jingxuan-WH/dsh-model-rank/tar.gz/a0803bb94fc84af166983ce4eab1c0dfa41b0496(patch_hash=c95bf9ef74a93360fc050514423cb91144f7fa2a1ae2646334c6c9686e26d94f)
       dsh-ops:
         specifier: 0.5.7
         version: 0.5.7
@@ -44,13 +48,19 @@ importers:
         specifier: 0.26.0
         version: 0.26.0(@deepseek-ai/schemastery@3.19.0)
       dshmarket:
-        specifier: 1.86.1
-        version: 1.86.1(patch_hash=f712ff9cb40b1ba5b6684dfd756401e50983b93a103885fb3d27a0dd3b68f7b3)(@deepseek-ai/schemastery@3.19.0)
+        specifier: 1.88.0
+        version: 1.88.0(patch_hash=cb6b8c383727b12ffcdd9ae56c0ef8aad6ee4caf607d276eadb594e3bda0782f)(@deepseek-ai/schemastery@3.19.0)
 
 packages:
 
   '@borewit/text-codec@0.2.3':
     resolution: {integrity: sha512-49CycTz1aAZmvFcwkeFyhud1HUmRIB5Tabf7ALV+VA4Iu85MTfz2cUwzPagMFAdVBvrWdkCxG67I30tUwwpKsw==}
+
+  '@dagrejs/dagre@3.1.4':
+    resolution: {integrity: sha512-tW3fsvXxSteGpBHgT/hqPxBxTibPw409mH97S6LzXe+ddak2/RtPtYkYPo5gfvzBtnjxrZnoh8ft62zA3LDAZQ==}
+
+  '@dagrejs/graphlib@4.0.8':
+    resolution: {integrity: sha512-B3G85dH8UebW+r2leKKmYp+YwzJnjCqT1eqDq04BtAbRa5ULgCQuVfsqEQsw+s4dvC01QEw9PE2QX1g7KWDATQ==}
 
   '@deepseek-ai/cosmokit@1.9.0':
     resolution: {integrity: sha512-5O1S53mZiJyZYcvxxD0Qv1EY7qFPSxbGyD8CbVK6gw7W9FvcXZj2YIX1ZkOqyQQ3Xt2rFkZDHJv0+V3Zmmp8CA==}
@@ -335,11 +345,17 @@ packages:
     resolution: {integrity: sha512-veFPRd93FCnS7AgmCkPgARVGoDRrJ9cm1ujuNyA+UfQ5VKbED2002sm5XfFLFwTsKC8j04heTrwe+tU1dluXOw==}
     engines: {node: '>=18'}
 
+  '@jitl/quickjs-ffi-types@0.32.0':
+    resolution: {integrity: sha512-v9T+GQpmk43VDJ7d72sf0Nexhk+ArvtUihW27dy7lqAl0zBObFKtSBBIm5RBjwIhE8VwsPPm9PNuvPvNqLWUEg==}
+
+  '@jitl/quickjs-ng-wasmfile-release-sync@0.32.0':
+    resolution: {integrity: sha512-XAX2jjZWWh3M0YaRqi82xMKNW/gkF6mo3MpW3UY2cmVxnQai1JuboVsJQVoLU629iEL4XWvHtO4h5lo7NRnAcg==}
+
   '@matrix-org/olm@3.2.15':
     resolution: {integrity: sha512-S7lOrndAK9/8qOtaTq/WhttJC/o4GAzdfK0MUPpo8ApzsJEC0QjtwrkC3KBXdFP1cD1MXi/mlKR7aaoVMKgs6Q==}
 
-  '@michengai/dsh-archive-manager@1.6.0':
-    resolution: {integrity: sha512-SBrYl1QTolunXYWuUZ8lqiO+SH7L4kUv6Av60W0SC3DcDDpM8X8hsLtMzRRZxr7BOfHp/VB3oal96TdmsEiDBA==}
+  '@michengai/dsh-archive-manager@1.7.0':
+    resolution: {integrity: sha512-tKb6qsIR4MuD1EUymroJGwDdFSjhEWILrXHgawcl8ZN0U+EaFliILzULRmsZcy9Xvu37vJDZ96xi4pqT/kCI2A==}
     engines: {dsh: '>=0.2.2-rc.1 <0.3.0-0', node: ^22.19.0 || >=24.0.0}
     peerDependencies:
       '@deepseek-ai/cordis': '>=4.0.1 <5.0.0'
@@ -362,8 +378,8 @@ packages:
       '@deepseek-ai/dsh-session-format-catalog':
         optional: true
 
-  '@michengai/dsh-skills-manager@1.5.8':
-    resolution: {integrity: sha512-tWjHIPPJwY9vrWJ+uEFTh5fgpbCnkb7H5g/1pc4bC9HCSJsW/6i0EdcV2uLmLua/H0tQh+M9gVAkxrGOqxB2VA==}
+  '@michengai/dsh-skills-manager@1.5.9':
+    resolution: {integrity: sha512-tk2K0KizPD1h75WsfDtgJ2S8WhYaM1fYGpwfudpk2SQl5xrebPc+1emtGUCeAVOqc6kaR4hygCeHsxPivL65aQ==}
     engines: {dsh: '>=0.2.2-rc.1 <0.3.0-0', node: ^22.19.0 || >=24.0.0}
     peerDependencies:
       '@deepseek-ai/cordis': '>=4.0.1 <5.0.0'
@@ -497,6 +513,11 @@ packages:
     engines: {node: '>=0.4.0'}
     hasBin: true
 
+  acorn@8.19.0:
+    resolution: {integrity: sha512-oJlA3XiRm7Cyk6qFD2Jn8ak9B7jSy0qy00ADO3+8dpT0LSjFihQYv4C02LFCSYJV3Q37xYwwRy5m+IpIiUzqWw==}
+    engines: {node: '>=0.4.0'}
+    hasBin: true
+
   agent-base@6.0.2:
     resolution: {integrity: sha512-RZNwNclF7+MS/8bDg70amg32dyeZGZxiDuQmZxKLAlQjr3jGyLx+4Kkk58UO7D2QdgFIQCovuSuZESne6RG6XQ==}
     engines: {node: '>= 6.0.0'}
@@ -580,14 +601,6 @@ packages:
     resolution: {integrity: sha512-z2S+W9X73hAUUki+N+9Za2lBlun89zigOyGrsax+KUQ6wKW4ZoWpEYBkGhQjwAjjDCkWxhY0VKEhk8wzY7F5cA==}
     engines: {node: '>=0.10.0'}
 
-  deep-view@0.1.2:
-    resolution: {integrity: sha512-hOOWWAcdqtQ0M1/+Dg7vfE+qDhqaTcrao+3jwsWQskCJjVSl8NN7stfvPLP9pnNK5nrW3fLTxWTNMdK1hiFdcQ==}
-    peerDependencies:
-      '@deepseek-ai/cordis': '*'
-      '@deepseek-ai/dsh-llm': '*'
-      '@deepseek-ai/dsh-tools': '*'
-      '@deepseek-ai/dsh-web': '*'
-
   deepmerge-ts@8.0.2:
     resolution: {integrity: sha512-uqbvqLUMrc6p0MO+WBRtTxY55hmyh94WRwI5a++PZe54X+bfVh59FSN7uWCBCW1CCVjzjnrwzfI8zidE2obMMw==}
     engines: {node: '>=16.9.0'}
@@ -619,21 +632,21 @@ packages:
   domutils@3.2.2:
     resolution: {integrity: sha512-6kZKyUajlDuqlHKVX1w7gyslj9MPIXzIFiz/rGu35uC1wMi+kMhQwGhl4lt9unC9Vb9INnY9Z3/ZA3+FhASLaw==}
 
-  ds-bot@0.4.7:
-    resolution: {integrity: sha512-6AjAnKls0GYk0iu3JUzAZzuUZiXFjsZKelkJw4od/oPmCQPh/4hLpXmI0k0+NCBt8uNeBMBxuOPQRDZXV3fhrQ==}
+  ds-bot@0.4.10:
+    resolution: {integrity: sha512-o25z/wAW1e3m5vQgyh4dxCME9txsB0riwVWgiaFumwys1zCam8s2I3loZFCdl28yJJuZd8eISPUIJeT5LWnAGg==}
     hasBin: true
     peerDependencies:
       '@deepseek-ai/cordis': '*'
       '@deepseek-ai/dsh-fs-patch': '*'
-      '@deepseek-ai/dsh-llm': '*'
+      '@deepseek-ai/dsh-llm': '>=0.2.2-rc.5'
       '@deepseek-ai/dsh-ptc-runtime': '*'
       '@deepseek-ai/dsh-sandbox': '*'
       '@deepseek-ai/dsh-sandbox-policy': '*'
       '@deepseek-ai/dsh-scope': '*'
       '@deepseek-ai/dsh-tool-executor-native': '*'
       '@deepseek-ai/dsh-tool-executor-ptc': '*'
-      '@deepseek-ai/dsh-tools': '*'
-      '@deepseek-ai/dsh-typert-protocol': '*'
+      '@deepseek-ai/dsh-tools': '>=0.2.2-rc.5'
+      '@deepseek-ai/dsh-typert-protocol': '>=0.2.2-rc.5'
       '@deepseek-ai/dsh-web': '*'
       '@deepseek-ai/schemastery': '*'
     peerDependenciesMeta:
@@ -664,6 +677,11 @@ packages:
   dsh-ffmpeg@0.7.23:
     resolution: {integrity: sha512-mCXOe2jkx12O8PSn768t8/rk5IOHA6BR61gMPkPSdgVkUVw5UM1H4U2D3zZS+9p6sF5HHkH9+h7EahiXTmy7QA==}
     engines: {dsh: '>=0.2.2-rc.3', node: ^22.19.0 || >=24.0.0}
+
+  dsh-model-rank@https://codeload.github.com/Jingxuan-WH/dsh-model-rank/tar.gz/a0803bb94fc84af166983ce4eab1c0dfa41b0496:
+    resolution: {gitHosted: true, integrity: sha512-58HhA9hJOLFQaSRd7Lc91jwYunXfflsCWlxcICOZTwdBwyuug6p3Dl7/5ByjLh2WChv3xaLRX1rX7E1HR9EI6Q==, tarball: https://codeload.github.com/Jingxuan-WH/dsh-model-rank/tar.gz/a0803bb94fc84af166983ce4eab1c0dfa41b0496}
+    version: 0.5.0
+    engines: {node: '>=22.15.0'}
 
   dsh-ops@0.5.7:
     resolution: {integrity: sha512-eXt0l1FJbOfDkIFHRRZO3A83gwwcG0uSLEZ8h6607STmQp4Vu6WDoLaEZvxX0ge5AV55Lu9RkdrrufkQzR6EYw==}
@@ -737,11 +755,11 @@ packages:
       '@deepseek-ai/schemastery':
         optional: true
 
-  dshmarket@1.86.1:
-    resolution: {integrity: sha512-vKCuH26LlIkSeFHqYXUEJ25vKRyVBTzjVenS4ijZeLZRMkjpfzG78b44yLXAm0Nh58/xvDQbXThthBnvOZpjLA==}
+  dshmarket@1.88.0:
+    resolution: {integrity: sha512-jBkZjn8RSrChyF7V/NOphru8uiaYXg85vhj+fG0LiUkoaWiCqs6p7WWhyzmFd7Quloo9NBZt5xaRcJh8TPoLLA==}
     peerDependencies:
       '@deepseek-ai/cordis': ^4.0.1
-      '@deepseek-ai/dsh-settings': ^0.1.0-rc.7 || ^0.1.1-rc.2 || ^0.1.2-alpha.2 || ^0.2.0-rc.1 || ^0.2.1-alpha.3 || ^0.2.1-rc.1 || ^0.2.2-rc.1
+      '@deepseek-ai/dsh-settings': ^0.1.0-rc.7 || ^0.1.1-rc.2 || ^0.1.2-alpha.2 || ^0.2.0-rc.1 || ^0.2.1-alpha.3 || ^0.2.1-rc.1 || ^0.2.2-rc.1 || ^0.2.3-alpha.1
       '@deepseek-ai/schemastery': ^3.18.1
     peerDependenciesMeta:
       '@deepseek-ai/dsh-settings':
@@ -925,6 +943,10 @@ packages:
 
   js-yaml@4.3.2:
     resolution: {integrity: sha512-SFNOvSJ+Dgf/9An904Yx+CgSlIPCkIpao4qo51lpee25TIRejdH3rhR4EZMGoNx3/TP3O+wzWuiTFl4sqbltzA==}
+    hasBin: true
+
+  jsonrepair@3.15.0:
+    resolution: {integrity: sha512-wy8OTjwsJwQRnQJkKnMJJ9vcytRdBPAgIF/Hy6+s1dAj42BHMKiyL8JzEieIl3JY7idt8eyHwBWTO8mh/+mtwA==}
     hasBin: true
 
   leac@0.7.0:
@@ -1114,6 +1136,9 @@ packages:
 
   quick-format-unescaped@4.0.4:
     resolution: {integrity: sha512-tYC1Q1hgyRuHgloV/YXs2w15unPVh8qfu/qCTfhTYamaw7fyhumKa2yGpdSo87vY32rIclj+4fWYQXUMs9EHvg==}
+
+  quickjs-emscripten-core@0.32.0:
+    resolution: {integrity: sha512-QFnPfjFey8EqknSrSxe1hZrf1/8z7/6s1QzGOmKo6++02r7QRRX7ZoyNaZh7JuVjWsVW87KnQrbZqnHkOAzUyg==}
 
   real-require@0.2.0:
     resolution: {integrity: sha512-57frrGM/OCTLqLOAh0mhVA9VBMHd+9U7Zb2THMGdBUoZVOtGbJzjxsYGDJ3A9AYYCP4hn6y1TVbaOfzWtm5GFg==}
@@ -1338,6 +1363,12 @@ snapshots:
 
   '@borewit/text-codec@0.2.3':
     optional: true
+
+  '@dagrejs/dagre@3.1.4':
+    dependencies:
+      '@dagrejs/graphlib': 4.0.8
+
+  '@dagrejs/graphlib@4.0.8': {}
 
   '@deepseek-ai/cosmokit@1.9.0': {}
 
@@ -1709,11 +1740,17 @@ snapshots:
       tinycolor2: 1.6.0
     optional: true
 
+  '@jitl/quickjs-ffi-types@0.32.0': {}
+
+  '@jitl/quickjs-ng-wasmfile-release-sync@0.32.0':
+    dependencies:
+      '@jitl/quickjs-ffi-types': 0.32.0
+
   '@matrix-org/olm@3.2.15': {}
 
-  '@michengai/dsh-archive-manager@1.6.0': {}
+  '@michengai/dsh-archive-manager@1.7.0': {}
 
-  '@michengai/dsh-skills-manager@1.5.8':
+  '@michengai/dsh-skills-manager@1.5.9':
     dependencies:
       fflate: 0.8.3
 
@@ -1852,6 +1889,8 @@ snapshots:
 
   acorn@8.15.0: {}
 
+  acorn@8.19.0: {}
+
   agent-base@6.0.2:
     dependencies:
       debug: 4.4.3
@@ -1936,8 +1975,6 @@ snapshots:
 
   decamelize@1.2.0: {}
 
-  deep-view@0.1.2: {}
-
   deepmerge-ts@8.0.2: {}
 
   delayed-stream@1.0.0: {}
@@ -1975,16 +2012,20 @@ snapshots:
       domelementtype: 2.3.0
       domhandler: 5.0.3
 
-  ds-bot@0.4.7(patch_hash=1761d6d24673cdad9db0d7303b0ed93e71e10cace2ee5eb92025523c1f13812c)(@deepseek-ai/schemastery@3.19.0):
+  ds-bot@0.4.10(patch_hash=50a77147c40b079167d5c06c6648bd1adc6b7918e3da707413209c28a92067d4)(@deepseek-ai/schemastery@3.19.0):
     dependencies:
+      '@dagrejs/dagre': 3.1.4
+      '@jitl/quickjs-ng-wasmfile-release-sync': 0.32.0
       '@modelcontextprotocol/client': 2.4.0
-      deep-view: 0.1.2
+      acorn: 8.19.0
       imapflow: 2.9.1
       jpeg-js: 0.4.4
+      jsonrepair: 3.15.0
       mailparser: 3.12.4
       nodemailer: 10.2.1
       playwright-core: 1.64.1
       pngjs: 7.0.0
+      quickjs-emscripten-core: 0.32.0
       saxes: 6.0.0
       semver: 7.8.6
       undici: 8.11.2
@@ -1995,7 +2036,7 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  dsh-auto-memory@1.13.0(patch_hash=428a8d41c64e62ae1905c82078f0359e21d9d286e1a878e167b622cef633e8e7):
+  dsh-auto-memory@1.13.0(patch_hash=15e4a559e62b7531c072472468f18e480eb0c2aca296b55840853d8bb756246a):
     dependencies:
       '@deepseek-ai/schemastery': 3.19.0
       yaml: 2.9.1
@@ -2004,13 +2045,17 @@ snapshots:
     dependencies:
       '@stardustlc/dsh-updates': 0.2.10
 
+  dsh-model-rank@https://codeload.github.com/Jingxuan-WH/dsh-model-rank/tar.gz/a0803bb94fc84af166983ce4eab1c0dfa41b0496(patch_hash=c95bf9ef74a93360fc050514423cb91144f7fa2a1ae2646334c6c9686e26d94f):
+    dependencies:
+      yaml: 2.9.1
+
   dsh-ops@0.5.7: {}
 
   dsh-rewind-plugin@0.26.0(@deepseek-ai/schemastery@3.19.0):
     optionalDependencies:
       '@deepseek-ai/schemastery': 3.19.0
 
-  dshmarket@1.86.1(patch_hash=f712ff9cb40b1ba5b6684dfd756401e50983b93a103885fb3d27a0dd3b68f7b3)(@deepseek-ai/schemastery@3.19.0):
+  dshmarket@1.88.0(patch_hash=cb6b8c383727b12ffcdd9ae56c0ef8aad6ee4caf607d276eadb594e3bda0782f)(@deepseek-ai/schemastery@3.19.0):
     dependencies:
       js-yaml: 4.3.2
       undici: 7.30.2
@@ -2241,6 +2286,8 @@ snapshots:
     dependencies:
       argparse: 2.0.1
 
+  jsonrepair@3.15.0: {}
+
   leac@0.7.0: {}
 
   libbase64@1.4.1: {}
@@ -2426,6 +2473,10 @@ snapshots:
       yargs: 15.4.1
 
   quick-format-unescaped@4.0.4: {}
+
+  quickjs-emscripten-core@0.32.0:
+    dependencies:
+      '@jitl/quickjs-ffi-types': 0.32.0
 
   real-require@0.2.0: {}
 

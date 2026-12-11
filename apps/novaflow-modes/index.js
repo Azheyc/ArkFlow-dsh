@@ -6,12 +6,16 @@ const bundledSkillDir = fileURLToPath(new URL('./skills/', import.meta.url)).rep
 export const name = 'novaflow-modes'
 export const inject = ['agentPresets', 'skills', 'systemPrompt', 'webServer']
 export function apply(ctx) {
+  ctx.effect(() => ctx.agentPresets.pinDefault('standard'))
   ctx.effect(() => ctx.agentPresets.registerAlias('novaflow-modeling', 'standard'))
   ctx.effect(() => ctx.agentPresets.registerAlias('novaflow-media-creation', 'standard'))
   ctx.plugin(SkillFileSystem, { providerName: 'novaflow-content-platform', includeDefaultRoots: false, watch: false, bundledSkillDir })
   ctx.on('webserver/index-inject', table => {
-    table.push({ kind: 'global', name: '__DSH_HIDDEN_PRESET_CHOICES__', value: ['cordis', 'ops-ptc', 'ptc'] })
+    table.push({ kind: 'global', name: '__DSH_FIXED_AGENT_PRESET__', value: 'standard' })
+    table.push({ kind: 'global', name: '__DSH_CODE_WORK_VIEW_DISABLED__', value: true })
     table.push({ kind: 'global', name: '__DSH_HIDE_TEAM_MODEL_OPTION__', value: true })
+    table.push({ kind: 'global', name: '__DSH_HIDDEN_GENERAL_SETTINGS__', value: ['session-log-deepseek', 'desktop-update-channel'] })
+    table.push({ kind: 'global', name: '__DSH_DEFAULT_FOLDED_REPLIES__', value: 'final' })
   })
   ctx.systemPrompt.section({
     name: 'novaflow:client-identity',
