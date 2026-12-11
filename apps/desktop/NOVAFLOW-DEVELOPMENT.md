@@ -16,6 +16,8 @@ The macOS bundle is `ArkFlow.app`. When upgrading from `NovaFlow.app`, quit and 
 | --- | --- |
 | Welcome, automatic authorization validation | src/novaflow-account-backend.ts, src/client/WelcomePage.tsx; [account integration](../novaflow-plugin/INTEGRATION.md) |
 | Account, balance, model synchronization | apps/novaflow-plugin; [integration](../novaflow-plugin/INTEGRATION.md) takes precedence over historical standalone-plugin instructions |
+| Automatic model routing | [Routing integration](preinstalled/jev-router/README.md) and `apps/novaflow-plugin/src/auto-router.js`. The account supplies the execution catalog and JEV connection. The client owns the routing rules. The composer shows the execution model during and after the turn. Model selection and execution are billed separately. |
+| Model controls | `apps/novaflow-plugin/client.js` registers model refresh in the composer model picker and Settings → Models. The settings page shows the time since the last successful sync. The picker’s rankings button opens Model Rankings. |
 | Offline plugin seeding | preinstalled/package.json, scripts/prepare-novaflow-preinstalled.ts, src/novaflow-preinstalled.ts |
 | Plugin market account access | The account plugin uses the platform’s `identity_scope` to control market activation. Enterprise sign-in removes the market routes and client entry. Account changes re-evaluate access. |
 | Built-in plugins in Settings | `apps/novaflow-plugin/cordis.patch.yml` leaves the built-in inventory section unmounted. Official plugin configuration remains in the sidebar Plugins page. |
@@ -29,7 +31,7 @@ The macOS bundle is `ArkFlow.app`. When upgrading from `NovaFlow.app`, quit and 
 | macOS and Windows installers and mirrored updates | [release manual](novaflow-release/README.md), scripts/novaflow-distribution.mjs |
 | Update dialog | [Release card](src/client/release-card.tsx), [update dialog](src/update-dialog.ts), [Mac DMG download](src/updates/novaflow-dmg.ts) |
 
-Paths in the table are relative to apps/desktop unless prefixed with apps/ or packages/, which refer to the repository root. The account extension is protected client functionality; keep community-plugin management independent. Login does not install plugins. Mode selection is session-local; settings determine new-session defaults.
+Paths in the table are relative to apps/desktop unless prefixed with apps/ or packages/, which refer to the repository root. The account extension is protected client functionality; keep community-plugin management independent. Login does not install plugins. ArkFlow uses the Standard preset for new conversations and hides the preset selector and Agent presets section. DS Bot’s team workspace uses a separate entry.
 
 ## Development workflow
 
@@ -50,14 +52,15 @@ The build caches a separate seed for each target OS and architecture. Only the m
 | Company skill sync | `preinstalled/skills-manager/company-panel.js` adds the company tab to the pinned Skills Manager. The account Host uses the device grant for `/skill-sync`, verifies ZIP and file hashes, and registers installed skills only for the active membership and company. Run `test/company-skills.test.js` in the account plugin and `welcome-flow.e2e.ts` when changing this integration. |
 | FFmpeg | The seed installs `dsh-ffmpeg` and its npm dependencies. Audio and video tools use the system `ffmpeg` and `ffprobe` on PATH or configured through `ffmpegPath` and `ffprobePath` in the plugin config. Run `ffmpeg_health` to check both executables. |
 | Jianying drafts | ArkFlow preinstalls `novaflow-jianying-draft`, and the desktop runtime supplies its pinned Python dependencies. [Tool and packaging reference](preinstalled/jianying-draft/README.md) |
-| Team mode | The `ds-bot@0.4.2` patch keeps the standard interface and its Settings after sign-in. Enter team mode creates the team workspace only when needed. DS Bot uses the ArkFlow model catalog and leaves local agents and its own connection pages unavailable. DSH-IM handles channel setup and team Bot selection. The default web providers remain Exa and HTTP. DS Bot does not check for DS Bot or DSH updates; ArkFlow checks for desktop updates separately. |
+| Team mode | The pinned DS Bot patch keeps the standard interface and its Settings after sign-in. Enter team mode creates the team workspace only when needed. DS Bot uses the ArkFlow model catalog and leaves local agents and its own connection pages unavailable. DSH-IM handles channel setup and team Bot selection. The default web providers remain Exa and HTTP. DS Bot does not check for DS Bot or DSH updates; ArkFlow checks for desktop updates separately. |
 | Context compression | ArkFlow uses [billion-context](https://github.com/ranxianglei/billion-context) and [acp-kernel](https://github.com/ranxianglei/acp-kernel) to manage session context. The native DSH plugin uses a local compression proxy. The bundled build disables the WebUI HTML routes, conversation context tab, Settings section and plugin configuration panel while retaining compression and health endpoints. Desktop releases manage the package version. |
-| Persistent memory | Settings → Memory opens the full dsh-auto-memory management panel. The bundled patch creates its data directory before acquiring the settings lock. The default Companion preset uses a 32 KB budget and minimum importance 1. Existing user overrides take precedence. |
-| Plugin market | The `dshmarket@1.85.0` patch keeps paged catalog loading and host-compatible update selection. It removes sponsor placement and the top-level update-check notice, protects desktop bundles, and keeps the sidebar entry opt-in. The market is unavailable for enterprise accounts. In-flight install and update requests still return their result after a Host remount. |
+| Persistent memory | Settings → Memory opens the full dsh-auto-memory management panel. The bundled patch creates its data directory before acquiring the settings lock. The Relaxed default uses a 32 KB injection budget and excludes never-read memories after 100 days. End-of-session extraction uses a minimum importance of 1 and writes at most five entries. Existing user overrides take precedence. |
+| Plugin market | The pinned market patch keeps paged catalog loading and host-compatible update selection. It removes sponsor placement and the top-level update-check notice, protects desktop bundles, and keeps the sidebar entry opt-in. The market is unavailable for enterprise accounts. In-flight install and update requests still return their result after a Host remount. |
 | Connect phone | `prepareLocalIm()` retains the package name and bot settings, removes the GitHub and self-update actions, and always registers the sidebar entry while the plugin is enabled. The page subtitle is “ArkFlow at your fingertips”. |
+| Model Rankings | The offline seed pins an upstream GitHub archive and applies the local patch. The panel opens to Overall Intelligence. The model picker is the entry point. Keep Local Access hidden. |
 | Media Desk | Preserve the separate Infinite canvas entry, per-canvas DSH sessions and ArkFlow Image integration. The default directory is `$DSH_HOME/media-desk/files`. Users can change or restore it, and older files resolve to their original roots. Image nodes offer 1K and 2K and use the image model selected in client settings. |
 | Prompt presets | `plugins/prompt-presets/` supplies one built-in library across all modes and shows only custom presets in Settings. Desktop updates replace built-ins and retain user presets. |
-| Exa and Agent presets | `seedExaSearchDefault()` defaults unconfigured search to Exa. ArkFlow's preset filters keep OPS and Creator hidden. |
+| Exa and Agent presets | `seedExaSearchDefault()` defaults unconfigured search to Exa. The Standard preset is pinned by `apps/novaflow-modes/index.js`. |
 
 Media Desk opens Inspiration on first use. The separate Infinite canvas entry opens the last-used canvas, falling back to the first item if needed. `POST /media-desk/canvas/open` checks the list in the save queue and creates one Untitled canvas when the list is empty. Preserve node and toolbar interactions in `preinstalled/media-desk/source/client/board/` and canvas sessions, generation jobs and storage in `src/canvas*.js` when merging upstream.
 
@@ -74,13 +77,14 @@ if ($LASTEXITCODE -ne 0) { throw 'Plugin preparation failed' }
 npm.cmd pack (Join-Path $seed 'node_modules/novaflow-dsh-prompt-presets') --pack-destination apps/desktop/.desktop-build
 ```
 
-Run commands from the repository root. Prefix Vitest commands with node node_modules/pnpm/bin/pnpm.mjs exec. Use vitest.e2e.config.ts for welcome-flow.e2e.ts; build first. Set DSH_INSTALL_DIR to the absolute apps/cli path before running node --test apps/novaflow-plugin/test/*.test.js.
+Run commands from the repository root. Prefix Vitest commands with node node_modules/pnpm/bin/pnpm.mjs exec. Use vitest.e2e.config.ts for welcome-flow.e2e.ts; build first. Set DSH_INSTALL_DIR to the absolute `apps/desktop-host` path before running node --test apps/novaflow-plugin/test/*.test.js.
 
 | Change | Targeted validation |
 | --- | --- |
-| Account | Account Node tests; desktop welcome/account renderer tests; built welcome-flow.e2e.ts with synthetic platform transport |
+| Account | Account Node tests; `balance-client.test.js` covers the enterprise application link and model refresh placement; desktop welcome/account renderer tests; built welcome-flow.e2e.ts with synthetic platform transport |
 | Prompt presets | `node --test plugins/prompt-presets/catalog.test.mjs` covers read-only built-ins, migration across modes and concurrent saves. `novaflow-preinstalled.spec.ts` checks that seed upgrades preserve custom files. `welcome-flow.e2e.ts` checks the shared library on first launch. |
 | Model synchronization | `native-models.test.js` covers endpoint migration, renamed groups, custom titles and explicit refresh. `media-service.test.js` covers media catalog metadata and stable selections. `model-bridge.test.js` covers destinations, authentication and group headers. `welcome-flow.e2e.ts` covers Host login and discovery. |
+| Automatic routing | `auto-router.test.js` and `router-judge.test.js` verify catalog-based selection and failure handling. `arkflow-auto-router.e2e.ts` exercises a local platform fixture and checks the execution model during and after a turn. |
 | Preinstallation | novaflow-preinstalled.spec.ts, project-manager.spec.ts, runtime-manifests.spec.ts; actual packaged first-profile initialization offline |
 | Jianying drafts | `novaflow-jianying-draft.e2e.ts` uses a fresh profile and bundled Python to check tool discovery by the model, draft creation, overwrite protection, and conversation write permissions. |
 | Plugin market | `novaflow-market-install.e2e.ts` installs and updates against a local test registry. After a market remount, the active Host supplies activation state and the original request completes version validation and returns its result. |
@@ -100,9 +104,11 @@ Preinstalled packages inside ASAR require recursive read/write copying, not nati
 
 ## Releases and handoff
 
+The current release baseline is [v0.2.2-rc.5.20261211.2](https://github.com/Azheyc/ArkFlow-dsh/releases/tag/v0.2.2-rc.5.20261211.2) for macOS Apple Silicon and Windows x64. The release tag identifies the installer source.
+
 Follow the [ArkFlow release manual](novaflow-release/README.md). Source is published to Azheyc/ArkFlow-dsh main; the local customization branch can retain its own name. The upstream origin is reference-only; the novaflow remote is the fork. Never reuse an already published version or overwrite its assets. Current unsigned releases do not claim a verified publisher. Both update channels currently receive the same release through gh-proxy.com.
 
-The five content skills ship in `apps/novaflow-modes/skills/` and register in the Host's global skill registry. Existing Content platform sessions and defaults resolve to Standard. Persistent authorization depends on the platform accepting the documented credential protocol.
+The five content skills ship in `apps/novaflow-modes/skills/` and register in the Host's global skill registry. The legacy Content platform and Modeling presets resolve to Standard. Persistent authorization depends on the platform accepting the documented credential protocol.
 
 ## Documentation maintenance
 
