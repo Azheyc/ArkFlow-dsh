@@ -1,5 +1,6 @@
 import { ORIGIN, PREFIX, RECORD, NovaError, safeCode, nonce, challenge, equalSecret, callbackOrigin, authorizationUrl, tokenPair, storedGrant } from './protocol.js'
 import { mediaModels } from './media-service.js'
+import { routerCapability } from './router-judge.js'
 import { parseBalance } from './balance.js'
 
 /** Owns the saved account grant, without hardware binding. UI snapshots never contain tokens or PKCE secrets. */
@@ -206,6 +207,7 @@ export class NovaAccount {
         if (generation !== this.generation || this.disposed) throw new NovaError('CANCELLED')
         const models = await this.onCatalog(catalog, selectDefault, { resetModels })
         if (generation !== this.generation || this.disposed) throw new NovaError('CANCELLED')
+        this.routerCapability = routerCapability(catalog)
         this.publish({ connected: true, hasCredential: true, account, models, mediaModels:mediaModels(catalog), error: null })
         // Balance availability must not delay or fail model sign-in/synchronization.
         void this.refreshBalance().catch(()=>{})

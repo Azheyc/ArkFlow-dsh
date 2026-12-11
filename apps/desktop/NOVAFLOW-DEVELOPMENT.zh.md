@@ -8,7 +8,7 @@
 
 桌面图标使用黑底白舟。修改图形时，从[矢量母版](resources/novaflow/app-icon.svg)取帆和船体，由[品牌生成脚本](scripts/render-novaflow-brand.ts)套用连续圆角底板。核对侧栏、首页、Finder、Dock 及 Windows 安装图标，浅色背景下四角应透明。
 
-产品和发行仓库使用 ArkFlow。升级使用既有应用标识 `vip.ycnovaflow.desktop`、用户数据目录及 `NovaFlow.app` / `NovaFlow.exe` 安装名。发布时为旧版 macOS 更新器提供与 ArkFlow 主文件字节相同的 `NovaFlow-…-mac-arm64.dmg`，分别从新旧更新入口核对下载与摘要。详见[桌面发布手册](novaflow-release/README.zh.md)。
+macOS 应用包为 `ArkFlow.app`。从 `NovaFlow.app` 升级时，先退出并重命名旧应用，再用 Finder 替换。两个版本使用相同的应用标识 `vip.ycnovaflow.desktop` 和用户数据目录。Windows 使用 `NovaFlow.exe`。发布时为旧版 macOS 更新器提供与 ArkFlow 主文件字节相同的 `NovaFlow-…-mac-arm64.dmg`，分别从新旧更新入口核对下载与摘要。详见[桌面发布手册](novaflow-release/README.zh.md)。
 
 ## 功能归属
 

@@ -19,6 +19,7 @@ declare module '../contract/chat-nodes.ts' {
 
 declare module '@deepseek-ai/dsh-client-ui-conversation/client' {
   interface ConversationTurnDataMap {
+    'execution-model': string
     /** Closing Assistant and footer facts derived for this completed Turn. */
     'turn-tail': TurnTailChatData
   }
@@ -139,11 +140,44 @@ export const turnTailDefinition: ConversationNodeDefinition<TurnTailState> = {
   },
 }
 
+type TurnExecutionModel = { turn: number; model: string }
+
+function routedModel(event: ConversationMatch['event']): TurnExecutionModel | undefined {
+  if (event.type === 'request/context') return event.data.routed
+  if (event.type !== 'assistant/message') return undefined
+  const source = event.data.message.source
+  if (source.provider !== 'jev' || source.model !== 'auto') return undefined
+  const replay = source.replayState
+  if (!replay || typeof replay !== 'object' || !('response' in replay)) return undefined
+  const response = replay.response
+  if (response && typeof response === 'object' && 'kind' in response && response.kind === 'arkflow-auto'
+    && 'model' in response && typeof response.model === 'string' && response.model) {
+    return { turn: event.data.turn, model: response.model }
+  }
+  return undefined
+}
+
 /**
  * Register completed-Turn footer data and its Chat node contribution.
  * @param ctx - owning UI Conversation context.
  */
 export function registerTurnTailConversationNode(ctx: Context): void {
+  const executionModel: ConversationNodeDefinition<TurnExecutionModel> = {
+    kind: 'execution-model',
+    match: (event) => {
+      const route = routedModel(event)
+      return route ? { id: String(route.turn), role: 'start' } : null
+    },
+    start: (_context, match) => {
+      const route = routedModel(match.event)
+      if (!route) throw new Error('Missing routed model')
+      return route
+    },
+    update: (context, match) => routedModel(match.event) ?? context.state,
+    buildLocationData: ({ state }, scope) => state && scope === 'turn'
+      ? { kind: 'turn', turn: state.turn, key: 'execution-model', value: state.model } : null,
+  }
+  ctx.uiConversation.events.register({ ...executionModel, match: { 'request/context': executionModel.match, 'assistant/message': executionModel.match } })
   const match = turnTailDefinition.match.bind(turnTailDefinition)
   ctx.uiConversation.events.register({
     ...turnTailDefinition,

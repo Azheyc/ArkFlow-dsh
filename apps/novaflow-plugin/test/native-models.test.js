@@ -216,6 +216,24 @@ test('initial login prefers the stable group Sol and retains an existing choice 
   assert.deepEqual(h.state.selection, manual)
 })
 
+test('initial login defaults to auto routing and keeps a later manual choice', async t => {
+  const h = await bindingFor(t)
+  h.ctx.llm = { listProviders: () => [{ id: 'jev', name: '自动路由' }] }
+  const catalog = { items: [row('gpt pro稳定分组', 'openai-response', 'gpt-6.2-sol')],
+    auto_router: { group_id: '快速决策模型直连分组', model_id: 'jev-latest', capability: 'systemone' }, auto_router_status: 'ready' }
+  const [sol] = await h.binding.update(catalog, true, { resetModels: true })
+  assert.deepEqual(h.state.selection, { provider: 'jev', model: 'auto', reasoningEffort: 'high' })
+  await h.binding.update(catalog, true, { resetModels: true })
+  assert.deepEqual(h.state.selection, { provider: 'jev', model: 'auto', reasoningEffort: 'high' })
+  const manual = { provider: sol.provider, model: sol.id, reasoningEffort: 'medium' }
+  h.state.selection = manual
+  await h.binding.update(catalog, true, { resetModels: true })
+  assert.deepEqual(h.state.selection, manual)
+  h.state.selection = { provider: 'jev', model: 'auto', reasoningEffort: 'high' }
+  await h.binding.update({ items: catalog.items, auto_router_status: 'forbidden' }, true, { resetModels: true })
+  assert.deepEqual(h.state.selection, { provider: sol.provider, model: sol.id, reasoningEffort: 'high' })
+})
+
 test('repeated sync updates platform capacities and preserves native names, removals and unrelated providers', async t => {
   const h = await bindingFor(t)
   const catalog = { items: [row('A', 'anthropic', 'claude-opus-4-6'), row('A', 'anthropic', 'claude-custom-model')] }

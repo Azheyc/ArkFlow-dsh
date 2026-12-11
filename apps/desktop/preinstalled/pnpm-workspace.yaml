@@ -5,15 +5,15 @@ autoInstallPeers: false
 enableGlobalVirtualStore: false
 ignoreScripts: true
 patchedDependencies:
-  dsh-auto-memory@1.11.0: patches/dsh-auto-memory@1.11.0.patch
-  ds-bot@0.4.2: patches/ds-bot@0.4.2.patch
-  dshmarket@1.85.0: patches/dshmarket@1.85.0.patch
+  dsh-auto-memory@1.13.0: patches/dsh-auto-memory@1.13.0.patch
+  ds-bot@0.4.7: patches/ds-bot@0.4.7.patch
+  dshmarket@1.86.1: patches/dshmarket@1.86.1.patch
 minimumReleaseAgeExclude:
-  - billion-context@0.1.218
-  - dshmarket@1.85.0
-  - ds-bot@0.4.2
-  - dsh-auto-memory@1.11.0
-  - "@michengai/dsh-skills-manager@1.5.5"
+  - billion-context@0.1.219
+  - dshmarket@1.86.1
+  - ds-bot@0.4.7
+  - dsh-auto-memory@1.13.0
+  - "@michengai/dsh-skills-manager@1.5.8"
   - dsh-ops@0.5.7
   - dsh-rewind-plugin@0.26.0
   - dsh-ffmpeg@0.7.23

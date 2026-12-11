@@ -25,9 +25,9 @@ DSH_PACKAGING_PRESET=test DSH_PACKAGING_CONFIG_DIR="$PWD/apps/desktop/novaflow-r
 
 test 预设将发布配置与上游测试策略服务隔离。ArkFlow 安装包文件名使用版本、平台和架构，签名状态由构建和发布记录注明。Windows 可能显示未知发布者。签名使用 ArkFlow 自己的证书并沿用现有签名流程。
 
-临时签名的 ArkFlow DMG 在 Finder 中显示两步安装向导。将 ArkFlow 拖入 Applications。若 macOS 提示应用已损坏，退出应用，双击镜像中的「修复 ArkFlow.command」。工具核对安装包和已安装副本，清除应用的下载隔离标记。只有程序内容与镜像一致且外层签名损坏时，才尝试重新签名。内容或版本不同会提示从对应的 DMG 重新安装。向导背景的普通和 Retina 图层由 `dmg/render-guide.py` 在 macOS 上通过 Pillow 和 `tiffutil` 生成。
+临时签名的 DMG 在 Finder 中显示安装向导，引导将 `ArkFlow.app` 拖入「应用程序」。若 macOS 提示应用已损坏，双击镜像中的 `Fix Damaged App.command`。该工具复用 GitHub Stars Manager 的修复脚本，修复对象为 ArkFlow。它清除应用的隔离标记和扩展属性，严格签名校验失败时才重新做临时签名。若修复工具本身也被拦截，在「隐私与安全性」中点「仍要打开」。向导背景的普通和 Retina 图层由 `dmg/render-guide.py` 在 macOS 上通过 Pillow 和 `tiffutil` 生成。
 
-公开制品使用 ArkFlow 前缀。应用包、可执行文件和安装目录保留原有名称，应用 ID、数据路径、包 ID 和授权协议保持兼容。新版本使用 `Azheyc/ArkFlow-dsh` 仓库，旧客户端通过 GitHub 原仓库名的跳转继续更新。两份 Mac 清单都列出字节一致的旧 DMG 别名，其 URL 必须保留 `Azheyc/NovaFlow-dsh`，供已发布的客户端精确匹配。两个 DMG 条目均带大小和 SHA-512 校验值。
+公开制品使用 ArkFlow 前缀。Windows 沿用原可执行文件名和安装目录。两端沿用原应用 ID、数据路径、包 ID 和授权协议。新版本使用 `Azheyc/ArkFlow-dsh` 仓库，旧客户端通过 GitHub 原仓库名的跳转继续更新。两份 Mac 清单都列出字节一致的旧 DMG 别名，其 URL 必须保留 `Azheyc/NovaFlow-dsh`，供已发布的客户端精确匹配。两个 DMG 条目均带大小和 SHA-512 校验值。
 
 图标母版位于 `resources/novaflow/app-icon.svg`。运行 `node --import tsx apps/desktop/scripts/render-novaflow-brand.ts` 可重新生成系统和客户端素材。Dock、应用图标、开屏、插件、favicon 和安装器共用连续圆角底板。托盘和动画使用透明舟形。Apple touch 和可遮罩网页图标保留满幅底色，由系统裁切。更换素材后，用 `dmg/render-guide.py` 更新 Finder 安装向导。
 

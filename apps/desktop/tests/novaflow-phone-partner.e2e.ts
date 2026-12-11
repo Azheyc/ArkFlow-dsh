@@ -29,6 +29,11 @@ it.skipIf(!existsSync(builtHost))('binds a phone private chat to a desktop-owned
     const { url } = await host.start()
     const origin = new URL(url).origin
     const headers = { cookie: await authenticateWebHost(url), origin, 'content-type': 'application/json' }
+    const standardRoster = await fetch(`${origin}/api/bot`, { method: 'POST', headers, body: JSON.stringify({
+      endpoint: 'state', payload: { bootstrap: false },
+    }) })
+    expect(standardRoster.status).toBe(200)
+    await expect(standardRoster.json()).resolves.toMatchObject({ ok: true, value: { mainBotId: null, releaseNotes: null } })
     const rpc = async (method: string, payload: Record<string, string>, endpoint = 'dsh-im/dsh-im-delivery') => {
       const response = await fetch(`${origin}/api/${endpoint}`, { method: 'POST', headers, body: JSON.stringify({
         type: 'client-request', rpcId: randomUUID(), method: endpoint, payload: { method, payload },

@@ -2,6 +2,8 @@ import Schema from '@deepseek-ai/schemastery'
 import { NovaApi, NovaError, safeCode, callbackOrigin } from './src/protocol.js'
 import { NovaAccount } from './src/account.js'
 import { loadNativeLibraries, createModelBinding } from './src/native-models.js'
+import { createAutoRouter } from './src/auto-router.js'
+import { classifyTask } from './src/router-judge.js'
 import { randomBytes } from 'node:crypto'
 import { createMediaService } from './src/media-service.js'
 import { createMediaContexts } from './src/media-context.js'
@@ -38,10 +40,24 @@ export async function apply(ctx, rawConfig) {
     return () => { clearInterval(timer); companySkills.dispose() }
   })
   binding = await createModelBinding(ctx, account, config, libraries, {whenReady:()=>modelStartup.promise})
-  ctx.provide('novaFlowModelTransport', { async fetch(provider, key, input, init) {
+  ctx.provide('novaFlowModelTransport', { async fetch(provider, key, input, init, reportFailure) {
     await modelStartup.promise
-    return binding.bridge.platformFetch(provider, key, input, init)
+    return binding.bridge.platformFetch(provider, key, input, init, reportFailure)
   } })
+  const routerAccount = () => account.state.connected && !account.signingOut && !account.disposed
+    ? `${account.generation}:${account.state.account.role}` : null
+  ctx.provide('arkflowRouter', {
+    accountKey: routerAccount,
+    createAdapter(llm, onRoute) {
+      return createAutoRouter({ llm, onRoute,
+        routingState: () => routerAccount() ? {
+          accountKey: routerAccount(),
+          models: binding.routingModels(),
+        } : null,
+        classify: input => classifyTask(account, input),
+      })
+    },
+  })
   ctx.provide('novaflowAccount', account)
   ctx.effect(() => () => { identityReady = false; marketAccess.set(false); return account.dispose(false) })
   media = createMediaService({account,credentials:ctx.credentials,api:new NovaApi(),workspace:ctx.workingDirectory.defaultDirectory})

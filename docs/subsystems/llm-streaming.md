@@ -471,6 +471,8 @@ interface LlmProviderInfo {
   description?: string
   /** Relative cost for the same model on this route for the current account. */
   priceMultiplier?: number
+  /** Lowest and highest known execution-group multipliers for a routed provider. */
+  priceMultiplierRange?: readonly [number, number]
 }
 ```
 
@@ -698,6 +700,12 @@ interface GenerateOptions<Purpose extends string = LlmRequestPurpose> {
    * to separate cursors; adapters may map it to model-hidden transport metadata.
    */
   sessionId?: Branded<'SessionId'>
+  /** Optional provider-side affinity key for delegated model routes. Host authorization still uses sessionId. */
+  providerSessionId?: string
+  /** Session-local turn number, stable across all requests and retries for that turn. */
+  turn?: number
+  /** Report the execution model selected by a routing adapter before waiting for its response. */
+  onExecutionModel?: (model: string) => void
   /**
    * Provider-neutral classification for an auxiliary model call. Adapters may
    * map the purpose to model-hidden transport metadata. Ordinary conversation
@@ -910,6 +918,12 @@ interface PreparedLlmCall {
  * DeepSeek and library-backed pi-ai adapters meet this contract through different internals.
  */
 declare abstract class LlmAdapter {
+  /**
+   * Report the execution-group price range for a routed provider.
+   * @param provider - A route registered with this adapter.
+   * @returns The lowest and highest known multipliers, when available.
+   */
+  executionPriceRange?(provider: string): readonly [number, number] | undefined;
   /**
    * Describe one provider route owned by this adapter.
    * @param provider - a route passed to `registerAdapter()` for this instance.

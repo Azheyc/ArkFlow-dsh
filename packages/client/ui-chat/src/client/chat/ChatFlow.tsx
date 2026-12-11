@@ -8,6 +8,7 @@ import { ChatGroupSeat } from './ChatGroupSeat.tsx'
 import { PendingSteeringBubble, PendingSubmissionBubble } from './MessageItem.tsx'
 import { chatRenderKey } from './render-entry.ts'
 import { RunningStatus } from './RunningStatus.tsx'
+import { useTurnDataValue } from './use-turn-data.ts'
 
 /** A local submission echo, or a Host-pending steering item without a local submission. */
 type PendingInput = ChatFlowSlotProps['pendingInputs'][number]
@@ -44,6 +45,11 @@ export const ChatFlow = memo(function ChatFlow({
     return (location?.kind === 'turn' || location?.kind === 'step') && location.turn.status === 'open'
   })
   const holding = !running && latestTurnOpen
+  const runningTurnData = useChatNode(latestTurnAnchor ?? '', (node) => {
+    const location = node?.location
+    return (location?.kind === 'turn' || location?.kind === 'step') && location.turn.status === 'open' ? location.turn.data : undefined
+  })
+  const executionModel = useTurnDataValue(runningTurnData, 'execution-model')
   const seatProps = {
     nodeStore, useChatNode, useChatNodeBottom, useChatNodeProcess, usePresentation,
     useStore, actions, renderSlot, t, useGroupAction, deferCollapse,
@@ -94,7 +100,7 @@ export const ChatFlow = memo(function ChatFlow({
   return [
     ...rows, ...leadingRows, ...openingRows,
     ...running || holding ? [<RunningStatus key="running" startTime={runningStartTime} paused={disconnected}
-      holding={holding} t={t} />] : [],
+      holding={holding} executionModel={executionModel} t={t} />] : [],
     ...pendingRows,
   ]
 })

@@ -22,9 +22,12 @@ async function main(): Promise<void> {
   if (process.connected) process.send?.({ type: 'starting', runId }, (error) => { if (error !== null) console.error(error) })
   const runtimeDir = process.argv[2] as string
   const projectDir = process.argv[3] as string
+  const installDir = join(runtimeDir, 'node_modules', '@deepseek-ai', 'dsh')
+  const installAnchor = join(installDir, 'package.json')
+  // Plugins can use this directory to resolve dependencies from the running DSH installation.
+  process.env.DSH_INSTALL_DIR = installDir
   // Set before the launch-environment snapshot and profile evaluation; empty means the payload sits beside the runtime directory.
   process.env.DSH_PRIMARY_RUNTIME = process.argv[4] || join(runtimeDir, '..', 'runtime', 'primary-runtime')
-  const installAnchor = join(runtimeDir, 'node_modules', '@deepseek-ai', 'dsh', 'package.json')
   const profile = loadProfileDirectory('dsh', projectDir, installAnchor)
   reportSkippedBundles('dsh', profile)
   const policy = join(runtimeDir, 'novaflow-preinstalled', 'novaflow-builtins.json')

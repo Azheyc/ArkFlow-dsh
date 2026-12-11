@@ -123,8 +123,7 @@ export function createElectronBuilderConfig(
       ...packaged === undefined ? {} : { dshBuildCommit: packaged.commit, dshBuildDirty: packaged.dirty },
     },
     productName: novaFlow ? 'ArkFlow' : 'DeepSeek Harness',
-    // Preserve the executable, bundle and Windows installation directory of existing installations.
-    ...(novaFlow ? { executableName: 'NovaFlow' } : {}),
+    ...(novaFlow ? { executableName: packagesMacOS ? 'ArkFlow' : 'NovaFlow' } : {}),
     // The default copyright uses author.name; this line names the product instead.
     copyright: `Copyright © ${new Date().getFullYear()} \${productName}`,
     artifactName: `${desktopDistributionArtifactBase(env, '${version}', '${os}', '${arch}', output.suffix)}.\${ext}`,
@@ -202,7 +201,7 @@ export function createElectronBuilderConfig(
         contents: [
           { x: 172, y: 145, type: 'file' },
           { x: 548, y: 145, type: 'link', path: '/Applications' },
-          { x: 568, y: 327, type: 'file', path: dmgResource('修复 ArkFlow.command') },
+          { x: 583, y: 397, type: 'file', path: dmgResource('Fix Damaged App.command') },
           // Finder also positions these generated files when “Show hidden files” is enabled.
           { x: 100, y: 650, type: 'file', name: '.background.tiff', path: dmgResource('guide.tiff') },
           { x: 280, y: 650, type: 'file', name: '.VolumeIcon.icns', path: dmgResource('volume.icns') },

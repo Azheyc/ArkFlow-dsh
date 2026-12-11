@@ -67,7 +67,13 @@ it('uses the same mirror for both channels and refuses upstream publication', ()
   expect(mac.productName).toBe('ArkFlow')
   expect(mac.extraMetadata).toHaveProperty('novaFlowManualMacUpdate', true)
   expect(mac.artifactName).toBe('ArkFlow-${version}-${os}-${arch}.${ext}')
-  expect(mac.executableName).toBe('NovaFlow')
+  expect(mac.executableName).toBe('ArkFlow')
+  expect(mac.appId).toBe('vip.ycnovaflow.desktop')
+  expect(mac.dmg).toMatchObject({ contents: [
+    { type: 'file' }, { type: 'link', path: '/Applications' },
+    { type: 'file', path: expect.stringMatching(/Fix Damaged App\.command$/u) },
+    { name: '.background.tiff' }, { name: '.VolumeIcon.icns' },
+  ] })
   expect(mac.mac).toMatchObject({ target: ['dmg', 'zip'] })
   expect(mac.protocols[0].schemes).toEqual(['novaflow'])
   expect(mac.publish?.[0].url).toContain('/Azheyc/ArkFlow-dsh/releases/latest/download/')

@@ -8,7 +8,7 @@ This reference maps ArkFlow customization to its owning source and validation. T
 
 The desktop icon shows a white boat on a black tile. The [brand generator](scripts/render-novaflow-brand.ts) reads the sails and hull from the [vector master](resources/novaflow/app-icon.svg) and applies the continuous-corner outline. Check the sidebar, home screen, Finder, Dock and Windows installer against a light background to verify the transparent corners.
 
-The product and release repository use ArkFlow. Upgrades retain the `vip.ycnovaflow.desktop` application ID, existing profile directories and the `NovaFlow.app` / `NovaFlow.exe` installation names. Publish a byte-identical `NovaFlow-…-mac-arm64.dmg` alias for older macOS updaters. Verify downloads and digests through both update feeds. See the [desktop release manual](novaflow-release/README.md).
+The macOS bundle is `ArkFlow.app`. When upgrading from `NovaFlow.app`, quit and rename the installed bundle before replacing it in Finder. Both versions use `vip.ycnovaflow.desktop` and the same profile directories. Windows uses `NovaFlow.exe`. Publish a byte-identical `NovaFlow-…-mac-arm64.dmg` alias for older macOS updaters. Verify downloads and digests through both update feeds. See the [desktop release manual](novaflow-release/README.md).
 
 ## Feature ownership
 

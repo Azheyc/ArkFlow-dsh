@@ -23,7 +23,7 @@ export const zh = {
   'menu.aria': '模型与推理等级',
   'menu.model': '模型',
   'menu.effort': '推理等级',
-  'effort.providerDefault': 'Default',
+  'effort.providerDefault': '默认',
   'status.loading': '正在刷新模型列表…',
   'error.action': '模型操作失败：{message}',
   'error.sessionInUse': '当前会话已被占用，可能是其他正在运行的 DSH 导致的（如其他 dsh web、桌面端），请退出其他正在运行的 DSH 后重试。',
@@ -38,6 +38,12 @@ export const zh = {
 
 /** The model namespace key union. */
 export type ModelKey = keyof typeof zh
+
+/** Chinese labels for standard effort names. Provider-defined labels keep their own wording. */
+export const standardEffortNamesZh: ReadonlyMap<string, string> = new Map([
+  ['off', '关闭'], ['none', '无'], ['minimal', '最低'], ['low', '低'],
+  ['medium', '中'], ['high', '高'], ['xhigh', '超高'], ['max', '最高'],
+])
 
 /** English dictionary, checked complete against the zh key set. */
 export const en = {

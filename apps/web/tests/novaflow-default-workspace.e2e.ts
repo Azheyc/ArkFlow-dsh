@@ -17,7 +17,7 @@ function isTeamState(response: Response, bootstrap?: boolean): boolean {
 
 const settle = { timeout: 15_000 }
 
-it.skipIf(!existsSync(builtHost))('starts in the default workspace and initializes the team on entry', async () => {
+it.skipIf(!existsSync(builtHost))('starts in the default workspace and switches to team mode and back', async () => {
   const root = mkdtempSync(join(tmpdir(), 'novaflow-default-workspace-'))
   let host: DesktopHostProcess | undefined
   let browser: Browser | undefined
@@ -33,6 +33,12 @@ it.skipIf(!existsSync(builtHost))('starts in the default workspace and initializ
     const { url } = await host.start()
     browser = await chromium.launch()
     const page = await newEnglishPage(browser)
+    const updateChecks: string[] = []
+    page.on('request', (request) => {
+      if (new URL(request.url()).pathname !== '/api/bot' || request.method() !== 'POST') return
+      const body = request.postDataJSON() as { endpoint?: string } | null
+      if (body?.endpoint === 'update-check') updateChecks.push(body.endpoint)
+    })
     await page.addInitScript(() => {
       Object.defineProperty(globalThis, 'dshDesktop', { value: { protocolVersion: 1 } })
       document.addEventListener('DOMContentLoaded', () => {
@@ -52,12 +58,27 @@ it.skipIf(!existsSync(builtHost))('starts in the default workspace and initializ
     expect(await page.getByText('团队工作区', { exact: true }).count()).toBe(0)
 
     const team = page.getByRole('button', { name: 'Enter team mode' })
+    await expect.poll(() => team.evaluate(button => getComputedStyle(button).marginBlockEnd), settle).toBe('12px')
+    expect(await team.locator('.bt-mark').evaluate(mark => getComputedStyle(mark).getPropertyValue('--bt-ink-blue').trim())).toBe('#2563EB')
     const [teamPoll] = await Promise.all([
       page.waitForResponse(response => isTeamState(response, true)),
       team.click(settle),
     ])
     expect(await teamPoll.json()).toMatchObject({ ok: true, value: { bots: [expect.objectContaining({ name: 'Chief' })] } })
     await expect.poll(() => page.getByText('Chief', { exact: true }).first().isVisible(), settle).toBe(true)
+
+    const footer = page.locator('.bt-leftcol-foot')
+    const account = footer.getByRole('button', { name: 'Account', exact: true })
+    await account.click(settle)
+    const menu = page.getByRole('menu', { name: 'Account', exact: true })
+    await expect.poll(() => menu.getByRole('menuitem', { name: 'Settings', exact: true }).isVisible(), settle).toBe(true)
+    expect(await menu.getByRole('menuitem', { name: /Connectors|Switch to classic Agent mode/ }).count()).toBe(0)
+    await account.click(settle)
+
+    const back = footer.getByRole('button', { name: 'Switch to classic Agent mode', exact: true })
+    await back.click(settle)
+    await expect.poll(() => team.isVisible(), settle).toBe(true)
+    expect(updateChecks).toEqual([])
   } finally {
     await browser?.close()
     await host?.stop()

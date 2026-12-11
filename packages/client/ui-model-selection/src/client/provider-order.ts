@@ -13,6 +13,24 @@ function familyOf(group: ModelProviderGroup): number {
 
 const legacyPriority = (id: string) => id === 'deepseek-account' ? 0 : id === 'deepseek-official' ? 1 : 2
 
+/** Identify the virtual model used by ArkFlow's automatic selection. */
+export const isAutoRoute = (provider: string, model: string) => provider === 'jev' && model === 'auto'
+
+/** Tell users how to regain access to manual model selection. */
+export const autoRouteLockMessage = { zh: '请先关闭「自动选择模型」，再手动选择', en: 'Turn off “Auto-select model” to choose a model manually.' }
+
+/**
+ * Display the account price on the group heading in either model picker.
+ * @param group - Provider group with an optional price or price range.
+ * @returns Formatted multiplier when the group reports a price.
+ */
+export function multiplierBadge(group: ModelProviderGroup): string | undefined {
+  if (group.priceMultiplier !== undefined) return `${group.priceMultiplier}×`
+  if (!group.priceMultiplierRange) return undefined
+  const [min, max] = group.priceMultiplierRange
+  return min === max ? `${min}×` : `${min}×–${max}×`
+}
+
 /**
  * Order groups by model family and then account price, with unpriced groups last in each family.
  * @param groups - Provider groups in catalog order.

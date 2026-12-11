@@ -72,22 +72,27 @@ function prepareLocalBillionContext(target: string): void {
     [/  ctx\.slots\.inject\(\s*"plugins\.bundle\.config",[\s\S]*?  \);\n/, ''],
     [/  const ctxGate = readCtxTabFace\(\);\n  if \(!ctxGate.hidden\) \{[\s\S]*?\n  \}\n/, ''],
   ])
-  for (const file of ['index.js', 'agent/dsh-native.js']) {
-    patch(file, [
-      // Keep JSON health/status and compression RPCs on the existing listener.
-      ['if(accept.includes("text/html")){res.writeHead(302,{location:"/__bili/"});res.end();return}', 'if(accept.includes("text/html")){res.writeHead(404);res.end();return}'],
-      [/if\(req.method==="GET"&&req.url!==void 0&&\(req.url==="\/__bili\/"\|\|req.url.startsWith\("\/__bili\/\?"\)\)\)\{[\s\S]*?return\}(?=if\(req.method==="GET"&&req.url==="\/__bili\/config"\))/, 'if(req.url!==void 0&&["/__bili","/__bili/"].includes(req.url.split("?",2)[0])){res.writeHead(404);res.end();return}'],
-    ])
+  const chunks = readdirSync(join(root, 'chunks')).filter(file => file.endsWith('.js'))
+  const chunkWith = (needle: string): string => {
+    const matches = chunks.filter(file => readFileSync(join(root, 'chunks', file), 'utf8').includes(needle))
+    if (matches.length !== 1) throw new Error(`Cannot locate the pinned billion-context chunk: ${needle}`)
+    return join('chunks', matches[0]!)
   }
-  patch('index.js', [
+  patch(chunkWith('location:"/__bili/"'), [
+    // Keep JSON health/status and compression RPCs on the existing listener.
+    ['if(accept.includes("text/html")){res.writeHead(302,{location:"/__bili/"});res.end();return}', 'if(accept.includes("text/html")){res.writeHead(404);res.end();return}'],
+    [/if\(req.method==="GET"&&req.url!==void 0&&\(req.url==="\/__bili\/"\|\|req.url.startsWith\("\/__bili\/\?"\)\)\)\{[\s\S]*?return\}(?=if\(req.method==="GET"&&req.url==="\/__bili\/config"\))/, 'if(req.url!==void 0&&["/__bili","/__bili/"].includes(req.url.split("?",2)[0])){res.writeHead(404);res.end();return}'],
+  ])
+  patch(chunkWith('Buffer.from(renderStartupFailurePage(info)'), [
     ['const body=Buffer.from(renderStartupFailurePage(info),"utf8");res.writeHead(503,{"content-type":"text/html; charset=utf-8","content-length":body.length});res.end(body)', 'res.writeHead(503,{"content-type":"application/json; charset=utf-8"});res.end(JSON.stringify({ok:false,error:info.message}))'],
+    [/if\(incompatible==="code-fingerprint-mismatch"&&c.health\?\.version!==void 0&&isNewerSameLaneHolder\([\s\S]*?incompatible=adoptedShape\}\}/, ''],
+  ])
+  patch('index.js', [
     // A desktop release owns the customized package; upstream self-install would restore its UI.
     [/if\(opts.autoUpdate\)\{startAutoUpdate\(updateOpts\)\}registerUpdateActions\(updateOpts\);if\(opts.advisoryCheck\)\{[\s\S]*?\}\)\}(?=if\(opts.releaseNotesCheck\))/, ''],
   ])
   patch('agent/dsh-native.js', [
     ['base.contextTab=dshContextTabEnabled()', 'base.contextTab=false'],
-    // An unmodified, newer daemon must not replace the desktop-owned proxy.
-    [/if\(incompatible==="code-fingerprint-mismatch"&&c.health\?\.version!==void 0&&isNewerSameLaneHolder\([\s\S]*?incompatible=adoptedShape\}\}/, ''],
   ])
 }
 
@@ -206,9 +211,9 @@ function prepareLocalIm(target: string): void {
   host = host.replace(check, 'if(r&&!r.installed)return{state:"missing",bots:[]};if(r&&!r.enabled)return{state:"disabled",bots:[]}')
   // Hook account setup after the workspace exists but before its inbound runtime starts.
   const setupHooks = [
-    ['dsBot:hZ(G)});if(typeof F.listSessionSyncTargets', 'dsBot:hZ(G)});installSetupPartners(G,U,F);if(typeof F.listSessionSyncTargets'],
-    ['let et=yi(Ae,{dsBot:t.deliveryService?.dsBot,botId:Ue', 'await t.deliveryService?.applySetupPartner("feishu",Ue,le,_);let et=yi(Ae,{dsBot:t.deliveryService?.dsBot,botId:Ue'],
-    ['let Ie=yi(q,{dsBot:t.deliveryService?.dsBot,botId:V', 'await t.deliveryService?.applySetupPartner("weixin",V,ce,_);let Ie=yi(q,{dsBot:t.deliveryService?.dsBot,botId:V'],
+    ['dsBot:vX(N)});if(typeof $.listSessionSyncTargets', 'dsBot:vX(N)});installSetupPartners(N,H,$);if(typeof $.listSessionSyncTargets'],
+    ['let ve=Ci(se,{dsBot:t.deliveryService?.dsBot,botId:Et', 'await t.deliveryService?.applySetupPartner("feishu",Et,At,M);let ve=Ci(se,{dsBot:t.deliveryService?.dsBot,botId:Et'],
+    ['let Ee=Ci(ne,{dsBot:t.deliveryService?.dsBot,botId:he', 'await t.deliveryService?.applySetupPartner("weixin",he,Ce,M);let Ee=Ci(ne,{dsBot:t.deliveryService?.dsBot,botId:he'],
   ] as const
   for (const [original, replacement] of setupHooks) {
     if (host.split(original).length !== 2) throw new Error('Cannot locate the DSH-IM account setup hook')
@@ -239,8 +244,16 @@ export function prepareNovaFlowPreinstalled(buildTarget = resolveDesktopBuildTar
   const draftSource = join(source, 'jianying-draft')
   const draftFiles = ['package.json', 'cordis.patch.yml', 'index.js', 'create-draft.py', 'python-lock.json', 'README.md', 'README.zh.md']
   const draftManifest = JSON.parse(readFileSync(join(draftSource, 'package.json'), 'utf8')) as { name: string; version: string }
+  const routerSource = join(source, 'jev-router')
+  const routerManifest = JSON.parse(readFileSync(join(routerSource, 'package.json'), 'utf8')) as { name: string; version: string; files: string[] }
+  const routerFiles = [...routerManifest.files, 'package.json']
   const hash = createHash('sha256').update(nativeTarget).update(readFileSync(import.meta.filename))
   for (const file of draftFiles) hash.update(readFileSync(join(draftSource, file)))
+  for (const item of routerFiles) {
+    const path = join(routerSource, item)
+    const entries = lstatSync(path).isDirectory() ? readdirSync(path, { recursive: true, encoding: 'utf8' }).sort().map(name => join(path, name)) : [path]
+    for (const file of entries) if (lstatSync(file).isFile()) hash.update(relative(routerSource, file)).update(readFileSync(file))
+  }
   const companyPanel = readFileSync(join(source, 'skills-manager/company-panel.js'), 'utf8')
   hash.update(companyPanel)
   for (const file of ['setup-partner-client.js', 'setup-partner.mjs']) hash.update(readFileSync(join(source, 'im', file)))
@@ -283,6 +296,10 @@ export function prepareNovaFlowPreinstalled(buildTarget = resolveDesktopBuildTar
     mkdirSync(draftTarget, { recursive: true })
     for (const file of draftFiles) cpSync(join(draftSource, file), join(draftTarget, file))
     manifest.dependencies[draftManifest.name] = draftManifest.version
+    const routerTarget = join(target, 'node_modules', routerManifest.name)
+    mkdirSync(routerTarget, { recursive: true })
+    for (const file of routerFiles) cpSync(join(routerSource, file), join(routerTarget, file), { recursive: true })
+    manifest.dependencies[routerManifest.name] = routerManifest.version
     mkdirSync(promptTarget, { recursive: true })
     for (const file of promptFiles) cpSync(join(promptSource, file), join(promptTarget, file))
     const client = readFileSync(join(promptSource, 'client.jsx'), 'utf8').replace("'__PROMPT_STYLES__'", () => JSON.stringify(readFileSync(join(promptSource, 'style.css'), 'utf8')))

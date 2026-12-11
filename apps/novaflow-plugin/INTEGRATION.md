@@ -45,3 +45,5 @@ An uncertain legacy refresh calls `POST /api/novaflow/v1/desktop/auth/restore` w
 ## Company skill sharing
 
 Enterprise users can preview local skill files in the Skills Manager company tab and share them. The author or a company administrator can publish a revision to the existing record. Web, desktop and Magpie use the same company skill ID and version. Desktop bundled skills ship independently. Explicit sharing creates a separate company record.
+
+The development variant of `@zrxparley/dsh-jev-harness` registers `jev/auto` through the account plugin. Each new user instruction is classified once with the catalog's `auto_router` capability. The platform bills classification and execution separately. Execution uses ordinary authorized groups. Provider affinity is scoped to the session, execution model and group, while tools and attachments keep their original session identity.

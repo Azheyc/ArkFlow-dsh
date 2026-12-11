@@ -154,7 +154,7 @@ const fixedImageSizes = model => /^(dall-e|gpt-image-1|chatgpt-image)/.test(mode
 const requestedImageSize = args => args.size?.normalize('NFKC').trim()
 
 function fallbackImageRoutes(models, primary, args) {
-  if (args.allow_fallback === false || args.model || args.group) return []
+  if (args.allow_fallback === false || args.requested_model || args.model || args.group) return []
   const size = requestedImageSize(args)
   const ratio = /^\d+\s*:\s*\d+$/.test(size ?? '') ? size.replace(/\s/g, '') : undefined
   const tier = pixelSizePattern.test(size ?? '') ? undefined : args.resolution ?? size?.toUpperCase()
@@ -663,6 +663,11 @@ export function createMediaService({account,credentials,api,workspace,fetchImpl=
     if (!owner) bad('AUTH_REQUIRED')
     const retryOf = args.retry_of
     let choice = selected[kind]
+    if (args.requested_model !== undefined) {
+      if (typeof args.requested_model !== 'string' || !args.requested_model.trim() || retryOf || args.model) bad('INVALID_REQUEST')
+      const matchingGroup = choice?.id === args.requested_model ? choice.group : undefined
+      choice = { id: args.requested_model, group: args.group ?? matchingGroup }
+    }
     if (previous) {
       if (previous.owner !== owner || !canChangeVideoModel(previous)) bad('MEDIA_VIDEO_RETRY_UNAVAILABLE')
       if (previous.model === args.model) bad('MEDIA_VIDEO_RETRY_SAME_MODEL')
@@ -674,7 +679,7 @@ export function createMediaService({account,credentials,api,workspace,fetchImpl=
     const group = choice?.group || args.group
     const routes = kind === 'image' ? await imageRoutes(model,group,args) : undefined
     const route = routes ? routes[0] : await select(kind,model,group).catch(error => {
-      if (retryOf === undefined && choice && error instanceof NovaError && error.code === 'MEDIA_MODEL_UNAVAILABLE') return undefined
+      if (!args.requested_model && retryOf === undefined && choice && error instanceof NovaError && error.code === 'MEDIA_MODEL_UNAVAILABLE') return undefined
       throw error
     })
     await ensureIdentity(owner)

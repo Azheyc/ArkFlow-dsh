@@ -37,7 +37,7 @@ const deferred = () => {let resolve;const promise=new Promise(done=>{resolve=don
 async function fixture(t, options={}) {
   let bridge
   const calls=[],rejections=[],backpressure=[]
-  const account={accessToken:async()=>TOKEN,rejectToken:async token=>{rejections.push(token)},...options.account}
+  const account={state:{account:{role:'personal'}},accessToken:async()=>TOKEN,rejectToken:async token=>{rejections.push(token)},...options.account}
   const server=http.createServer((req,res)=>{
     const write=res.write.bind(res)
     res.write=(...args)=>{const ready=write(...args);if(!ready)backpressure.push(true);return ready}
@@ -193,23 +193,60 @@ test('caps a chunked JSON upload at 16 MiB',async t=>{
   assert.equal(r.status,413);assert.equal(f.calls.length,0)
 })
 
-test('HTTP errors are safe OpenAI envelopes; 401 rejects only the issued device token without retry',async t=>{
+test('Unclassified HTTP errors do not invalidate the device token',async t=>{
   let code=401
   const f=await fixture(t,{fetchImpl:async()=>new Response('upstream secret '+TOKEN+' '+KEY,{status:code,headers:{'content-type':'application/json','set-cookie':TOKEN}})})
-  for(const status of [401,403,429,500]){
+  for(const status of [401,402,403,429,500]){
     code=status
     const r=await f.request()
     assert.equal(r.status,status);assert.equal(r.body.includes(TOKEN),false);assert.equal(r.body.includes(KEY),false);assert.equal(r.headers['set-cookie'],undefined)
     const error=JSON.parse(r.body).error
-    assert.equal(error.type,'novaflow_bridge_error');assert.equal(error.code,status===401?'ACCOUNT_TOKEN_REJECTED':'UPSTREAM_ERROR')
+    assert.equal(error.type,'novaflow_bridge_error');assert.equal(error.code,[401,402,403].includes(status)?'ARKFLOW_MODEL_UNAVAILABLE':'UPSTREAM_ERROR')
   }
-  assert.deepEqual(f.rejections,[TOKEN]);assert.equal(f.calls.length,4)
+  assert.deepEqual(f.rejections,[]);assert.equal(f.calls.length,5)
 })
 
-test('401 remains an authentication error when account rejection clears the bridge',async t=>{
+test('Explicit device authorization rejection survives clearing the bridge',async t=>{
   let f
-  f=await fixture(t,{account:{rejectToken:async()=>f.bridge.clear()},fetchImpl:async()=>new Response('secret',{status:401})})
-  const r=await f.request();assert.equal(r.status,401);assert.equal(JSON.parse(r.body).error.code,'ACCOUNT_TOKEN_REJECTED')
+  f=await fixture(t,{account:{rejectToken:async()=>f.bridge.clear()},fetchImpl:async()=>Response.json({reason:'DESKTOP_AUTHORIZATION_INVALID',message:'secret'},{status:401})})
+  const r=await f.request();assert.equal(r.status,401);assert.equal(JSON.parse(r.body).error.code,'ARKFLOW_AUTHORIZATION_INVALID')
+})
+
+test('A split gateway SSE error reports its safe code before the SDK reads it', async t => {
+  const parts = [
+    ': ping\r\n\r\nevent: error\r\ndata: {"type":"error","co',
+    'de":"insufficient_user_quota","message":"upstream secret"}\r\n\r\n',
+  ]
+  const source = new ReadableStream({ start(controller) {
+    for (const part of parts) controller.enqueue(Buffer.from(part))
+    controller.close()
+  } })
+  const f = await fixture(t, {fetchImpl:async()=>new Response(source,{headers:{'content-type':'text/event-stream'}})})
+  const failures = []
+  const response = await f.bridge.platformFetch('nova-responses', KEY, 'https://www.ycnovaflow.vip/v1/responses', {
+    method: 'POST', body: JSON.stringify({model:'exact/model'}),
+  }, failure => failures.push(failure))
+  assert.equal(response.status, 200)
+  assert.equal(await response.text(), parts.join(''))
+  assert.deepEqual(failures, [{code:'ACCOUNT_BALANCE_INSUFFICIENT',message:'ArkFlow account balance is insufficient.'}])
+})
+
+for (const [api, path, scope, envelope, expected] of [
+  ['nova-chat', '/v1/chat/completions', 'personal', {error:{type:'new_api_error',code:'insufficient_user_quota'}}, 'ACCOUNT_BALANCE_INSUFFICIENT'],
+  ['nova-anthropic', '/v1/messages', 'personal', {type:'error',error:{type:'new_api_error',code:'insufficient_user_quota'}}, 'ACCOUNT_BALANCE_INSUFFICIENT'],
+  ['nova-anthropic', '/v1/messages', 'enterprise:42', {type:'error',error:{type:'new_api_error',code:'insufficient_user_quota'}}, 'QUOTA'],
+  ['nova-anthropic', '/v1/messages', 'personal', {type:'error',error:{type:'upstream_error',code:'insufficient_user_quota'}}, 'ARKFLOW_MODEL_UNAVAILABLE'],
+]) test(`${api} SSE preserves the attribution for ${scope} (${expected})`, async t => {
+  const f = await fixture(t, { account:{state:{account:{role:scope}}}, fetchImpl: async () => new Response(
+    `: ping\n\ndata: ${JSON.stringify(envelope)}\n\n`, {headers:{'content-type':'text/event-stream'}},
+  ) })
+  const failures = []
+  const response = await f.bridge.platformFetch(api, KEY, 'https://www.ycnovaflow.vip' + path, {
+    method:'POST',body:JSON.stringify({model:'exact/model'}),
+  }, failure => failures.push(failure.code))
+  await response.text()
+  assert.deepEqual(failures, [expected])
+  assert.deepEqual(f.rejections, [])
 })
 
 test('network and redirect failures are sanitized and invalid success types are rejected',async t=>{

@@ -12,7 +12,6 @@ export function apply(ctx) {
   ctx.on('webserver/index-inject', table => {
     table.push({ kind: 'global', name: '__DSH_HIDDEN_PRESET_CHOICES__', value: ['cordis', 'ops-ptc', 'ptc'] })
     table.push({ kind: 'global', name: '__DSH_HIDE_TEAM_MODEL_OPTION__', value: true })
-    table.push({ kind: 'global', name: '__DSH_COMPACT_MODEL_PICKER__', value: true })
   })
   ctx.systemPrompt.section({
     name: 'novaflow:client-identity',

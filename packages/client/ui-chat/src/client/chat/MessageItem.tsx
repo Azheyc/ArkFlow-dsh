@@ -55,6 +55,10 @@ function failureMessage(
 ): string {
   if (code === 'ACCOUNT_SIGNED_OUT') return t('message.failure.accountSignedOut')
   if (code === 'INTERRUPTED') return t('message.failure.interrupted')
+  if (code === 'ACCOUNT_BALANCE_INSUFFICIENT') return t('message.failure.balanceInsufficient')
+  if (code === 'ARKFLOW_AUTHORIZATION_INVALID') return t('message.failure.arkflowSignIn')
+  if (code === 'ARKFLOW_ACCESS_FORBIDDEN') return t('message.failure.arkflowAccess')
+  if (code === 'ARKFLOW_MODEL_UNAVAILABLE') return t('message.failure.modelUnavailable')
   if (code === 'ACCOUNT_SIGN_IN_REQUIRED') return t('message.failure.accountSignInRequired')
   if (code === 'QUOTA' || code === 'ACCOUNT_QUOTA') return t('message.failure.quota')
   return code === 'AUTH' ? t('message.failure.auth') : message

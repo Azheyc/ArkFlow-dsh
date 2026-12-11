@@ -354,34 +354,36 @@ describe('web e2e: the composer model switch is the default for later sessions',
     }
   })
 
-  it('shows the group note above the compact desktop list in a narrow viewport', async () => {
-    const narrow = await browser.newPage({ viewport: { width: 620, height: 720 }, locale: ZH_BROWSER_LOCALE })
+  it('keeps the composer model list within a narrow desktop viewport', async () => {
+    const viewport = page.viewportSize()!
+    const darkTheme = await page.locator('body').getAttribute('data-ds-dark-theme')
+    const setTheme = (value: string | null) => page.evaluate((value) => {
+      if (value === null) document.body.removeAttribute('data-ds-dark-theme')
+      else document.body.setAttribute('data-ds-dark-theme', value)
+    }, value)
     try {
-      await narrow.addInitScript(() => { Object.assign(globalThis, { __DSH_COMPACT_MODEL_PICKER__: true }) })
-      await narrow.goto(scaffold.authenticatedUrl)
-      await narrow.getByRole('textbox', { name: '选择工作区' }).click()
-      await narrow.getByRole('button', { name: /^选择模型/ }).click()
-      const dialog = narrow.getByRole('dialog', { name: '模型与推理等级' })
-      await dialog.getByRole('button', { name: /Origin Large/ }).click()
-      await dialog.getByRole('button', { name: '分组备注：适合日常任务。' }).waitFor()
-      await scaffold.ctx.settings.update('llm-pi-ai', { providers: { [ROUTE]: { priceMultiplier: 0.3 } } })
-      const noteText = '0.3× · 分组备注：适合日常任务。'
-      const note = dialog.getByRole('button', { name: noteText })
-      expect(await note.innerText()).toBe('0.3×')
-      for (const dark of [false, true]) {
-        await narrow.evaluate((value) => { document.body.toggleAttribute('data-ds-dark-theme', value) }, dark)
-        await note.hover()
-        const bubble = narrow.getByRole('tooltip', { name: noteText })
+      await page.setViewportSize({ width: 620, height: 720 })
+      const trigger = page.getByRole('button', { name: /^选择模型/ })
+      await trigger.click()
+      const picker = page.getByRole('menu', { name: '模型与推理等级' })
+      await picker.getByRole('menuitem', { name: /^模型/ }).click()
+      const catalog = page.getByRole('group', { name: '模型与推理等级' })
+      await catalog.getByRole('menuitemradio', { name: 'Acme Large' }).waitFor()
+      for (const theme of [null, '']) {
+        await setTheme(theme)
         await expect.poll(async () => {
-          const bounds = await bubble.boundingBox()
+          const bounds = await catalog.boundingBox()
           return bounds !== null && bounds.x >= 0 && bounds.y >= 0
             && bounds.x + bounds.width <= 620 && bounds.y + bounds.height <= 720
         }).toBe(true)
-        await dialog.getByRole('searchbox').hover()
       }
+      await page.keyboard.press('Escape')
+      await picker.getByRole('menuitem', { name: /^模型/ }).waitFor()
+      await page.keyboard.press('Escape')
+      await expect.poll(() => trigger.getAttribute('aria-expanded')).toBe('false')
     } finally {
-      await scaffold.ctx.settings.replace('llm-pi-ai', initialProviders)
-      await narrow.close()
+      await page.setViewportSize(viewport)
+      await setTheme(darkTheme)
     }
   })
 

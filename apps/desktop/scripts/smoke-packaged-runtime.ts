@@ -13,8 +13,7 @@ const { values } = parseArgs({ options: { unsigned: { type: 'boolean', default: 
 const target = resolveDesktopBuildTarget()
 const windows = target === 'win-x64'
 const artifacts = desktopArtifactOutput(paths, { unsigned: values.unsigned, skipNotarization: values['skip-notarization'] }).directory
-// The installed executable retains its legacy name for upgrades.
-const productName = isNovaFlowDistribution(process.env) ? 'NovaFlow' : 'DeepSeek Harness'
+const productName = isNovaFlowDistribution(process.env) ? (windows ? 'NovaFlow' : 'ArkFlow') : 'DeepSeek Harness'
 const application = windows ? join(artifacts, 'win-unpacked')
   : join(artifacts, target === 'mac-arm64' ? 'mac-arm64' : 'mac', `${productName}.app`, 'Contents')
 const resources = join(application, windows ? 'resources' : 'Resources')

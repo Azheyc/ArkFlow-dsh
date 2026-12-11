@@ -123,6 +123,7 @@ export interface ModelProviderGroup {
   readonly name: string
   readonly description?: string
   readonly priceMultiplier?: number
+  readonly priceMultiplierRange?: readonly [number, number]
   readonly models: readonly ModelCatalogModel[]
 }
 

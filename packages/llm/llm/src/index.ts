@@ -222,6 +222,13 @@ export interface PreparedAdapterCall {
  */
 export abstract class LlmAdapter {
   /**
+   * Report the execution-group price range for a routed provider.
+   * @param provider - A route registered with this adapter.
+   * @returns The lowest and highest known multipliers, when available.
+   */
+  executionPriceRange?(provider: string): readonly [number, number] | undefined
+
+  /**
    * Describe one provider route owned by this adapter.
    * @param provider - a route passed to `registerAdapter()` for this instance.
    * @returns detached display metadata whose id must equal `provider`.
@@ -499,7 +506,10 @@ export class LlmRuntime extends TypertRemoteService {
    */
   @Remote
   listProviders(): LlmProviderInfo[] {
-    return [...this.adapters.values()].map(({ provider }) => ({ ...provider }))
+    return [...this.adapters.values()].map(({ provider, adapter }) => {
+      const range = adapter.executionPriceRange?.(provider.id)
+      return range ? { ...provider, priceMultiplierRange: [range[0], range[1]] } : { ...provider }
+    })
   }
 
   /**

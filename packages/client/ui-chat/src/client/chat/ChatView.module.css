@@ -265,12 +265,21 @@
 
 /* Same offset and height as the completed Turn's tail actions row. */
 .runningContent {
+  align-self: stretch;
   display: inline-flex;
   align-items: center;
   min-width: 0;
   gap: 6px;
   margin-top: 4px;
   height: calc(28px + var(--dsh-content-font-delta, 0px));
+}
+
+.runningModel {
+  margin-inline-start: auto;
+  color: var(--dsw-alias-label-tertiary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .runningText {

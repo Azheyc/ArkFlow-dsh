@@ -6,6 +6,8 @@ import { createHash, randomBytes } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
 import { catalogGroupDetails, NovaError, ORIGIN } from './protocol.js'
 import { createModelBridge } from './model-bridge.js'
+import { routerCapability } from './router-judge.js'
+import { AUTO_DEFAULT_EFFORT, MODEL_CAPACITY } from './model-policy.js'
 
 /** Resolve shipped libraries from this running installation, never another global DSH. */
 export async function loadNativeLibraries() {
@@ -57,7 +59,6 @@ function providerId(group, api) {
   return 'novaflow-' + createHash('sha256').update(JSON.stringify([group, api])).digest('hex').slice(0, 20)
 }
 
-const MODEL_CAPACITY = { contextWindow: 512_000, maxTokens: 128_000 }
 const OWNER_RECORD = 'novaflow-account/native-providers'
 const PREFERENCES_RECORD = 'novaflow-account/model-preferences'
 const REASONING_POLICY = 'explicit-high-v1'
@@ -191,6 +192,7 @@ export async function createModelBinding(ctx, account, config, libraries, { when
     if (key && owner.keyDigest && digest(key) === owner.keyDigest) await ctx.credentials.unset(ref)
   }
   let lastCatalog, lastConfigured
+  let routingModels = []
   async function update(catalog, selectDefault, {force=false,ownedItems,protocolsOnly=false,resetModels=false}={}) {
     const generation = revision
     const sourceItems = ownedItems || parseCatalog(catalog), owners = await ownership(), changes = [], routes = []
@@ -396,10 +398,15 @@ export async function createModelBinding(ctx, account, config, libraries, { when
     }
     const defaultAvailable = nativeProfiles[currentDefault.provider]?.models?.some(model => model.id === currentDefault.model)
     const replaceMissingDefault = resetModels && owners.providers[currentDefault.provider] && !defaultAvailable
-    if ((selectDefault || replaceMissingDefault) && selectedItems.length && !selectedItems.some(item=>item.provider===currentDefault.provider && item.id===currentDefault.model)) {
+    // New accounts start on auto routing; a saved manual or auto choice stays the default.
+    const autoReady = !ownedItems && routerCapability(catalog).status === 'ready' && (ctx.llm?.listProviders?.() || []).some(provider => provider.id === 'jev')
+    const keepsAuto = autoReady && currentDefault.provider === 'jev' && currentDefault.model === 'auto'
+    if ((selectDefault || replaceMissingDefault) && selectedItems.length && !keepsAuto && !selectedItems.some(item=>item.provider===currentDefault.provider && item.id===currentDefault.model)) {
       const preferred = selectDefault && selectedItems.find(item => item.id === 'gpt-6.2-sol' && item.group.replace(/\s+/g, '').toLowerCase() === 'gptpro稳定分组')
       const initialModel = preferred || selectedItems[0]
-      const selected={provider:initialModel.provider,model:initialModel.id,reasoningEffort:'high'}
+      const selected=selectDefault && autoReady
+        ? {provider:'jev',model:'auto',reasoningEffort:AUTO_DEFAULT_EFFORT}
+        : {provider:initialModel.provider,model:initialModel.id,reasoningEffort:'high'}
       await ctx.credentials.modifyRecord(DEFAULT_RECORD,async record=>({kind:'grant',payload:{previous:record?.kind==='grant' && record.payload?.previous ? record.payload.previous : currentDefault,selected}}))
       await ctx.agentDefaultModel.saveSelection(selected)
     } else if (preferences?.reasoningPolicy!==REASONING_POLICY && plannedProviders.has(currentDefault.provider) && nativeProfiles[currentDefault.provider]?.models?.some(model=>model.id===currentDefault.model)) {
@@ -408,11 +415,12 @@ export async function createModelBinding(ctx, account, config, libraries, { when
       await ctx.credentials.modifyRecord(DEFAULT_RECORD,async record=>record?.kind==='grant' && record.payload?.selected ? {...record,payload:{...record.payload,selected}} : undefined)
     }
     await ctx.credentials.modifyRecord(PREFERENCES_RECORD,async()=>({kind:'grant',payload:{protocolPolicy:PROTOCOL_POLICY,reasoningPolicy:REASONING_POLICY,allCapabilities:!!allCapabilities,capabilitiesInitialized:!!(resetModels || force || setupPending || protocolsOnly || preferences?.capabilitiesInitialized)}}))
+    if (!ownedItems) routingModels = selectedItems.map(({provider, id, group}) => ({provider, id, groupName: groupDetails.get(group)?.name || group, ratio: groupDetails.get(group)?.ratio}))
     return selectedItems.map(({api,...item})=>item)
   }
   async function updateSafely(...args) {
     try { return await update(...args) } catch(error) {
-      bridge.clear();bridgeFacts=''
+      routingModels = []; bridge.clear();bridgeFacts=''
       // A failed split must not leave a new, unused child credential behind.
       const owners=await ownership().catch(()=>null)
       for(const [provider,facts] of Object.entries(owners?.providers || {})) {
@@ -442,7 +450,7 @@ export async function createModelBinding(ctx, account, config, libraries, { when
     return {providerCount:providers.length,modelCount:providers.reduce((count,profile)=>count+profile.modelIds.length,0),protocolPolicy:PROTOCOL_POLICY,apis:['anthropic-messages','openai-responses'],capabilitiesReset:force,...(force ? {input:['text','image']} : {}),providers}
   }
   async function clear(restore, { removeProfiles = false } = {}) {
-    bridge.clear(); bridgeFacts=''; lastCatalog=undefined; lastConfigured=undefined
+    routingModels = []; bridge.clear(); bridgeFacts=''; lastCatalog=undefined; lastConfigured=undefined
     const owners = await ownership()
     try {
       if (removeProfiles && Object.keys(owners.providers).length) {
@@ -474,7 +482,7 @@ export async function createModelBinding(ctx, account, config, libraries, { when
   }
   let mutations = Promise.resolve()
   const serialize = operation => { const result=mutations.then(operation);mutations=result.catch(()=>{});return result }
-  return {configureAllModels:()=>serialize(configureAllModels),migrateProtocols:()=>serialize(()=>configureAllModels(false)),summary: () => {
+  return {routingModels: () => routingModels, configureAllModels:()=>serialize(configureAllModels),migrateProtocols:()=>serialize(()=>configureAllModels(false)),summary: () => {
     const providers = entry().options.config?.providers || {}
     return [...new Set([...liveProviders,...(lastConfigured?.providers || []).map(profile=>profile.provider)])].filter(provider=>providers[provider]).map(provider => ({provider,api:providers[provider].api || null,modelCount:providers[provider]?.models?.length || 0,imageModelCount:(providers[provider]?.models || []).filter(model=>model.input?.includes('image')).length,reasoningModels:(providers[provider]?.models || []).filter(model => model.reasoningEfforts && model.reasoningEfforts !== false).map(model=>({id:model.id,efforts:Object.keys(model.reasoningEfforts)}))}))
   },update:(...args)=>serialize(()=>updateSafely(...args)),clear:(restore=true,options)=>{revision++;bridge.clear();return restore ? serialize(()=>clear(true,options)) : clear(false)},bridge}

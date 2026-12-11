@@ -36,6 +36,13 @@
   color: var(--dsw-alias-label-tertiary);
 }
 
+.executionModel {
+  font-size: calc(var(--dsh-content-font-size-secondary, 13px) - 1px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* Earlier user-authored flow rows and opted-in turn tails reveal the complete
    actions row on hover or focus-within. Opacity keeps layout stable, and
    devices without hover keep every row visible. */

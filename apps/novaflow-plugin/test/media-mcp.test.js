@@ -63,7 +63,9 @@ test('actual installed MCP SDK initializes stateless HTTP, receives instructions
   assert.deepEqual(video.inputSchema.required,['prompt'])
   assert.deepEqual(image.inputSchema.properties.resolution.enum, ['1K','2K','4K','auto'])
   assert.equal(image.inputSchema.properties.model, undefined)
-  assert.equal(image.inputSchema.properties.group, undefined)
+  assert.equal(image.inputSchema.properties.group.type, 'string')
+  assert.equal(image.inputSchema.properties.requested_model.type, 'string')
+  assert.equal(video.inputSchema.properties.requested_model.type, 'string')
   assert.equal(video.inputSchema.properties.model.type, 'string')
   assert.equal(video.inputSchema.properties.group.type, 'string')
   assert.equal(video.inputSchema.properties.retry_of.type, 'string')
@@ -86,6 +88,10 @@ test('SDK image call leaves omitted model selection to the account service',asyn
   assert.equal(f.calls.length, 1)
   await client.callTool({name:'generate_image',arguments:params})
   assert.deepEqual(f.calls[1], ['image',params])
+  const named = {prompt:'水彩风海报',requested_model:'seedream-v4'}
+  const generated = await client.callTool({name:'generate_image',arguments:named})
+  assert.equal(text(generated).status,'completed')
+  assert.deepEqual(f.calls.at(-1),['image',named])
 })
 test('real SDK transmits per-call metadata outside model arguments', async t => {
   const context = { workspace: '/test/project' }

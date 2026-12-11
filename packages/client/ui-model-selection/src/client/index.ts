@@ -28,7 +28,7 @@ import { ModelDirectoryResolver } from './service.ts'
 import type { ModelSelectInjected } from './slots.ts'
 import { ModelSelect } from './ModelSelect.tsx'
 import { en, ja, es, fr, de, ru, pt, zh, type ModelKey } from './locales.ts'
-import { orderModelProviders } from './provider-order.ts'
+import { autoRouteLockMessage, isAutoRoute, multiplierBadge, orderModelProviders } from './provider-order.ts'
 
 export { ModelDirectory } from './directory.ts'
 export type { ModelDirectoryState } from './directory.ts'
@@ -53,12 +53,14 @@ function optionsOf(directory: ModelDirectoryState, t: TranslateNS<'model'>): Sel
   const rows: SelectOption[] = []
   for (const group of orderModelProviders(directory.groups)) {
     const name = group.id === 'deepseek-account' ? t('provider.account') : group.name
+    const badge = multiplierBadge(group)
     for (const model of group.models) {
+      if (isAutoRoute(group.id, model.id)) continue
       rows.push({
         id: rowId(group.id, model.id),
         label: model.name,
         group: { name: group.id, label: name, description: group.description || t('provider.noNote'),
-          ...(group.priceMultiplier === undefined ? {} : { badge: `${group.priceMultiplier}×` }),
+          ...(badge === undefined ? {} : { badge }),
         },
         ...(directory.current !== null
           && directory.current.provider === group.id
@@ -87,7 +89,7 @@ function optionsOf(directory: ModelDirectoryState, t: TranslateNS<'model'>): Sel
 function selectionOf(state: ModelDirectoryState, id: string): ModelSelection | undefined {
   for (const group of state.groups) {
     for (const model of group.models) {
-      if (rowId(group.id, model.id) !== id) continue
+      if (rowId(group.id, model.id) !== id || isAutoRoute(group.id, model.id)) continue
       const sameRoute = state.current?.provider === group.id && state.current.model === model.id
       const reasoningEffort = sameRoute
         ? state.current?.reasoningEffort ?? model.reasoning?.defaultEffort
@@ -146,14 +148,22 @@ export function apply(ctx: ClientContext): void {
           if (sessions.subagentAddress(session.sessionId) !== undefined) {
             throw new Error('model selection is unavailable for addressed subagent sessions')
           }
-          return optionsOf(await models.directoryFor(session.sessionId).load(), t)
+          const state = await models.directoryFor(session.sessionId).load()
+          if (state.routable && state.current && isAutoRoute(state.current.provider, state.current.model)) {
+            throw new Error(ctx.locale.resolveText(autoRouteLockMessage))
+          }
+          return optionsOf(state, t)
         },
         onSelect: async (option, session) => {
           if (sessions.subagentAddress(session.sessionId) !== undefined) {
             throw new Error('model selection is unavailable for addressed subagent sessions')
           }
           const directory = models.directoryFor(session.sessionId)
-          const selection = selectionOf(directory.store.getSnapshot(), option.id)
+          const state = directory.store.getSnapshot()
+          if (state.routable && state.current && isAutoRoute(state.current.provider, state.current.model)) {
+            throw new Error(ctx.locale.resolveText(autoRouteLockMessage))
+          }
+          const selection = selectionOf(state, option.id)
           if (selection === undefined) {
             throw new Error('this provider\'s catalog failed to load — pick a model from a loaded group')
           }

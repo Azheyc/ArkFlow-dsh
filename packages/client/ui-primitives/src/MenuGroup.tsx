@@ -4,6 +4,19 @@ import { Tooltip } from './Tooltip.tsx'
 import { IconWarningOutlineRegular } from './icons/index.tsx'
 import css from './MenuGroup.module.css'
 
+/** Display a provider's price and focusable description next to its menu label. */
+export function MenuGroupNote({ description, badge }: { description?: string | undefined; badge?: string | undefined }) {
+  const note = description?.trim()
+  if (!note) return badge ? <span className={css.note} data-badge="">{badge}</span> : null
+  return <Tooltip label={note} portal side="top" maxWidth={300} openOnClick>
+    <button type="button" className={css.note} data-badge={badge ? '' : undefined} aria-label={note}
+      onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') event.stopPropagation() }}>
+      <IconWarningOutlineRegular size={12} aria-hidden="true" />
+      {badge}
+    </button>
+  </Tooltip>
+}
+
 /**
  * Render a named group with an instance-owned heading id and an inaccessible position sentinel.
  * @param props - Localized heading, visible badge, optional tooltip description, and menu rows.
@@ -23,14 +36,7 @@ export function MenuGroup({ label, description, badge, children }: {
       <span aria-hidden="true" data-menu-group-start="" className={css.start} />
       <div id={hasMeta ? undefined : headingId} data-menu-group-heading="" className={css.heading}>
         {hasMeta ? <span id={headingId}>{label}</span> : label}
-        {note && <Tooltip label={note} portal side="top" maxWidth={300} openOnClick>
-          <button type="button" className={css.note} data-badge={badge ? '' : undefined} aria-label={note}
-            onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') event.stopPropagation() }}>
-            <IconWarningOutlineRegular size={12} aria-hidden="true" />
-            {badge}
-          </button>
-        </Tooltip>}
-        {!note && badge && <span className={css.note} data-badge="">{badge}</span>}
+        <MenuGroupNote description={note} badge={badge} />
       </div>
       {children}
     </section>

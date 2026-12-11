@@ -765,6 +765,10 @@ function requestErrorMessage(
   t: TrajectoryTranslate,
 ): string | undefined {
   if (request.errorCode === 'AUTH') return t('details.failure.auth')
+  if (request.errorCode === 'ACCOUNT_BALANCE_INSUFFICIENT') return t('details.failure.balanceInsufficient')
+  if (request.errorCode === 'ARKFLOW_AUTHORIZATION_INVALID') return t('details.failure.arkflowSignIn')
+  if (request.errorCode === 'ARKFLOW_ACCESS_FORBIDDEN') return t('details.failure.arkflowAccess')
+  if (request.errorCode === 'ARKFLOW_MODEL_UNAVAILABLE') return t('details.failure.modelUnavailable')
   if (request.error === COMPACTION_INTERRUPTED_ERROR) return t('layout.compactionInterrupted')
   return request.error
 }

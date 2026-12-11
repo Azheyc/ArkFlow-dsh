@@ -61,7 +61,7 @@ import type {} from '@deepseek-ai/cordis-plugin-loader'
 import type { Context } from '@deepseek-ai/cordis'
 import { launchEnvironmentOf } from '@deepseek-ai/dsh-launch-environment'
 import { assertUsableApiKey, LlmError, resolveImageAttachmentAccess } from '@deepseek-ai/dsh-llm'
-import type { AdapterRegistrationHandle, DirectoryRegistrationHandle, LlmConfigurableProvider } from '@deepseek-ai/dsh-llm'
+import type { AdapterRegistrationHandle, DirectoryRegistrationHandle, LlmConfigurableProvider, LlmFailure } from '@deepseek-ai/dsh-llm'
 import type {} from '@deepseek-ai/dsh-fs'
 import { deepEqualJson } from '@deepseek-ai/dsh-util-values'
 import { PiAiAdapter } from './adapter.ts'
@@ -99,7 +99,13 @@ export const inject = ['llm']
 declare module '@deepseek-ai/cordis' {
   interface Context {
     novaFlowModelTransport: {
-      fetch(provider: string, key: string, input: Parameters<typeof fetch>[0], init?: RequestInit): Promise<Response>
+      fetch(
+        provider: string,
+        key: string,
+        input: Parameters<typeof fetch>[0],
+        init?: RequestInit,
+        reportFailure?: (failure: LlmFailure) => void,
+      ): Promise<Response>
     }
   }
   interface Events {
@@ -242,12 +248,16 @@ export function apply(ctx: Context, config: Config): void {
   // through `ctx` per call, so they stay correct across the collection rebuilds
   // a configuration change causes, and a sign-in survives one.
   const auth = { credentials: credentialStoreFrom(ctx), authContext: authContextFrom(ctx) }
-  const resolveFetch = (provider: string, key: string | undefined): typeof fetch | undefined => {
+  const resolveFetch = (
+    provider: string,
+    key: string | undefined,
+    reportFailure?: (failure: LlmFailure) => void,
+  ): typeof fetch | undefined => {
     if (!provider.startsWith('novaflow-') || !key?.startsWith('nfb_')) return undefined
     return (input, init) => {
       const transport = ctx.get('novaFlowModelTransport')
       if (!transport) throw new LlmError('ArkFlow account transport unavailable', 'MISSING_CREDENTIAL')
-      return transport.fetch(provider, key, input, init)
+      return transport.fetch(provider, key, input, init, reportFailure)
     }
   }
   const adapter = new PiAiAdapter({

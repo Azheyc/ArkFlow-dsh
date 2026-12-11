@@ -1,136 +1,238 @@
 diff --git a/client.js b/client.js
-index 00abee5..7b7da18 100644
+index bcabbf1..7a5b468 100644
 --- a/client.js
 +++ b/client.js
-@@ -574,7 +574,7 @@ var JA = {
-   "Switch to classic Agent mode": "クラシック Agent モードに切り替え",
-   "Bot mode": "Bot モード",
-   "Switch": "切り替え",
--  "Back to DS Bot": "DS Bot に戻る",
-+  "Enter team mode": "チームモードに入る",
-   "{model} is not available anymore. Pick another model for me.": "{model} は現在利用できません。別のモデルを選んでください。",
-   "Hi, I'm {name}. I don't have a model yet. How do you want to set one up?": "こんにちは、{name} です。まだモデルが設定されていません。どのように設定しますか？",
-   "Hi, I'm {name}. Pick a model for me first. You can change it later in my details.": "こんにちは、{name} です。まずは使用するモデルを選んでください。後から詳細画面で変更できます。",
-@@ -2323,7 +2323,7 @@ var JA = {
-   "Pick a preset color or click the last swatch for a custom color.": "プリセット色を選ぶか、最後の色見本でカスタム色を指定します。",
-   "Switch between Bubble and Flat layout, or adjust width below.": "バブル表示とフラット表示を切り替え、下で幅を調整します。",
-   "Tune interface motion and Bot animation intensity here.": "ここで画面モーションと Bot アニメーションの強さを調整します。",
--  "Click any provider row to expand it and enter your API key.": "プロバイダー行をクリックして展開し、API キーを入力します。",
-+  "Expand a provider to see its models.": "プロバイダーを開くと利用できるモデルが表示されます。",
-   "Click here to add a custom OpenAI, Anthropic, or Gemini endpoint.": "ここをクリックして OpenAI・Anthropic・Gemini 互換エンドポイントを追加します。",
-   "Click here to tune context windows, thinking levels, and model order.": "ここをクリックしてコンテキスト長・思考レベル・モデル順を調整します。",
-   "Check the Bots whose model you want to switch together.": "まとめてモデルを変更したい Bot にチェックを入れます。",
-@@ -4218,7 +4218,7 @@ var KO = {
-   "Switch to classic Agent mode": "클래식 Agent 모드로 전환",
-   "Bot mode": "Bot 모드",
-   "Switch": "전환",
--  "Back to DS Bot": "DS Bot로 돌아가기",
-+  "Enter team mode": "팀 모드로 전환",
-   "{model} is not available anymore. Pick another model for me.": "{model} 모델을 더 이상 사용할 수 없습니다. 다른 모델을 선택해 주세요.",
-   "Hi, I'm {name}. I don't have a model yet. How do you want to set one up?": "안녕하세요, {name}입니다. 아직 사용할 모델이 없습니다. 어떻게 설정할까요?",
-   "Hi, I'm {name}. Pick a model for me first. You can change it later in my details.": "안녕하세요, {name}입니다. 먼저 사용할 모델을 선택해 주세요. 나중에 상세 정보에서 변경할 수 있습니다.",
-@@ -6009,7 +6009,7 @@ var KO = {
-   "Pick a preset color or click the last swatch for a custom color.": "프리셋 색상을 고르거나 마지막 색상 칸에서 직접 지정하세요.",
-   "Switch between Bubble and Flat layout, or adjust width below.": "말풍선/플랫 레이아웃을 전환하고 아래에서 너비를 조절하세요.",
-   "Tune interface motion and Bot animation intensity here.": "여기서 인터페이스 모션과 Bot 애니메이션 강도를 조절하세요.",
--  "Click any provider row to expand it and enter your API key.": "공급자 행을 눌러 펼친 뒤 API 키를 입력하세요.",
-+  "Expand a provider to see its models.": "공급자를 펼쳐 사용 가능한 모델을 확인하세요.",
-   "Click here to add a custom OpenAI, Anthropic, or Gemini endpoint.": "여기를 눌러 사용자 지정 OpenAI·Anthropic·Gemini 엔드포인트를 추가하세요.",
-   "Click here to tune context windows, thinking levels, and model order.": "여기를 눌러 컨텍스트 길이, 사고 수준, 모델 순서를 조정하세요.",
-   "Check the Bots whose model you want to switch together.": "모델을 한꺼번에 바꿀 Bot을 체크하세요.",
-@@ -7905,7 +7905,7 @@ var ES = {
-   "Switch to classic Agent mode": "Cambiar al modo Agente clásico",
-   "Bot mode": "Modo Bot",
-   "Switch": "Cambiar",
--  "Back to DS Bot": "Volver a DS Bot",
-+  "Enter team mode": "Entrar en modo de equipo",
-   "{model} is not available anymore. Pick another model for me.": "{model} ya no está disponible. Elige otro modelo para mí.",
-   "Hi, I'm {name}. I don't have a model yet. How do you want to set one up?": "Hola, soy {name}. Aún no tengo un modelo. ¿Cómo quieres configurarlo?",
-   "Hi, I'm {name}. Pick a model for me first. You can change it later in my details.": "Hola, soy {name}. Elige primero un modelo para mí. Podrás cambiarlo después en mis detalles.",
-@@ -9696,7 +9696,7 @@ var ES = {
-   "Pick a preset color or click the last swatch for a custom color.": "Elige un color predefinido o haz clic en la última muestra para personalizarlo.",
-   "Switch between Bubble and Flat layout, or adjust width below.": "Alterna entre diseño de burbuja y plano, o ajusta el ancho abajo.",
-   "Tune interface motion and Bot animation intensity here.": "Ajusta aquí las transiciones de la interfaz y la animación de los Bots.",
--  "Click any provider row to expand it and enter your API key.": "Haz clic en un proveedor para desplegarlo e introducir tu clave API.",
-+  "Expand a provider to see its models.": "Abre un proveedor para ver sus modelos.",
-   "Click here to add a custom OpenAI, Anthropic, or Gemini endpoint.": "Haz clic aquí para añadir un endpoint personalizado de OpenAI, Anthropic o Gemini.",
-   "Click here to tune context windows, thinking levels, and model order.": "Haz clic aquí para ajustar contexto, niveles de razonamiento y orden de modelos.",
-   "Check the Bots whose model you want to switch together.": "Marca los Bots cuyo modelo quieres cambiar a la vez.",
-@@ -11590,7 +11590,7 @@ var FR = {
-   "Switch to classic Agent mode": "Passer au mode Agent classique",
-   "Bot mode": "Mode Bot",
-   "Switch": "Basculer",
--  "Back to DS Bot": "Retour à DS Bot",
-+  "Enter team mode": "Passer en mode équipe",
-   "{model} is not available anymore. Pick another model for me.": "{model} n’est plus disponible. Choisissez-moi un autre modèle.",
-   "Hi, I'm {name}. I don't have a model yet. How do you want to set one up?": "Bonjour, je suis {name}. Je n’ai pas encore de modèle. Comment souhaitez-vous en configurer un ?",
-   "Hi, I'm {name}. Pick a model for me first. You can change it later in my details.": "Bonjour, je suis {name}. Choisissez-moi d’abord un modèle. Vous pourrez le modifier plus tard dans mes détails.",
-@@ -13339,7 +13339,7 @@ var FR = {
-   "Pick a preset color or click the last swatch for a custom color.": "Choisissez une couleur prédéfinie ou cliquez sur la dernière pastille pour personnaliser.",
-   "Switch between Bubble and Flat layout, or adjust width below.": "Basculez entre bulles et plat, ou ajustez la largeur ci-dessous.",
-   "Tune interface motion and Bot animation intensity here.": "Réglez ici les transitions de l’interface et l’animation des Bots.",
--  "Click any provider row to expand it and enter your API key.": "Cliquez sur un fournisseur pour l’ouvrir et saisir votre clé API.",
-+  "Expand a provider to see its models.": "Ouvrez un fournisseur pour voir ses modèles.",
-   "Click here to add a custom OpenAI, Anthropic, or Gemini endpoint.": "Cliquez ici pour ajouter un point de terminaison OpenAI, Anthropic ou Gemini.",
-   "Click here to tune context windows, thinking levels, and model order.": "Cliquez ici pour régler contexte, niveaux de réflexion et ordre des modèles.",
-   "Check the Bots whose model you want to switch together.": "Cochez les Bots dont vous souhaitez changer le modèle en même temps.",
-@@ -15234,7 +15234,7 @@ var DE = {
-   "Switch to classic Agent mode": "Zum klassischen Agent-Modus wechseln",
-   "Bot mode": "Bot-Modus",
-   "Switch": "Wechseln",
--  "Back to DS Bot": "Zurück zu DS Bot",
-+  "Enter team mode": "Teammodus öffnen",
-   "{model} is not available anymore. Pick another model for me.": "{model} ist nicht mehr verfügbar. Wähle bitte ein anderes Modell für mich aus.",
-   "Hi, I'm {name}. I don't have a model yet. How do you want to set one up?": "Hallo, ich bin {name}. Ich habe noch kein Modell. Wie möchtest du eines einrichten?",
-   "Hi, I'm {name}. Pick a model for me first. You can change it later in my details.": "Hallo, ich bin {name}. Wähle zuerst ein Modell für mich aus. Du kannst es später in meinen Details ändern.",
-@@ -17025,7 +17025,7 @@ var DE = {
-   "Pick a preset color or click the last swatch for a custom color.": "Wähle eine Farbe oder klicke auf das letzte Feld für eine eigene Farbe.",
-   "Switch between Bubble and Flat layout, or adjust width below.": "Wechsle zwischen Blasen- und Flach-Layout oder passe unten die Breite an.",
-   "Tune interface motion and Bot animation intensity here.": "Stelle hier Oberflächen-Bewegungen und Bot-Animationen ein.",
--  "Click any provider row to expand it and enter your API key.": "Klicke auf einen Anbieter, um ihn zu öffnen und den API-Schlüssel einzugeben.",
-+  "Expand a provider to see its models.": "Öffne einen Anbieter, um seine Modelle zu sehen.",
-   "Click here to add a custom OpenAI, Anthropic, or Gemini endpoint.": "Hier klicken, um einen eigenen OpenAI-, Anthropic- oder Gemini-Endpunkt hinzuzufügen.",
-   "Click here to tune context windows, thinking levels, and model order.": "Hier klicken, um Kontextfenster, Denkstufen und Modellreihenfolge anzupassen.",
-   "Check the Bots whose model you want to switch together.": "Hake die Bots an, deren Modell du gemeinsam wechseln möchtest.",
-@@ -18796,7 +18796,7 @@ var ZH = {
-   "Switch to classic Agent mode": "切换到经典 Agent 模式",
-   "Bot mode": "Bot 模式",
-   "Switch": "切换",
--  "Back to DS Bot": "返回 DS Bot",
-+  "Enter team mode": "进入团队模式",
-   "{model} is not available anymore. Pick another model for me.": "{model} 已经不可用了。给我换一个模型吧。",
-   "Hi, I'm {name}. I don't have a model yet. How do you want to set one up?": "你好，我是 {name}。我还没有可用的模型。你想怎么配置？",
-   "Hi, I'm {name}. Pick a model for me first. You can change it later in my details.": "你好，我是 {name}。先给我选一个模型吧，以后可以在我的详情里换。",
-@@ -19426,7 +19426,7 @@ var ZH = {
-   "Pick a preset color or click the last swatch for a custom color.": "选一个预设强调色，或点最后一个色块自定义。",
-   "Switch between Bubble and Flat layout, or adjust width below.": "切换气泡/平铺排版，并在下方调节宽度。",
-   "Tune interface motion and Bot animation intensity here.": "在这里调节界面动效和 Bot 动画幅度。",
--  "Click any provider row to expand it and enter your API key.": "点击任意服务商展开面板，填入 API 密钥并保存。",
-+  "Expand a provider to see its models.": "展开服务商即可查看可用模型。",
-   "Click here to add a custom OpenAI, Anthropic, or Gemini endpoint.": "点这里接入自定义的 OpenAI、Anthropic 或 Gemini 接口。",
-   "Click here to tune context windows, thinking levels, and model order.": "点这里调整上下文长度、思考档位和模型排序。",
-   "Check the Bots whose model you want to switch together.": "勾选需要批量切换模型的 Bot。",
-@@ -38759,7 +38759,7 @@ function SignInHost({ entry, actions }) {
+@@ -417,7 +417,7 @@ var init_zh = __esm({
+       "Switch to classic Agent mode": "切换到经典 Agent 模式",
+       "Bot mode": "Bot 模式",
+       "Switch": "切换",
+-      "Back to DS Bot": "返回 DS Bot",
++      "Enter team mode": "进入团队模式",
+       "{model} is not available anymore. Pick another model for me.": "{model} 已经不可用了。给我换一个模型吧。",
+       "Hi, I'm {name}. I don't have a model yet. How do you want to set one up?": "你好，我是 {name}。我还没有可用的模型。你想怎么配置？",
+       "Hi, I'm {name}. Pick a model for me first. You can change it later in my details.": "你好，我是 {name}。先给我选一个模型吧，以后可以在我的详情里换。",
+@@ -3098,7 +3098,7 @@ var init_zh = __esm({
+       "Jitter must be between 0 and 1": "抖动必须在 0 到 1 之间",
+       "Model customizations must be an object": "模型自定义格式不对",
+       "Use ChatGPT sign-in and sign-out to manage this connection, not an API key.": "这个连接请用 ChatGPT 登录和退出来管理，不用 API 密钥。",
+-      "Click a provider to set its API key, endpoint, and models.": "点击服务商，设置它的 API 密钥、接口和模型。",
++      "Expand a provider to see its models.": "展开服务商即可查看可用模型。",
+       "Click here to add a known provider or a custom OpenAI, Anthropic, or Gemini endpoint.": "点这里添加常用服务商，或自定义 OpenAI、Anthropic、Gemini 接口。",
+       "Fix the highlighted fields": "请先改正标红的输入",
+       "A delay must be at most 2147483647 ms": "等待时间最长 2147483647 毫秒",
+@@ -4343,7 +4343,7 @@ var init_ja = __esm({
+       "Switch to classic Agent mode": "クラシック Agent モードに切り替え",
+       "Bot mode": "Bot モード",
+       "Switch": "切り替え",
+-      "Back to DS Bot": "DS Bot に戻る",
++      "Enter team mode": "チームモードに入る",
+       "{model} is not available anymore. Pick another model for me.": "{model} は現在利用できません。別のモデルを選んでください。",
+       "Hi, I'm {name}. I don't have a model yet. How do you want to set one up?": "こんにちは、{name} です。まだモデルが設定されていません。どのように設定しますか？",
+       "Hi, I'm {name}. Pick a model for me first. You can change it later in my details.": "こんにちは、{name} です。まずは使用するモデルを選んでください。後から詳細画面で変更できます。",
+@@ -7091,7 +7091,7 @@ var init_ja = __esm({
+       "Jitter must be between 0 and 1": "ジッターは 0 から 1 の間にしてください",
+       "Model customizations must be an object": "モデルのカスタマイズの形式が正しくありません",
+       "Use ChatGPT sign-in and sign-out to manage this connection, not an API key.": "この接続は API キーではなく、ChatGPT のサインインとサインアウトで管理してください。",
+-      "Click a provider to set its API key, endpoint, and models.": "プロバイダーをクリックして、API キー・エンドポイント・モデルを設定します。",
++      "Expand a provider to see its models.": "プロバイダーを開くと利用できるモデルが表示されます。",
+       "Click here to add a known provider or a custom OpenAI, Anthropic, or Gemini endpoint.": "ここをクリックして、既知のプロバイダーか、カスタムの OpenAI・Anthropic・Gemini エンドポイントを追加します。",
+       "Fix the highlighted fields": "強調表示された項目を直してください",
+       "A delay must be at most 2147483647 ms": "待機時間は 2147483647 ms 以下にしてください",
+@@ -8586,7 +8586,7 @@ var init_ko = __esm({
+       "Switch to classic Agent mode": "클래식 Agent 모드로 전환",
+       "Bot mode": "Bot 모드",
+       "Switch": "전환",
+-      "Back to DS Bot": "DS Bot로 돌아가기",
++      "Enter team mode": "팀 모드로 전환",
+       "{model} is not available anymore. Pick another model for me.": "{model} 모델을 더 이상 사용할 수 없습니다. 다른 모델을 선택해 주세요.",
+       "Hi, I'm {name}. I don't have a model yet. How do you want to set one up?": "안녕하세요, {name}입니다. 아직 사용할 모델이 없습니다. 어떻게 설정할까요?",
+       "Hi, I'm {name}. Pick a model for me first. You can change it later in my details.": "안녕하세요, {name}입니다. 먼저 사용할 모델을 선택해 주세요. 나중에 상세 정보에서 변경할 수 있습니다.",
+@@ -11376,7 +11376,7 @@ var init_ko = __esm({
+       "Jitter must be between 0 and 1": "지터는 0과 1 사이여야 합니다",
+       "Model customizations must be an object": "모델 사용자 지정 형식이 올바르지 않습니다",
+       "Use ChatGPT sign-in and sign-out to manage this connection, not an API key.": "이 연결은 API 키가 아니라 ChatGPT 로그인과 로그아웃으로 관리하세요.",
+-      "Click a provider to set its API key, endpoint, and models.": "제공자를 클릭해 API 키, 엔드포인트, 모델을 설정하세요.",
++      "Expand a provider to see its models.": "공급자를 펼쳐 사용 가능한 모델을 확인하세요.",
+       "Click here to add a known provider or a custom OpenAI, Anthropic, or Gemini endpoint.": "여기를 클릭해 알려진 제공자나 사용자 지정 OpenAI, Anthropic, Gemini 엔드포인트를 추가하세요.",
+       "Fix the highlighted fields": "표시된 항목을 먼저 고치세요",
+       "A delay must be at most 2147483647 ms": "대기 시간은 최대 2147483647ms입니다",
+@@ -12872,7 +12872,7 @@ var init_es = __esm({
+       "Switch to classic Agent mode": "Cambiar al modo Agente clásico",
+       "Bot mode": "Modo Bot",
+       "Switch": "Cambiar",
+-      "Back to DS Bot": "Volver a DS Bot",
++      "Enter team mode": "Entrar en modo de equipo",
+       "{model} is not available anymore. Pick another model for me.": "{model} ya no está disponible. Elige otro modelo para mí.",
+       "Hi, I'm {name}. I don't have a model yet. How do you want to set one up?": "Hola, soy {name}. Aún no tengo un modelo. ¿Cómo quieres configurarlo?",
+       "Hi, I'm {name}. Pick a model for me first. You can change it later in my details.": "Hola, soy {name}. Elige primero un modelo para mí. Podrás cambiarlo después en mis detalles.",
+@@ -15662,7 +15662,7 @@ var init_es = __esm({
+       "Jitter must be between 0 and 1": "La variación debe estar entre 0 y 1",
+       "Model customizations must be an object": "Las personalizaciones del modelo no tienen el formato correcto",
+       "Use ChatGPT sign-in and sign-out to manage this connection, not an API key.": "Gestiona esta conexión iniciando y cerrando sesión en ChatGPT, no con una clave de API.",
+-      "Click a provider to set its API key, endpoint, and models.": "Haz clic en un proveedor para configurar su clave de API, su endpoint y sus modelos.",
++      "Expand a provider to see its models.": "Abre un proveedor para ver sus modelos.",
+       "Click here to add a known provider or a custom OpenAI, Anthropic, or Gemini endpoint.": "Haz clic aquí para añadir un proveedor conocido o un endpoint personalizado de OpenAI, Anthropic o Gemini.",
+       "Fix the highlighted fields": "Corrige los campos marcados",
+       "A delay must be at most 2147483647 ms": "Una espera puede ser como máximo de 2147483647 ms",
+@@ -17156,7 +17156,7 @@ var init_fr = __esm({
+       "Switch to classic Agent mode": "Passer au mode Agent classique",
+       "Bot mode": "Mode Bot",
+       "Switch": "Basculer",
+-      "Back to DS Bot": "Retour à DS Bot",
++      "Enter team mode": "Passer en mode équipe",
+       "{model} is not available anymore. Pick another model for me.": "{model} n’est plus disponible. Choisissez-moi un autre modèle.",
+       "Hi, I'm {name}. I don't have a model yet. How do you want to set one up?": "Bonjour, je suis {name}. Je n’ai pas encore de modèle. Comment souhaitez-vous en configurer un ?",
+       "Hi, I'm {name}. Pick a model for me first. You can change it later in my details.": "Bonjour, je suis {name}. Choisissez-moi d’abord un modèle. Vous pourrez le modifier plus tard dans mes détails.",
+@@ -19904,7 +19904,7 @@ var init_fr = __esm({
+       "Jitter must be between 0 and 1": "La gigue doit être comprise entre 0 et 1",
+       "Model customizations must be an object": "Les personnalisations du modèle n’ont pas le bon format",
+       "Use ChatGPT sign-in and sign-out to manage this connection, not an API key.": "Gérez cette connexion via la connexion et la déconnexion ChatGPT, pas avec une clé API.",
+-      "Click a provider to set its API key, endpoint, and models.": "Cliquez sur un fournisseur pour définir sa clé API, son point de terminaison et ses modèles.",
++      "Expand a provider to see its models.": "Ouvrez un fournisseur pour voir ses modèles.",
+       "Click here to add a known provider or a custom OpenAI, Anthropic, or Gemini endpoint.": "Cliquez ici pour ajouter un fournisseur connu ou un point de terminaison OpenAI, Anthropic ou Gemini personnalisé.",
+       "Fix the highlighted fields": "Corrigez les champs signalés",
+       "A delay must be at most 2147483647 ms": "Un délai ne peut pas dépasser 2147483647 ms",
+@@ -21399,7 +21399,7 @@ var init_de = __esm({
+       "Switch to classic Agent mode": "Zum klassischen Agent-Modus wechseln",
+       "Bot mode": "Bot-Modus",
+       "Switch": "Wechseln",
+-      "Back to DS Bot": "Zurück zu DS Bot",
++      "Enter team mode": "Teammodus öffnen",
+       "{model} is not available anymore. Pick another model for me.": "{model} ist nicht mehr verfügbar. Wähle bitte ein anderes Modell für mich aus.",
+       "Hi, I'm {name}. I don't have a model yet. How do you want to set one up?": "Hallo, ich bin {name}. Ich habe noch kein Modell. Wie möchtest du eines einrichten?",
+       "Hi, I'm {name}. Pick a model for me first. You can change it later in my details.": "Hallo, ich bin {name}. Wähle zuerst ein Modell für mich aus. Du kannst es später in meinen Details ändern.",
+@@ -24189,7 +24189,7 @@ var init_de = __esm({
+       "Jitter must be between 0 and 1": "Jitter muss zwischen 0 und 1 liegen",
+       "Model customizations must be an object": "Die Modellanpassungen haben nicht das richtige Format",
+       "Use ChatGPT sign-in and sign-out to manage this connection, not an API key.": "Verwalte diese Verbindung über die ChatGPT-Anmeldung und -Abmeldung, nicht über einen API-Schlüssel.",
+-      "Click a provider to set its API key, endpoint, and models.": "Klicke auf einen Anbieter, um API-Schlüssel, Endpunkt und Modelle festzulegen.",
++      "Expand a provider to see its models.": "Öffne einen Anbieter, um seine Modelle zu sehen.",
+       "Click here to add a known provider or a custom OpenAI, Anthropic, or Gemini endpoint.": "Klicke hier, um einen bekannten Anbieter oder einen eigenen OpenAI-, Anthropic- oder Gemini-Endpunkt hinzuzufügen.",
+       "Fix the highlighted fields": "Korrigiere die markierten Felder",
+       "A delay must be at most 2147483647 ms": "Eine Wartezeit darf höchstens 2147483647 ms betragen",
+@@ -27960,9 +27960,9 @@ function freePriority(entries2, { priority, key, id }) {
+ }
+ function readMode(storage = globalThis.localStorage) {
+   try {
+-    return storage.getItem(STORAGE.surface) === "agent" ? "agent" : "bot";
++    return storage.getItem(STORAGE.surface) === "bot" ? "bot" : "agent";
+   } catch {
+-    return "bot";
++    return "agent";
+   }
+ }
+ function writeMode(mode, storage = globalThis.localStorage) {
+@@ -28419,7 +28419,7 @@ function createTeamPull({
+   onHydrated = null,
+   onChatsRemoved = null
+ } = {}) {
+-  const { roster, activity, work, computer } = store;
++  const { roster, activity, work, computer, surface } = store;
+   let pulls = 0;
+   let applied = 0;
+   let avatarIncomplete = false;
+@@ -28434,7 +28434,8 @@ function createTeamPull({
+       models: known.modelsKey ?? "",
+       live: appliedRosterLiveKey,
+       locale: language(),
+-      avatars: "ref"
++      avatars: "ref",
++      bootstrap: surface.getSnapshot().mode === "bot"
+     });
+     if (order < applied) return false;
+     applied = order;
+@@ -34806,37 +34807,12 @@ function createUpdateController({
+     if (!value || typeof value !== "object") return;
+     update.set((previous) => ({ ...previous, ...value, app: previous.app, ownApp: previous.ownApp }));
+   };
+-  let wakeUpdate = () => {
+-  };
+-  let scheduleUpdate = () => {
+-  };
+   let activeRun = 0;
+   let activeStop = null;
+   const start = () => {
+     activeStop?.();
+     const run2 = ++activeRun;
+     let stopped = false;
+-    let updateTimer;
+-    const nextDelay = (value) => value?.phase === "installing" || value?.dsh?.phase === "installing" ? 2e3 : 60 * 6e4;
+-    const arm = (value) => {
+-      clearTimeout(updateTimer);
+-      if (!stopped) updateTimer = setTimeout(() => {
+-        void pollUpdate();
+-      }, nextDelay(value));
+-    };
+-    const pollUpdate = async () => {
+-      clearTimeout(updateTimer);
+-      if (stopped) return;
+-      const value = await call2("update-check", { fresh: false }).catch(() => null);
+-      if (stopped) return;
+-      mergeUpdate(value);
+-      arm(value);
+-    };
+-    wakeUpdate = () => {
+-      void pollUpdate();
+-    };
+-    scheduleUpdate = arm;
+-    void pollUpdate();
+     let unsubscribeApp = null;
+     const appUpdates = getAppUpdates();
+     if (appUpdates?.status && appUpdates.subscribe) {
+@@ -34860,13 +34836,8 @@ function createUpdateController({
+     const stop = () => {
+       if (stopped) return;
+       stopped = true;
+-      clearTimeout(updateTimer);
+       if (activeRun === run2) {
+         activeStop = null;
+-        wakeUpdate = () => {
+-        };
+-        scheduleUpdate = () => {
+-        };
+       }
+       unsubscribeApp?.();
+       unsubscribeOwn?.();
+@@ -34878,17 +34849,14 @@ function createUpdateController({
+     checkUpdate: async () => {
+       const value = await call2("update-check", { fresh: true });
+       mergeUpdate(value);
+-      scheduleUpdate(value);
+     },
+     installUpdate: async () => {
+       const value = await call2("update-install");
+       mergeUpdate(value);
+-      wakeUpdate();
+     },
+     installDshUpdate: async () => {
+       const dsh = await call2("dsh-update-install");
+       update.set((previous) => ({ ...previous, dsh }));
+-      wakeUpdate();
+     },
+     openAppUpdates: async (verified) => {
+       const appUpdates = getAppUpdates();
+@@ -48668,8 +48636,7 @@ function SignInHost({ entry, actions, leaving = false }) {
      complete: close,
      useApiKey: () => {
        close();
--      actions.openHarnessOnboarding("deepseek-official");
+-      if (typeof actions.openHarnessOnboarding === "function") actions.openHarnessOnboarding("deepseek-official");
+-      else actions.openModels?.();
 +      actions.openSettings("models");
      }
    });
  }
-@@ -42665,8 +42665,8 @@ function BotSettingsForm({ bot, roster, actions, run: run2 }) {
-       (0, import_react32.createElement)(Row, { label: t("Label"), hint: t("Optional. Shown under the name.") }, (0, import_react32.createElement)(InlineText, { label: t("Label"), value: bot.role, placeholder: t("Research, admin…"), maxLength: 24, onSave: (role) => save({ role }) }))
+@@ -53386,8 +53353,8 @@ function BotSettingsForm({ bot, roster, actions, run: run2 }) {
+       (0, import_react42.createElement)(Row, { label: t("Label"), hint: t("Optional. Shown under the name.") }, (0, import_react42.createElement)(InlineText, { label: t("Label"), value: bot.role, placeholder: t("Research, admin…"), maxLength: 24, disabled: readOnly, onSave: (role) => save({ role }) }))
      ),
-     (0, import_react32.createElement)(
+     (0, import_react42.createElement)(
 -      RunModeCard,
--      { bot, roster, actions, run: run2, Card: Card2 },
-+      Card2,
+-      { bot, roster, actions, run: run2, Card: SettingCard, disabled: readOnly },
++      SettingCard,
 +      { title: t("Model") },
-       (0, import_react32.createElement)(
+       (0, import_react42.createElement)(
          "div",
          { className: "bt-set-row bt-bs-row" },
-@@ -50926,17 +50926,20 @@ function AccountLauncher({ seat = true, settingsOpen, actions }) {
+@@ -60729,17 +60696,20 @@ function AccountLauncher({ seat = true, settingsOpen, openSettings: seatOpenSett
      [
        [t("Usage"), GaugeIcon, () => actions.openSettings("usage")],
        openModels ? [t("Models and API keys"), SlidersIcon, () => openModels()] : null,
@@ -144,30 +246,30 @@ index 00abee5..7b7da18 100644
 +  ];
    if (signedIn) groups.push([[accountT("signOut"), SignOutIcon, askSignOut, void 0, true]]);
    else if (signedOut) groups.push([[t("Sign in to DeepSeek"), SignInIcon, () => actions.signIn()]]);
-   return (0, import_react47.createElement)(
-     import_react47.Fragment,
+   return (0, import_react55.createElement)(
+     import_react55.Fragment,
      null,
-+    typeof actions.setSurface === "function" ? (0, import_react47.createElement)(
++    typeof actions.setSurface === "function" ? (0, import_react55.createElement)(
 +      "button",
 +      { type: "button", className: "bt-account", title: t("Switch to classic Agent mode"), "aria-label": t("Switch to classic Agent mode"), onClick: () => actions.setSurface("agent") },
-+      (0, import_react47.createElement)("span", { className: "bt-you", "aria-hidden": true }, (0, import_react47.createElement)(ChevronLeftIcon))
++      (0, import_react55.createElement)("span", { className: "bt-you", "aria-hidden": true }, (0, import_react55.createElement)(ChevronLeftIcon))
 +    ) : null,
-     (0, import_react47.createElement)(
+     (0, import_react55.createElement)(
        "button",
        { ref: button, type: "button", className: "bt-account", "aria-label": t("Account"), "aria-haspopup": "menu", "aria-expanded": open, onClick: toggle },
-@@ -51136,23 +51139,22 @@ function BotReturn({ wide, useSurface, useRoster, actions }) {
+@@ -60944,23 +60914,23 @@ function BotReturn({ wide, useSurface, useRoster, actions }) {
    const ready = useRoster((value) => value.ready);
    useReportReady(mode === "agent" && ready);
    if (mode !== "agent") return null;
 -  const label = t("Back to DS Bot");
 +  const label = t("Enter team mode");
-   return (0, import_react47.createElement)(
+   return (0, import_react55.createElement)(
      "button",
      { type: "button", className: "bt-return", "aria-label": label, title: label, onClick: () => actions.setSurface("bot") },
--    (0, import_react47.createElement)(BotMark, { look: MAIN_LOOK, size: 20 }),
-+    (0, import_react47.createElement)(BotMark, { look: { shape: "pebbles", color: "blue" }, size: 22 }),
-     wide ? (0, import_react47.createElement)("span", { className: "bt-return-name" }, label) : null,
-     wide ? (0, import_react47.createElement)("span", { className: "bt-return-swap", "aria-hidden": true }, (0, import_react47.createElement)(SwitchIcon)) : null
+-    (0, import_react55.createElement)(BotMark, { look: MAIN_LOOK, size: 20 }),
++    (0, import_react55.createElement)(BotMark, { look: { shape: "pebbles", color: "blue" }, size: 22 }),
+     wide ? (0, import_react55.createElement)("span", { className: "bt-return-name" }, label) : null,
+     wide ? (0, import_react55.createElement)("span", { className: "bt-return-swap", "aria-hidden": true }, (0, import_react55.createElement)(SwitchIcon)) : null
    );
  }
  var RETURN_CSS = `
@@ -179,114 +281,20 @@ index 00abee5..7b7da18 100644
  .bt-return .bt-mark svg{width:100%;height:100%;overflow:visible}
 -/* Shell styles carry --bt-ink-deepseek and Agent mode withdraws them; pin it here. */
 -.bt-return .bt-mark{--bt-ink-deepseek:#4D6BFE}
++/* Agent mode withdraws the team palette; pin the entry icon color here. */
 +.bt-return .bt-mark{--bt-ink-blue:#2563EB}
  .bt-return-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .bt-return-swap{display:inline-flex;flex:none;line-height:0;opacity:.55}
  .bt-return-swap svg{width:16px;height:16px}
-@@ -51698,9 +51700,7 @@ function CreateBot({ roster, actions, start, brief = "", onBack, canGoBack, onCr
-   const [image, setImage] = (0, import_react50.useState)(null);
-   const [library, setLibrary] = (0, import_react50.useState)(false);
-   const [name, setName] = (0, import_react50.useState)(start?.name ?? "");
--  const [mode, setMode] = (0, import_react50.useState)("model");
-   const [model, setModel] = (0, import_react50.useState)(() => startModel(roster));
--  const [agentModel, setAgentModel] = (0, import_react50.useState)("");
-   const [ownLook, setOwnLook] = (0, import_react50.useState)(false);
-   const [effort, setEffort] = (0, import_react50.useState)(void 0);
-   const [agentPreset, setAgentPreset] = (0, import_react50.useState)(null);
-@@ -51708,22 +51708,18 @@ function CreateBot({ roster, actions, start, brief = "", onBack, canGoBack, onCr
-   const [busy, setBusy] = (0, import_react50.useState)(false);
-   const [error, setError] = (0, import_react50.useState)("");
-   const fileRef = (0, import_react50.useRef)(null);
--  const localAgents = useLocalAgents(mode === "local");
--  const [reading, readModels] = useAgentModels(actions);
--  const local = mode === "local";
--  const chosen = local ? agentModel : model;
-   useEscape(onBack);
-   const fallbackName = freshBotName(roster, t("New Bot"));
-   const finalName = name.trim() || fallbackName;
-   const clash = roster.bots.some((bot) => bot.name.toLowerCase() === finalName.toLowerCase());
-   const problem = nameProblem(finalName);
--  const blocked = busy || clash || Boolean(problem) || local && chosen === "";
-+  const blocked = busy || clash || Boolean(problem);
-   const create = async () => {
-     if (blocked) return;
-     setError("");
-     setBusy(true);
-     try {
--      const bot = await actions.createBot(createPayload({ name: finalName, look, image, model: chosen, effort: local ? void 0 : effort, brief, agentPreset: local ? void 0 : agentPreset, ownLook, sectionId: start?.sectionId }));
-+      const bot = await actions.createBot(createPayload({ name: finalName, look, image, model, effort, brief, agentPreset, ownLook, sectionId: start?.sectionId }));
-       onCreated(bot);
-     } catch (failure) {
-       setError(failure?.message ?? String(failure));
-@@ -51735,16 +51731,10 @@ function CreateBot({ roster, actions, start, brief = "", onBack, canGoBack, onCr
-     setError("");
-     avatarImage(file).then(setImage, (failure) => setError(failure?.message ?? String(failure)));
-   };
--  const pickAgent = (agent) => {
--    setAgentModel(`${agent.route}/default`);
--    readModels(agent.route);
--  };
--  const worn = local && chosen !== "" && !ownLook ? agentAvatar(routeOf(chosen))?.image : void 0;
--  const previewLook = image ? { ...look, image } : worn ? { ...look, image: worn } : look;
-+  const previewLook = image ? { ...look, image } : look;
-   const card = (0, import_react50.createElement)(
-     "div",
-     { className: "bt-create-card" },
--    (0, import_react50.createElement)(RunModeSwitch, { mode, setMode }),
-     (0, import_react50.createElement)(
-       "div",
-       { className: "bt-create-preview" },
-@@ -51818,33 +51808,23 @@ function CreateBot({ roster, actions, start, brief = "", onBack, canGoBack, onCr
-       }),
-       problem ? (0, import_react50.createElement)("span", { className: "bt-note bt-danger" }, hostText(problem)) : clash ? (0, import_react50.createElement)("span", { className: "bt-note bt-danger" }, t("A Bot named {name} already exists", { name: finalName })) : null
-     ),
--    local ? (0, import_react50.createElement)(
--      "div",
--      { className: "bt-field" },
--      (0, import_react50.createElement)("span", { className: "bt-field-label" }, t("Local agent")),
--      (0, import_react50.createElement)(CliList, { ...localAgents, selected: routeOf(chosen), onPick: pickAgent, actions })
--    ) : null,
--    !local || chosen !== "" ? (0, import_react50.createElement)(
-+    (0, import_react50.createElement)(
-       "div",
-       { className: "bt-field" },
--      (0, import_react50.createElement)("span", { className: "bt-field-label" }, t("Model"), local && reading ? (0, import_react50.createElement)(ReadingModels) : null),
--      (0, import_react50.createElement)(ModelMenu, { bot: { id: "new-bot", name: finalName, model: chosen || void 0, effort: local ? void 0 : effort }, roster, actions, wide: true, onPick: (ref) => {
--        if (local) {
--          setAgentModel(ref);
--          return;
--        }
-+      (0, import_react50.createElement)("span", { className: "bt-field-label" }, t("Model")),
-+      (0, import_react50.createElement)(ModelMenu, { bot: { id: "new-bot", name: finalName, model: model || void 0, effort }, roster, actions, wide: true, onPick: (ref) => {
-         setModel(ref);
-         setEffort(void 0);
-       }, onPickEffort: (picked) => setEffort(picked ?? null) }),
--      (0, import_react50.createElement)("span", { className: "bt-note" }, chosen ? t("The Bot runs on this model. You can change it later in its details.") : modelsFor(roster.models).length > 0 ? t("Pick a model here, or the Bot asks for one in its chat.") : t("Add a provider and a model in DeepSeek Harness first, or pick one in the Bot's chat later."))
--    ) : null,
--    !local ? (0, import_react50.createElement)(
-+      (0, import_react50.createElement)("span", { className: "bt-note" }, model ? t("The Bot runs on this model. You can change it later in its details.") : modelsFor(roster.models).length > 0 ? t("Pick a model here, or the Bot asks for one in its chat.") : t("Add a provider and a model in DeepSeek Harness first, or pick one in the Bot's chat later."))
-+    ),
-+    (0, import_react50.createElement)(
-       "div",
-       { className: "bt-field" },
-       (0, import_react50.createElement)("span", { className: "bt-field-label" }, t("Agent preset")),
-       (0, import_react50.createElement)(AgentPresetMenu, { value: agentPreset, presets, error: presetError, onPick: setAgentPreset, onRefresh: refreshPresets, wide: true }),
-       (0, import_react50.createElement)("span", { className: presetError ? "bt-note bt-danger" : "bt-note" }, presetError ? t("The preset list could not be loaded.") : agentPreset ? t("The Bot runs on the {name} agent preset.", { name: presetState(agentPreset, presets).name }) : t("The Bot runs on the default agent preset."))
--    ) : null,
-+    ),
-     error ? (0, import_react50.createElement)("div", { className: "bt-error", role: "alert", style: { padding: 0 } }, error) : null,
-     (0, import_react50.createElement)(
-       "div",
-@@ -61607,7 +61587,7 @@ var SECTION_TOURS = {
+@@ -61559,22 +61529,13 @@ var SECTION_TOURS = {
      { target: "motion", title: "Motion", cue: "Tune interface motion and Bot animation intensity here." }
    ],
    models: [
--    { target: "provider-list", title: "Providers", cue: "Click any provider row to expand it and enter your API key." },
+-    { target: "provider-list", title: "Providers", cue: "Click a provider to set its API key, endpoint, and models." },
 +    { target: "provider-list", title: "Providers", cue: "Expand a provider to see its models." },
-     { target: "provider-add", title: "Add a provider", cue: "Click here to add a custom OpenAI, Anthropic, or Gemini endpoint." },
-     { target: "provider-advanced", title: "Advanced settings", cue: "Click here to tune context windows, thinking levels, and model order.", optional: true }
+     { target: "provider-add", title: "Add a provider", cue: "Click here to add a known provider or a custom OpenAI, Anthropic, or Gemini endpoint." }
    ],
-@@ -61615,15 +61595,6 @@ var SECTION_TOURS = {
+   "bot-models": [
      { target: "bm-list", title: "Select Bots", cue: "Check the Bots whose model you want to switch together." },
      { target: "bm-bar", title: "Choose a model", cue: 'Click "Select all" or pick a model here to apply it in one click.' }
    ],
@@ -302,7 +310,7 @@ index 00abee5..7b7da18 100644
    bots: [
      { target: "main-bot", title: "Main Bot", cue: "Pick your primary Main Bot from this dropdown." },
      { target: "new-bot", title: "New Bot", cue: 'Click "+ New Bot" to create a new team member.' },
-@@ -61645,21 +61616,6 @@ var SECTION_TOURS = {
+@@ -61596,21 +61557,6 @@ var SECTION_TOURS = {
        }
      }
    ],
@@ -324,12 +332,12 @@ index 00abee5..7b7da18 100644
    computer: [
      { target: "comp-switch", title: "Computer use", cue: "Turn on this switch and grant system permissions when prompted." },
      { target: "comp-bots", title: "Bots", cue: "Pick how each Bot may control the computer from its dropdown." }
-@@ -61679,14 +61635,13 @@ var SECTION_TOURS = {
+@@ -61630,14 +61576,13 @@ var SECTION_TOURS = {
    ]
  };
  var hasSectionTour = (page) => Object.hasOwn(SECTION_TOURS, page);
--function stepsForTour(mode, { hasProviders = true, hasAdvancedModels = false } = {}) {
-+function stepsForTour(mode, { hasAdvancedModels = false } = {}) {
+-function stepsForTour(mode, { hasProviders = true } = {}) {
++function stepsForTour(mode) {
    if (mode === "full") {
      return [
        { page: "overview", target: "search", title: "Search settings", cue: "Click here to search any setting, Bot, or model." },
@@ -341,42 +349,143 @@ index 00abee5..7b7da18 100644
 +      { page: "appearance", target: "theme-grid", title: "Appearance", cue: SECTION_TOURS.appearance[0].cue }
      ];
    }
-   const steps = SECTION_TOURS[mode] ?? [];
-@@ -63240,31 +63195,23 @@ var SEARCH_ENTRIES = [
-   { id: "locations", label: "Locations", group: "General", page: "general", icon: "general", keywords: "team workspace data location folder path 目录 位置 文件夹 总工作区 数据位置" },
-   { id: "memory", label: "Memory", group: "General", page: "general", icon: "general", expandAdvanced: true, keywords: "bring up related memory group bot team memory size recall limits 记忆 上限 召回 自动召回" },
-   { id: "background", label: "Background work", group: "General", page: "general", icon: "general", expandAdvanced: true, keywords: "background commands after seconds timeout 后台 命令 超时 秒" },
--  { id: "mode", label: "Classic Agent mode", group: "General", page: "general", icon: "general", requiresSurface: true, keywords: "bot mode agent mode surface 经典模式 切换" },
-   { id: "shortcuts", label: "Keyboard shortcuts", group: "General", page: "shortcuts", icon: "shortcuts", keywords: "shortcut hotkey keybind keyboard browser inbox switch bot mode 快捷键 热键 按键 绑定 浏览器 经典模式 收件箱 切换" },
-   { id: "appearance", label: "Appearance", group: "Appearance", page: "appearance", icon: "appearance", keywords: "theme accent color dark light font size background material mica vibrancy corners density stylesheet css 主题 强调色 颜色 深色 浅色 字体 字号 背景 材质 窗口材质 圆角 密度 样式表" },
-   { id: "layout", label: "Message layout", group: "Appearance", page: "appearance", icon: "appearance", keywords: "bubble flat text bubble width text width show thinking 气泡 平铺 宽度 气泡宽度 正文宽度 显示思考过程 思考" },
-   { id: "motion", label: "Motion", group: "Appearance", page: "appearance", icon: "appearance", keywords: "interface motion bot animation quiet normal lively full reduced 界面动效 动画 安静 正常 活泼" },
-   { id: "models", label: "Providers", group: "Models", page: "models", icon: "models", keywords: "api key openai anthropic gemini deepseek 模型 服务商 密钥" },
--  { id: "local-agents", label: "Local agents", group: "Models", page: "local-agents", icon: "local-agents", keywords: "cli claude codex antigravity acp 本地 代理" },
-   { id: "bot-models", label: "Bot models", group: "Models", page: "bot-models", icon: "bot-models", keywords: "batch switch models 批量 切换 模型" },
--  { id: "deepseek-services", label: "DeepSeek services", group: "Models", page: "deepseek-services", icon: "deepseek-services", keywords: "ocr tts asr speech voice dictation document 识图 语音 朗读 听写 文档" },
-   { id: "bots", label: "Bots", group: "Team", page: "bots", icon: "bots", keywords: "main bot create private 主bot 新建 隐私" },
-   { id: "groups", label: "Group chats", group: "Team", page: "groups", icon: "groups", keywords: "room members admin 群聊 群组 成员" },
-   { id: "schedules", label: "Scheduled tasks", group: "Team", page: "schedules", icon: "schedules", keywords: "cron timer automation 定时任务 周期" },
--  { id: "connectors", label: "Connectors", group: "Connect", page: "connectors", icon: "connectors", keywords: "github mail email notion figma linear slack 连接器 邮箱 应用" },
--  { id: "im", label: "IM", group: "Connect", page: "im", icon: "im", keywords: "wechat weixin feishu dingtalk wecom qq telegram discord slack 微信 飞书 钉钉 企微 聊天软件" },
--  { id: "phone", label: "Phone", group: "Connect", page: "phone", icon: "phone", keywords: "mobile app qr relay android ios remote 手机 二维码 远控 配对" },
--  { id: "api", label: "API", group: "Connect", page: "api", icon: "api", keywords: "token port client external agent mcp api 端口 令牌" },
-   { id: "computer", label: "Computer use", group: "Tools", page: "computer", icon: "computer", keywords: "screen accessibility mouse keyboard desktop 电脑操控 屏幕 辅助功能" },
-   { id: "browser", label: "Browser", group: "Tools", page: "browser", icon: "browser", keywords: "grants site web interactive cookies import login 浏览器 权限 网站 导入 登录" },
-   { id: "capabilities", label: "Capabilities", group: "Tools", page: "capabilities", icon: "capabilities", keywords: "shared mcp skill pack 能力 技能 包" },
-   { id: "secrets", label: "Secrets", group: "Tools", page: "secrets", icon: "secrets", keywords: "encrypt passphrase password keys 密钥 加密 口令" },
-   { id: "plugins", label: "Plugins", group: "Plugins", page: "plugins", icon: "plugins", keywords: "plugin extension browser ego playwright mcp registry catalog web search shell bash agent loop 插件 扩展 浏览器 市场 仓库 网页搜索 命令执行 运行" },
-   { id: "usage", label: "Usage", group: "Usage", page: "usage", icon: "usage", keywords: "tokens cost stats chart 用量 统计 消耗" },
--  { id: "about", label: "About DS Bot", group: "About DS Bot", page: "about", icon: "about", keywords: "version update auto-update automatic release github guide walkthrough 关于 版本 更新 自动更新 引导" },
--  { id: "privacy", label: "Privacy", group: "About DS Bot", page: "privacy", icon: "privacy", keywords: "telemetry analytics usage crash bug error log dsh session log opt out 隐私 遥测 统计 崩溃 错误 日志 数据 关闭" },
--  { id: "feedback", label: "Feedback", group: "About DS Bot", page: "feedback", icon: "feedback", keywords: "bug error log diagnostics issue 反馈 报错 日志 诊断" }
-+  { id: "privacy", label: "Privacy", group: "Privacy", page: "privacy", icon: "privacy", keywords: "telemetry analytics usage crash bug error log dsh session log opt out 隐私 遥测 统计 崩溃 错误 日志 数据 关闭" },
-+  { id: "feedback", label: "Feedback", group: "Feedback", page: "feedback", icon: "feedback", keywords: "bug error log diagnostics issue 反馈 报错 日志 诊断" }
- ];
- var DSH_KEYWORDS = {
-   account: "account profile login sign in sync 账户 账号 登录 个人资料",
-@@ -63640,13 +63587,6 @@ function Tiles({ roster, actions, icons, view, hasProviders, narrow }) {
+   return SECTION_TOURS[mode] ?? [];
+@@ -65532,12 +65477,8 @@ function CreateBot({ roster, actions, start, brief = "", onBack, canGoBack, onCr
+   const [image, setImage] = (0, import_react66.useState)(null);
+   const [library, setLibrary] = (0, import_react66.useState)(false);
+   const [name, setName] = (0, import_react66.useState)(start?.name ?? "");
+-  const [mode, setMode] = (0, import_react66.useState)("model");
+   const [model, setModel] = (0, import_react66.useState)(() => startModel(roster));
+-  const [agentModel, setAgentModel] = (0, import_react66.useState)("");
+-  const [ownLook, setOwnLook] = (0, import_react66.useState)(false);
+   const [effort, setEffort] = (0, import_react66.useState)(void 0);
+-  const [agentEffort, setAgentEffort] = (0, import_react66.useState)(void 0);
+   const [pickedPreset, setPickedPreset] = (0, import_react66.useState)(void 0);
+   const { presets, dsBotDefault, error: presetError, refresh: refreshPresets } = useAgentPresets(actions);
+   const inheritedPreset = presetState(roster.prefs?.defaultBotPreset, presets, dsBotDefault);
+@@ -65548,26 +65489,23 @@ function CreateBot({ roster, actions, start, brief = "", onBack, canGoBack, onCr
+   const fileRef = (0, import_react66.useRef)(null);
+   const dialogRef = (0, import_react66.useRef)(null);
+   const portalRef = inline ? void 0 : dialogRef;
+-  const localAgents = useLocalAgents(mode === "local");
+-  const [reading, readModels] = useAgentModels(actions);
+   const [role, setRole] = (0, import_react66.useState)("");
+   const [instructions, setInstructions] = (0, import_react66.useState)("");
+-  const local = mode === "local";
+-  const chosen = local ? agentModel : model;
+-  const chosenEffort = local ? agentEffort : effort;
++  const chosen = model;
++  const chosenEffort = effort;
+   useEscape(onBack);
+   useCloseLayer(onBack);
+   const fallbackName = freshBotName(roster, t("New Bot"));
+   const finalName = name.trim() || fallbackName;
+   const clash = roster.bots.some((bot) => bot.name.toLowerCase() === finalName.toLowerCase());
+   const problem = nameProblem(finalName);
+-  const blocked = busy || clash || Boolean(problem) || local && chosen === "";
++  const blocked = busy || clash || Boolean(problem);
+   const create = async () => {
+     if (blocked) return;
+     setError("");
+     setBusy(true);
+     try {
+-      const bot = await actions.createBot(createPayload({ name: finalName, look, image, model: chosen, effort: chosenEffort, brief, role: inline ? role : void 0, instructions: inline ? instructions : void 0, agentPreset: local ? void 0 : pickedPreset, ownLook, sectionId: start?.sectionId }));
++      const bot = await actions.createBot(createPayload({ name: finalName, look, image, model: chosen, effort: chosenEffort, brief, role: inline ? role : void 0, instructions: inline ? instructions : void 0, agentPreset: pickedPreset, ownLook, sectionId: start?.sectionId }));
+       onCreated(bot);
+     } catch (failure) {
+       setError(failure?.message ?? String(failure));
+@@ -65585,23 +65523,13 @@ function CreateBot({ roster, actions, start, brief = "", onBack, canGoBack, onCr
+     setError("");
+     avatarImage(file).then(setImage, (failure) => setError(failure?.message ?? String(failure)));
+   };
+-  const pickAgent = (agent) => {
+-    const next = `${agent.route}/default`;
+-    if (next !== agentModel) {
+-      setAgentModel(next);
+-      setAgentEffort(void 0);
+-    }
+-    readModels(agent.route);
+-  };
+   const defaultInfo = defaultPreset(presets, dsBotDefault);
+   const createPresetError = Boolean(presetError) || agentPreset === null && defaultInfo.error;
+   const createPresetNote = presetError ? t("The preset list could not be loaded.") : pickedPreset === void 0 && inheritedPreset.pending ? t("Loading…") : agentPreset ? t("The Bot runs on the {name} agent preset.", { name: presetState(agentPreset, presets, dsBotDefault).name }) : defaultInfo.fallback || defaultInfo.error ? defaultInfo.description : t("The Bot runs on the default agent preset.");
+-  const worn = local && chosen !== "" && !ownLook ? agentAvatar(routeOf(chosen))?.image : void 0;
+-  const previewLook = image ? { ...look, image } : worn ? { ...look, image: worn } : look;
++  const previewLook = image ? { ...look, image } : look;
+   const card = (0, import_react66.createElement)(
+     "div",
+     { className: "bt-create-card" },
+-    (0, import_react66.createElement)(RunModeSwitch, { mode, setMode }),
+     (0, import_react66.createElement)(
+       "div",
+       { className: "bt-create-preview" },
+@@ -65622,12 +65550,10 @@ function CreateBot({ roster, actions, start, brief = "", onBack, canGoBack, onCr
+         hasPhoto: Boolean(image),
+         onShape: (shape) => {
+           setImage(null);
+-          setOwnLook(true);
+           setLook((current2) => ({ ...current2, shape }));
+         },
+         onColor: (color) => {
+           setImage(null);
+-          setOwnLook(true);
+           setLook((current2) => ({ ...current2, color }));
+         }
+       }),
+@@ -65636,7 +65562,6 @@ function CreateBot({ roster, actions, start, brief = "", onBack, canGoBack, onCr
+         { className: "bt-actions bt-create-lookbar" },
+         (0, import_react66.createElement)("button", { type: "button", className: "bt-soft bt-soft-sm", onClick: () => {
+           setImage(null);
+-          setOwnLook(true);
+           setLook((current2) => randomLook(current2));
+         } }, t("Shuffle")),
+         (0, import_react66.createElement)("button", { type: "button", className: "bt-soft bt-soft-sm", onClick: () => fileRef.current?.click() }, image ? t("Replace photo") : t("Upload photo")),
+@@ -65683,38 +65608,25 @@ function CreateBot({ roster, actions, start, brief = "", onBack, canGoBack, onCr
+       (0, import_react66.createElement)("span", { className: "bt-field-label" }, t("Instructions")),
+       (0, import_react66.createElement)("textarea", { className: "bt-input bt-input-area", value: instructions, placeholder: t("What this Bot is responsible for…"), "aria-label": t("Instructions"), onChange: (event) => setInstructions(event.target.value) })
+     ) : null,
+-    local ? (0, import_react66.createElement)(
+-      "div",
+-      { className: "bt-field" },
+-      (0, import_react66.createElement)("span", { className: "bt-field-label" }, t("Local agent")),
+-      (0, import_react66.createElement)(CliList, { ...localAgents, selected: routeOf(chosen), onPick: pickAgent, actions })
+-    ) : null,
+-    !local || chosen !== "" ? (0, import_react66.createElement)(
++    (0, import_react66.createElement)(
+       "div",
+       { className: "bt-field" },
+-      (0, import_react66.createElement)("span", { className: "bt-field-label" }, t("Model"), local && reading ? (0, import_react66.createElement)(ReadingModels) : null),
++      (0, import_react66.createElement)("span", { className: "bt-field-label" }, t("Model")),
+       (0, import_react66.createElement)(ModelMenu, { bot: { id: "new-bot", name: finalName, model: chosen || void 0, effort: chosenEffort }, roster, actions, wide: true, portalRef, onPick: (ref) => {
+-        if (local) {
+-          if (ref !== agentModel) {
+-            setAgentModel(ref);
+-            setAgentEffort(void 0);
+-          }
+-          return;
+-        }
+         if (ref !== model) {
+           setModel(ref);
+           setEffort(void 0);
+         }
+-      }, onPickEffort: (picked) => local ? setAgentEffort(picked ?? null) : setEffort(picked ?? null) }),
++      }, onPickEffort: (picked) => setEffort(picked ?? null) }),
+       (0, import_react66.createElement)("span", { className: "bt-note" }, chosen ? t("The Bot runs on this model. You can change it later in its details.") : modelsFor(roster.models).length > 0 ? t("Pick a model here, or the Bot asks for one in its chat.") : t("Add a provider and a model in DeepSeek Harness first, or pick one in the Bot's chat later."))
+-    ) : null,
+-    !local ? (0, import_react66.createElement)(
++    ),
++    (0, import_react66.createElement)(
+       "div",
+       { className: "bt-field" },
+       (0, import_react66.createElement)("span", { className: "bt-field-label" }, t("Agent preset")),
+       (0, import_react66.createElement)(AgentPresetMenu, { value: agentPreset, presets, dsBotDefault, error: presetError, onPick: setPickedPreset, onRefresh: refreshPresets, allowReselect: true, wide: true, portalRef }),
+       (0, import_react66.createElement)("span", { className: createPresetError ? "bt-note bt-danger" : "bt-note", role: createPresetError ? "alert" : void 0 }, createPresetNote)
+-    ) : null,
++    ),
+     error ? (0, import_react66.createElement)("div", { className: "bt-error", role: "alert", style: { padding: 0 } }, error) : null,
+     (0, import_react66.createElement)(
+       "div",
+@@ -75115,13 +75027,6 @@ function Tiles({ roster, actions, icons, view, hasProviders, narrow, onNavigate
    const keyless = uniq((view?.providers ?? []).filter((provider) => provider.key && !provider.key.configured && usersOf(provider, roster).length > 0).map((provider) => provider.name));
    const providers = uniq(usable.map((entry) => entry.providerName ?? entry.ref.split("/")[0])).filter((name) => !keyless.includes(name));
    const local = (roster.bots ?? []).filter((bot) => isLocalRoute(modelRefOf(bot))).length;
@@ -390,31 +499,57 @@ index 00abee5..7b7da18 100644
    const capabilities = roster.capabilities ?? [];
    const secrets = roster.secrets ?? [];
    const tasks = (schedules?.tasks ?? []).filter((task) => task.status === "active");
-@@ -63664,14 +63604,6 @@ function Tiles({ roster, actions, icons, view, hasProviders, narrow }) {
-       keyless.map((name) => (0, import_react75.createElement)(Chip, { key: `k:${name}`, tone: "warn" }, name)),
-       local > 0 ? (0, import_react75.createElement)(Chip, null, t("Local {count}", { count: local })) : null
+@@ -75139,14 +75044,6 @@ function Tiles({ roster, actions, icons, view, hasProviders, narrow, onNavigate
+       keyless.map((name) => (0, import_react83.createElement)(Chip, { key: `k:${name}`, tone: "warn" }, name)),
+       local > 0 ? (0, import_react83.createElement)(Chip, null, t("Local {count}", { count: local })) : null
      ),
--    (0, import_react75.createElement)(
+-    (0, import_react83.createElement)(
 -      Tile,
--      { icon: icons.connectors, title: t("Connect"), onOpen: () => actions.openSettings("connectors"), value: connected, unit: t("connected") },
--      phone.on ? (0, import_react75.createElement)(Chip, { tone: phoneOnline ? "ok" : null }, t("Phone")) : null,
--      uniq(im.map((conn) => t(platformOf(conn.platform).name))).slice(0, 2).map((name) => (0, import_react75.createElement)(Chip, { key: `im:${name}` }, name)),
--      apps.slice(0, 2).map((app) => (0, import_react75.createElement)(Chip, { key: app.id }, app.name)),
--      mail.length > 0 ? (0, import_react75.createElement)(Chip, null, t("Mailbox")) : null
+-      { icon: icons.connectors, title: t("Connect"), onOpen: () => navigate("connectors"), value: connected, unit: t("connected") },
+-      phone.on ? (0, import_react83.createElement)(Chip, { tone: phoneOnline ? "ok" : null }, t("Phone")) : null,
+-      uniq(im.map((conn) => t(platformOf(conn.platform).name))).slice(0, 2).map((name) => (0, import_react83.createElement)(Chip, { key: `im:${name}` }, name)),
+-      apps.slice(0, 2).map((app) => (0, import_react83.createElement)(Chip, { key: app.id }, app.name)),
+-      mail.length > 0 ? (0, import_react83.createElement)(Chip, null, t("Mailbox")) : null
 -    ),
-     (0, import_react75.createElement)(
+     (0, import_react83.createElement)(
        Tile,
-       { icon: icons.capabilities, title: t("Tools"), onOpen: () => actions.openSettings("computer"), value: capabilities.length, unit: t("capabilities") },
-@@ -63751,7 +63683,7 @@ var NAV_GROUPS = [
-     id: "models",
-     label: "Models",
-     icon: "models",
--    pages: [["models", "Providers"], ["local-agents", "Local agents"], ["bot-models", "Bot models"], ["deepseek-services", "DeepSeek services"]],
-+    pages: [["models", "Providers"], ["bot-models", "Bot models"], ["deepseek-services", "DeepSeek services"]],
-     section: "main"
-   },
-   {
-@@ -63781,8 +63713,8 @@ var NAV_GROUPS = [
+       { icon: icons.capabilities, title: t("Tools"), onOpen: () => navigate("computer"), value: capabilities.length, unit: t("capabilities") },
+@@ -75232,22 +75129,15 @@ var SEARCH_ENTRIES = [
+   { id: "background", label: "Background work", group: "General", page: "general", icon: "general", expandAdvanced: true, keywords: "background commands after seconds timeout 后台 命令 超时 秒" },
+   { id: "notifications", label: "Notifications", group: "General", page: "general", icon: "general", expandAdvanced: true, keywords: "notify alert desktop badge mute system notifications 通知 提醒 桌面通知 角标 静音" },
+   { id: "permission", label: "Permissions", group: "General", page: "general", icon: "general", expandAdvanced: true, keywords: "permission default preset sandbox approval full access workspace read only 权限 默认权限 预设 沙箱 审批" },
+-  { id: "mode", label: "Classic Agent mode", group: "General", page: "general", icon: "general", requiresSurface: true, keywords: "bot mode agent mode surface 经典模式 切换" },
+   { id: "shortcuts", label: "Keyboard shortcuts", group: "General", page: "shortcuts", icon: "shortcuts", keywords: "shortcut hotkey keybind keyboard browser inbox switch bot mode 快捷键 热键 按键 绑定 浏览器 经典模式 收件箱 切换" },
+   { id: "appearance", label: "Appearance", group: "Appearance", page: "appearance", icon: "appearance", keywords: "theme accent color dark light font size background material mica vibrancy corners density stylesheet css 主题 强调色 颜色 深色 浅色 字体 字号 背景 材质 窗口材质 圆角 密度 样式表" },
+   { id: "layout", label: "Message layout", group: "Appearance", page: "appearance", icon: "appearance", keywords: "bubble flat text bubble width text width show thinking 气泡 平铺 宽度 气泡宽度 正文宽度 显示思考过程 思考" },
+   { id: "motion", label: "Motion", group: "Appearance", page: "appearance", icon: "appearance", keywords: "interface motion bot animation quiet normal lively full reduced 界面动效 动画 安静 正常 活泼" },
+   { id: "models", label: "Providers", group: "Models", page: "models", icon: "models", keywords: "api key openai anthropic gemini deepseek endpoint custom context window max output reasoning retry advanced settings 模型 服务商 密钥 接口 自定义 上下文 推理 重试 高级设置" },
+-  { id: "local-agents", label: "Local agents", group: "Models", page: "local-agents", icon: "local-agents", keywords: "cli claude codex antigravity acp 本地 代理" },
+   { id: "bot-models", label: "Bot models", group: "Models", page: "bot-models", icon: "bot-models", keywords: "batch switch models 批量 切换 模型" },
+-  { id: "deepseek-services", label: "DeepSeek services", group: "Models", page: "deepseek-services", icon: "deepseek-services", keywords: "ocr tts asr speech voice dictation document 识图 语音 朗读 听写 文档" },
+   { id: "bots", label: "Bots", group: "Team", page: "bots", icon: "bots", keywords: "main bot create private 主bot 新建 隐私" },
+   { id: "groups", label: "Group chats", group: "Team", page: "groups", icon: "groups", keywords: "room members admin 群聊 群组 成员" },
+   { id: "schedules", label: "Scheduled tasks", group: "Team", page: "schedules", icon: "schedules", keywords: "cron timer automation 定时任务 周期" },
+-  { id: "connectors", label: "Connectors", group: "Connect", page: "connectors", icon: "connectors", keywords: "github mail email notion figma linear slack 连接器 邮箱 应用" },
+-  { id: "im", label: "IM", group: "Connect", page: "im", icon: "im", keywords: "wechat weixin feishu dingtalk wecom qq telegram discord slack 微信 飞书 钉钉 企微 聊天软件" },
+-  { id: "phone", label: "Phone", group: "Connect", page: "phone", icon: "phone", keywords: "mobile app qr relay android ios remote 手机 二维码 远控 配对" },
+-  { id: "api", label: "API", group: "Connect", page: "api", icon: "api", keywords: "token port client external agent mcp api 端口 令牌" },
+   { id: "computer", label: "Computer use", group: "Tools", page: "computer", icon: "computer", keywords: "screen accessibility mouse keyboard desktop 电脑操控 屏幕 辅助功能" },
+   { id: "browser", label: "Browser", group: "Tools", page: "browser", icon: "browser", keywords: "grants site web interactive cookies import login 浏览器 权限 网站 导入 登录" },
+   { id: "web-search", label: "Web search", group: "Tools", page: "web-search", icon: "web-search", keywords: "web search fetch provider billing deepseek search api credential 联网搜索 网页搜索 搜索引擎 抓取 计费 凭据" },
+@@ -75255,9 +75145,8 @@ var SEARCH_ENTRIES = [
+   { id: "secrets", label: "Secrets", group: "Tools", page: "secrets", icon: "secrets", keywords: "encrypt passphrase password keys 密钥 加密 口令" },
+   { id: "plugins", label: "Plugins", group: "Plugins", page: "plugins", icon: "plugins", keywords: "plugin extension browser ego playwright mcp registry catalog diagnostics shell bash agent loop 插件 扩展 浏览器 市场 仓库 诊断 命令执行 运行" },
+   { id: "usage", label: "Usage", group: "Usage", page: "usage", icon: "usage", keywords: "tokens cost stats chart 用量 统计 消耗" },
+-  { id: "about", label: "About DS Bot", group: "About DS Bot", page: "about", icon: "about", keywords: "version update auto-update automatic release github guide walkthrough 关于 版本 更新 自动更新 引导" },
+-  { id: "privacy", label: "Privacy", group: "About DS Bot", page: "privacy", icon: "privacy", keywords: "telemetry analytics usage crash bug error log dsh session log opt out 隐私 遥测 统计 崩溃 错误 日志 数据 关闭" },
+-  { id: "feedback", label: "Feedback", group: "About DS Bot", page: "feedback", icon: "feedback", keywords: "bug error log diagnostics issue 反馈 报错 日志 诊断" }
++  { id: "privacy", label: "Privacy", group: "Privacy", page: "privacy", icon: "privacy", keywords: "telemetry analytics usage crash bug error log dsh session log opt out 隐私 遥测 统计 崩溃 错误 日志 数据 关闭" },
++  { id: "feedback", label: "Feedback", group: "Feedback", page: "feedback", icon: "feedback", keywords: "bug error log diagnostics issue 反馈 报错 日志 诊断" }
+ ];
+ var DSH_KEYWORDS = {
+   account: "account profile login sign in sync billing balance top up 账户 账号 登录 个人资料 余额 账单 充值",
+@@ -77081,8 +76970,8 @@ var NAV_GROUPS = [
      id: "about",
      label: "About DS Bot",
      icon: "about",
@@ -425,24 +560,16 @@ index 00abee5..7b7da18 100644
    }
  ];
  var GROUP_ALIASES = { team: "bots", connect: "connectors", tools: "computer", guide: "overview" };
-@@ -64231,14 +64163,13 @@ function SettingsDialog({ page, id, roster, actions, useUpdate, leaving = false,
-     return false;
-   });
-   const hasProviders = actions.providers !== void 0;
--  const hasServices = actions.deepseekServices !== void 0;
-   const hasSurface = typeof actions.setSurface === "function";
+@@ -77740,7 +77629,7 @@ function SettingsDialog({ page, id, roster, actions, useUpdate, leaving = false,
+   const hasWebSearch = hasSection(dsh, "web-search");
+   const hasEngineDiagnostics = hasSection(dsh, "engine-diagnostics");
    const ownWindow = dsh?.ownWindow ?? dsh === void 0;
--  const pageAvailable = (key) => (key !== "models" || actions.providers !== void 0) && (key !== "deepseek-services" || actions.deepseekServices !== void 0) && (key !== "shortcuts" || ownWindow);
-+  const pageAvailable = (key) => (key !== "models" || actions.providers !== void 0) && !["deepseek-services", "local-agents", "connectors", "im", "phone", "mcp", "api", "about"].includes(key) && (key !== "shortcuts" || ownWindow);
-   const groups = (0, import_react76.useMemo)(() => NAV_GROUPS.map((group) => ({
+-  const pageAvailable = (key) => (key !== "models" || actions.providers !== void 0) && (key !== "deepseek-services" || actions.deepseekServices !== void 0) && (key !== "account" || hasAccount) && (key !== "web-search" || hasWebSearch) && (key !== "shortcuts" || ownWindow);
++  const pageAvailable = (key) => !["deepseek-services", "local-agents", "connectors", "im", "phone", "mcp", "api", "about"].includes(key) && (key !== "models" || actions.providers !== void 0) && (key !== "deepseek-services" || actions.deepseekServices !== void 0) && (key !== "account" || hasAccount) && (key !== "web-search" || hasWebSearch) && (key !== "shortcuts" || ownWindow);
+   const groups = (0, import_react87.useMemo)(() => NAV_GROUPS.map((group) => ({
      ...group,
      pages: group.pages.filter(([key]) => pageAvailable(key))
--  })).filter((group) => group.pages.length > 0), [hasProviders, hasServices, ownWindow]);
-+  })).filter((group) => group.pages.length > 0), [hasProviders, ownWindow]);
-   const extra = dshPages(dsh);
-   const [rawSectionId, rawSubTarget] = typeof id === "string" && (page === "dsh" || page === "plugins") ? id.split(":", 2) : [id, void 0];
-   const legacyEnginePlugins = page === "dsh" && rawSectionId === "plugins" && hasSection(dsh, "plugins");
-@@ -64418,8 +64349,8 @@ function SettingsDialog({ page, id, roster, actions, useUpdate, leaving = false,
+@@ -78073,8 +77962,8 @@ function SettingsDialog({ page, id, roster, actions, useUpdate, leaving = false,
    const topGroups = groups.filter((group) => group.section === "top");
    const mainGroups = groups.filter((group) => group.section === "main");
    const lastGroups = groups.filter((group) => group.section === "last");
@@ -452,125 +579,56 @@ index 00abee5..7b7da18 100644
 +  const showSectionGuide = !section && depth === 0 && !usageFocus && (guideKey === "full" || hasSectionTour(guideKey));
    const homeGroups = [
      { key: "main", items: mainGroups.map((group) => ({ key: group.id, label: t(group.label), iconKey: group.icon, page: group.pages[0][0] })) },
-     extra.length > 0 ? { key: "engine", items: extra.map((row) => ({ key: `dsh:${row.id}`, label: row.label, icon: (0, import_react76.createElement)("span", { className: "bt-settings-icon" }, dshIcon(row, 16, false)), page: "dsh", id: row.id })) } : null,
-@@ -64433,8 +64364,6 @@ function SettingsDialog({ page, id, roster, actions, useUpdate, leaving = false,
-         return (0, import_react76.createElement)(ShortcutsPage, { roster, actions, surfaceMode: dsh?.surfaceMode ?? "bot", Section: SetSection, Row: SetRow });
-       case "models":
-         return (0, import_react76.createElement)(ProvidersPage, { actions, run: run2, roster, Section: SetSection, advanced: hasSection(dsh, "models") ? () => actions.openSettings("models", "advanced") : null });
--      case "local-agents":
--        return (0, import_react76.createElement)(LocalAgentsPage, { run: run2, Section: SetSection, Row: SetRow });
-       // A preset opens the page afresh each time search offers it.
-       case "bot-models":
-         return (0, import_react76.createElement)(BotModelsPage, { key: request("bot-models")?.key ?? "bot-models", roster, actions, run: run2, Section: SetSection, preset: request("bot-models")?.id ?? null });
-@@ -68338,9 +68267,9 @@ function freePriority(entries2, { priority, key, id }) {
- }
- function readMode(storage = globalThis.localStorage) {
-   try {
--    return storage.getItem(STORAGE.surface) === "agent" ? "agent" : "bot";
-+    return storage.getItem(STORAGE.surface) === "bot" ? "bot" : "agent";
-   } catch {
--    return "bot";
-+    return "agent";
-   }
- }
- function writeMode(mode, storage = globalThis.localStorage) {
-@@ -75578,9 +75507,9 @@ function apply(ctx) {
-   let sidebarSaved = readSidebar();
-   const sidebarPref = createSource(sidebarSaved.pref);
-   const frame3 = createSource({ viewport: typeof window === "undefined" ? 0 : window.innerWidth, sidebarWidth: sidebarSaved.width, collapsedWidth: 0, collapsed: false });
--  const surface = createSource({ mode: readMode(), plain: false });
+     extra.length > 0 ? { key: "engine", items: extra.map((row) => ({ key: `dsh:${row.id}`, label: row.label, icon: (0, import_react87.createElement)("span", { className: "bt-settings-icon" }, dshIcon(row, 16, false)), page: "dsh", id: row.id })) } : null,
+@@ -90673,7 +90562,8 @@ function apply(ctx) {
+   }, "ds-bot: interface copy lifecycle");
+   const sessionStatus = createSessionStatusSource(ctx);
+   ctx.effect(() => () => sessionStatus.dispose(), "ds-bot: session status");
+-  const store = createTeamStore({ surfaceExtra: { plain: false } });
 +  const enteredFromWelcome = () => document.documentElement.hasAttribute("data-dsh-entered-from-welcome");
-+  const surface = createSource({ mode: enteredFromWelcome() ? "agent" : readMode(), plain: false });
++  const store = createTeamStore({ surfaceExtra: { plain: false, ...(enteredFromWelcome() ? { mode: "agent" } : {}) } });
+   const {
+     savedPrefs,
+     roster,
+@@ -90695,7 +90585,6 @@ function apply(ctx) {
+     partFor
+   } = store;
    const settingsShellHeld = createSource(false);
 -  let settingsShell = null;
    let agentSessionCache = /* @__PURE__ */ new Set();
    try {
      agentSessionCache = new Set(JSON.parse(localStorage.getItem(STORAGE.agentSessions) ?? "[]"));
-@@ -75657,7 +75586,7 @@ function apply(ctx) {
-     const order = ++pulls;
-     const known = roster.getSnapshot();
-     const since = avatarIncomplete ? -1 : known.revision;
--    const value = await call("state", { since, models: known.modelsKey ?? "", live: liveKey, locale: language(), avatars: "ref" });
-+    const value = await call("state", { since, models: known.modelsKey ?? "", live: liveKey, locale: language(), avatars: "ref", bootstrap: surface.getSnapshot().mode === "bot" });
-     if (order < applied) return false;
-     applied = order;
-     const prevLiveKey = liveKey;
-@@ -75787,26 +75716,4 @@ function apply(ctx) {
-   }, "ds-bot: roster poll");
-   const update = createSource({ available: false, phase: "idle" });
--  let wakeUpdate = () => {
--  };
--  ctx.effect(() => {
--    let stopped = false;
--    let timer2;
--    const loop2 = async () => {
--      clearTimeout(timer2);
--      if (stopped) return;
--      const value = await call("update-check", { fresh: false }).catch(() => null);
--      if (stopped) return;
--      if (value) update.set((previous) => ({ ...value, app: previous.app, ownApp: previous.ownApp }));
--      timer2 = setTimeout(loop2, value?.phase === "installing" || value?.dsh?.phase === "installing" ? 2e3 : 60 * 6e4);
--    };
--    wakeUpdate = loop2;
--    void loop2();
--    return () => {
--      stopped = true;
--      clearTimeout(timer2);
--      wakeUpdate = () => {
--      };
--    };
--  }, "ds-bot: update check");
-   const appUpdates = window.dshDesktop?.protocolVersion === 1 ? window.dshDesktop.updates ?? null : null;
-   if (appUpdates?.status && appUpdates.subscribe) {
-@@ -76137,13 +76044,11 @@ function apply(ctx) {
+@@ -91133,14 +91022,10 @@ ${rules.join("\n")}` : rules.join("\n");
      }
    };
    const ensureBotHome = () => {
 -    if (roster.getSnapshot().ready) homeToMainBot();
-+    if (roster.getSnapshot().mainBotId) homeToMainBot();
-     else {
+-    else {
 -      const off = roster.subscribe(() => {
 -        if (!roster.getSnapshot().ready) return;
 -        off();
 -        homeToMainBot();
 -      });
-+      void pull().then(() => {
-+        if (surface.getSnapshot().mode === "bot") homeToMainBot();
-+      }).catch(quietly("initialize team"));
-     }
+-    }
++    if (roster.getSnapshot().mainBotId) homeToMainBot();
++    else void pull().then(() => {
++      if (surface.getSnapshot().mode === "bot") homeToMainBot();
++    }).catch(quietly("initialize team"));
    };
    const actions = {
-@@ -76464,7 +76369,6 @@ function apply(ctx) {
-   actions.hasPlugins = () => true;
-   actions.openPlugins = (focus = null) => actions.openSettings("plugins", focus);
+     ...teamActions({ call, after, partFor, roster, ui, live, cards, heldCards, turnClock, panelFolded, questionDrafts, foldWrites }),
+@@ -91289,7 +91174,6 @@ ${rules.join("\n")}` : rules.join("\n");
+   actions.canSignIn = () => Boolean(actions.signInEntry());
+   actions.accountT = () => ctx.get("locale")?.bind?.("settings.account") ?? ((key) => key);
    actions.speech = () => ctx.get("remote.speech") ?? void 0;
 -  actions.openHarnessOnboarding = (id) => settingsShell?.openOnboarding(id);
    actions.voiceSetup = (providerId) => {
      const navigation = ctx.get("pluginNavigation");
      if (navigation !== void 0) return { navigate: () => navigation.openBundle(VOICE_BUNDLE) };
-@@ -76484,11 +76388,9 @@ function apply(ctx) {
-   actions.installUpdate = async () => {
-     const value = await call("update-install");
-     update.set((previous) => ({ ...previous, ...value }));
--    wakeUpdate();
+@@ -91651,15 +91535,6 @@ ${rules.join("\n")}` : rules.join("\n");
+       for (const off of offs) off();
+     };
    };
-   actions.installDshUpdate = async () => {
-     const dsh = await call("dsh-update-install");
-     update.set((previous) => ({ ...previous, dsh }));
--    wakeUpdate();
-   };
-   actions.openAppUpdates = async (verified) => {
-@@ -76499,6 +76401,5 @@ function apply(ctx) {
-   actions.checkUpdate = async () => {
-     const value = await call("update-check", { fresh: true });
-     update.set((previous) => ({ ...value, app: previous.app, ownApp: previous.ownApp }));
--    wakeUpdate();
-   };
-   actions.checkOwnApp = async () => {
-@@ -76672,15 +76573,6 @@ function apply(ctx) {
-       }
-     }), "ds-bot: bot shortcuts");
-   });
 -  ctx.effect(() => {
 -    const offStyles = installCompiledStyles(SETTINGS_SHELL_CSS, "settings-shell");
 -    settingsShell = installSettingsShell(ctx, { face, actions, ui, held: settingsShellHeld });
@@ -580,15 +638,15 @@ index 00abee5..7b7da18 100644
 -      offStyles();
 -    };
 -  }, "ds-bot: settings shell");
-   const queueFace = (sessionId) => ({
-     ...face(),
-     updateQueue: async (itemId, action) => await ctx.sessions.binding(sessionId)?.session?.updateQueue(itemId, action) ?? { ok: false },
-@@ -77004,14 +76896,11 @@ function apply(ctx) {
+   const sidebarInject = () => ({ actions, hooks: { ...face().hooks, botCompletions } });
+   const installShell = () => [
+     () => {
+@@ -91677,14 +91552,11 @@ ${rules.join("\n")}` : rules.join("\n");
      () => installFrameWatch(frame3),
      () => installFrameSync(),
      () => installTheme(),
 +    () => shadow("conversation.hero.frame", { id: "novaflow-prompt-presets", priority: BOT_PRIORITY }, ({ children }) => children),
-     () => shadow("sidebar.workspaces", { priority: BOT_PRIORITY, inject: () => ({ actions, hooks: { ...face().hooks, botCompletions } }) }, TeamSidebar),
+     () => shadow("sidebar.workspaces", { priority: BOT_PRIORITY, inject: sidebarInject }, SidebarSeat),
      () => shadow("sidebar.brand.mark", { priority: BOT_PRIORITY }, BrandMark),
      () => shadow("sidebar.brand.name", { priority: BOT_PRIORITY }, BrandName),
 -    () => shadow("sidebar.footer.action", { id: "bot-account", order: -200, inject: face }, FooterAccount),
@@ -600,10 +658,10 @@ index 00abee5..7b7da18 100644
      () => shadow("shell.overlay", { id: "bot-computer", order: 40, inject: face }, ComputerIndicator),
      () => shadow("shell.overlay", { id: "bot", order: 50, inject: face }, Overlays),
      () => shadow("shell.overlay", { id: "bot-signin", order: 55, inject: face }, DeepSeekSignIn),
-@@ -77210,6 +77099,16 @@ function apply(ctx) {
-     unread: botCompletions,
-     ui
-   }), "ds-bot: sidebar completions");
+@@ -91774,6 +91646,16 @@ ${rules.join("\n")}` : rules.join("\n");
+   ctx.effect(() => installCompiledStyles(RETURN_TOKENS + RETURN_CSS, "return"), "ds-bot: return styles");
+   ctx.effect(() => installCompiledStyles(COMPUTER_CSS, "computer"), "ds-bot: computer styles");
+   shadow("sidebar.footer.action", { id: "bot-return", order: -300, inject: face }, BotReturn);
 +  ctx.effect(() => {
 +    const enterStandard = () => {
 +      document.documentElement.removeAttribute("data-dsh-entered-from-welcome");
@@ -615,13 +673,13 @@ index 00abee5..7b7da18 100644
 +    return () => window.removeEventListener("dsh:entered-from-welcome", enterStandard);
 +  });
    ctx.effect(() => {
-     const groups = surfaceGroups({ shell: installShell, conversation: installConversation }, {
-       onError: (_group, error) => actions.reportError(new Error(t("Bot mode could not be set up here: {error}", { error: error?.message ?? String(error) })), "surface")
+     let stopped = false;
+     let timer3 = 0;
 diff --git a/cordis.patch.yml b/cordis.patch.yml
-index d897bf9..9d16334 100644
+index d897bf9..e22a069 100644
 --- a/cordis.patch.yml
 +++ b/cordis.patch.yml
-@@ -4,6 +4,7 @@
+@@ -4,16 +4,13 @@
      - id: bot
        name: ds-bot
        config:
@@ -629,7 +687,6 @@ index d897bf9..9d16334 100644
          codeMode:
            enabled: false
      # Web search with the current conversation route's own key, else a keyless
-@@ -10,10 +11,6 @@
      # results-page fallback (see README "Web search").
      - id: web-search-auto
        name: ds-bot/web-search
@@ -653,7 +710,7 @@ index d897bf9..9d16334 100644
 -  disabled: true
 +    fetchProvider: http
 diff --git a/index.js b/index.js
-index 404d687..5a695ea 100644
+index adc86a4..98f2d48 100644
 --- a/index.js
 +++ b/index.js
 @@ -4,7 +4,6 @@
@@ -663,29 +720,29 @@ index 404d687..5a695ea 100644
 -import * as branding from './src/host/branding.js'
  import * as telemetry from './src/host/telemetry.js'
  import * as store from './src/host/store.js'
- import * as contextRuntime from './src/host/context-runtime.js'
-@@ -75,7 +74,6 @@ import * as goalSkills from './src/host/goal-skills.js'
+ import * as sessionRecovery from './src/host/session-recovery.js'
+@@ -80,7 +79,6 @@ import * as goalSkills from './src/host/goal-skills.js'
  import * as maintenanceSkills from './src/host/maintenance-skills.js'
  import * as issueReport from './src/host/issue-report.js'
  import * as manualSkills from './src/host/manual-skills.js'
 -import * as localAgents from './src/host/local-agents/index.js'
  import { installBotCodeMode } from './src/host/bot-code-mode.js'
  import * as deepseekServices from './src/host/deepseek-services.js'
- 
-@@ -90,7 +88,7 @@ export { name, inject } from './src/host/entry.js'
- // usage meters model requests after every listener that rewrites them. privacy checks a
- // call before the hooks of tools do, so a closed call never reaches a card they show.
+ import * as mentions from './src/host/mentions.js'
+@@ -97,7 +95,7 @@ export { name, inject } from './src/host/entry.js'
+ // module sees `rt.coordDb` and the unified D1–D4 adapter; usage meters model requests
+ // after every listener that rewrites them; privacy checks a call before tools do;
  // extraFolders answers an approval ahead of approvals, which would show it to the user.
--const MODULES = [diagnostics, branding, store, contextRuntime, ledger, coordination, models, providers, permissions, turns, steer, handoffs, requests, delivery, roster, folders, privacy, agents, prompt, timeContext, tools, issueReport, deepseekServices, chatIndex, groups, goals, agentCommands, tasks, approvals, extraFolders, resume, memory, parts, botTasks, changes, images, avatarLibrary, appearance, secrets, connectors, capabilities, plugins, learning, schedules, browser, browserPlugins, computer, inbox, usage, update, releaseNotes, dshUpdate, telemetry, thinking, mobile, sessionControls, feed, fonts, sessionFollow, jobs, workspacePanel, engineSettings, messageFeedback, phone, im, externalApi, channel, remote, officeSkills, goalSkills, maintenanceSkills, manualSkills, localAgents]
-+const MODULES = [diagnostics, store, contextRuntime, ledger, coordination, models, providers, permissions, turns, steer, handoffs, requests, delivery, roster, folders, privacy, agents, prompt, timeContext, tools, issueReport, deepseekServices, chatIndex, groups, goals, agentCommands, tasks, approvals, extraFolders, resume, memory, parts, botTasks, changes, images, avatarLibrary, appearance, secrets, connectors, capabilities, plugins, learning, schedules, browser, browserPlugins, computer, inbox, usage, update, releaseNotes, dshUpdate, telemetry, thinking, mobile, sessionControls, feed, fonts, sessionFollow, jobs, workspacePanel, engineSettings, messageFeedback, phone, im, externalApi, channel, remote, officeSkills, goalSkills, maintenanceSkills, manualSkills]
+-const MODULES = [diagnostics, branding, store, sessionRecovery, sessionLifecycle, contextRuntime, coordinationDb, ledger, mentions, dshAdapter, models, providers, permissions, turns, steer, handoffs, requests, sessionPool, delivery, roster, folders, privacy, agents, prompt, timeContext, tools, issueReport, deepseekServices, chatIndex, groups, goals, agentCommands, tasks, approvals, extraFolders, resume, memory, parts, botTasks, changes, images, avatarLibrary, appearance, secrets, connectors, capabilities, plugins, learning, schedules, browser, browserPlugins, computer, inbox, chatgpt, providerGate, usage, update, releaseNotes, dshUpdate, telemetry, thinking, mobile, sessionControls, feed, fonts, sessionFollow, jobs, workspacePanel, engineSettings, messageFeedback, phone, im, externalApi, channel, remote, officeSkills, goalSkills, maintenanceSkills, manualSkills, localAgents]
++const MODULES = [diagnostics, store, sessionRecovery, sessionLifecycle, contextRuntime, coordinationDb, ledger, mentions, dshAdapter, models, providers, permissions, turns, steer, handoffs, requests, sessionPool, delivery, roster, folders, privacy, agents, prompt, timeContext, tools, issueReport, deepseekServices, chatIndex, groups, goals, agentCommands, tasks, approvals, extraFolders, resume, memory, parts, botTasks, changes, images, avatarLibrary, appearance, secrets, connectors, capabilities, plugins, learning, schedules, browser, browserPlugins, computer, inbox, chatgpt, providerGate, usage, update, releaseNotes, dshUpdate, telemetry, thinking, mobile, sessionControls, feed, fonts, sessionFollow, jobs, workspacePanel, engineSettings, messageFeedback, phone, im, externalApi, channel, remote, officeSkills, goalSkills, maintenanceSkills, manualSkills]
  
  export function apply(ctx, config = {}) {
    ctx.effect(() => installSocketTosGuard(), 'ds-bot: socket type of service')
 diff --git a/src/host/channel.js b/src/host/channel.js
-index 789ce7d..973d932 100644
+index 30fb887..197956b 100644
 --- a/src/host/channel.js
 +++ b/src/host/channel.js
-@@ -266,7 +266,7 @@ export function install(rt) {
+@@ -579,7 +579,7 @@ export function install(rt) {
      // True once until the user confirms or declines the telemetry privacy notice.
      telemetryPrompt: rt.telemetry?.shouldPromptNotice?.() === true,
      // Release notes state for local windows (excluded from remote/relay payloads).
@@ -694,7 +751,7 @@ index 789ce7d..973d932 100644
    })
    // The live fields' sources are spread across the host with no single change
    // counter, so the serialized answer itself is the detector: a poll whose `live`
-@@ -466,7 +466,7 @@ export function install(rt) {
+@@ -859,7 +859,7 @@ export function install(rt) {
        switch (endpoint) {
          case 'state': {
            if (typeof body.locale === 'string' && /^[a-z]{2,3}(-[\w-]+)?$/i.test(body.locale)) uiLocale = body.locale
@@ -703,12 +760,13 @@ index 789ce7d..973d932 100644
            await rt.catalog()
            await rt.loadSecrets()
            const answer = liveAnswer()
-@@ -1206,17 +1206,6 @@ export function install(rt) {
+@@ -1717,18 +1717,6 @@ export function install(rt) {
          case 'im-login-wait':
            await rt.load()
            return ok(await rt.imEndpoint(endpoint, body))
 -        case 'local-agents':
 -        case 'local-agent-models':
+-        case 'local-agent-quota':
 -        case 'local-agent-refresh':
 -        case 'local-agent-add':
 -        case 'local-agent-update':
@@ -719,13 +777,13 @@ index 789ce7d..973d932 100644
 -          await rt.load()
 -          return ok(await rt.localAgentsEndpoint(endpoint, body))
          case 'bot-move-to-background': {
-           await rt.load()
-           const botId = typeof body.botId === 'string' && body.botId !== ''
+           return fail('Moving a live turn to a background task has been retired. Queue your message or delegate to another Bot.', 'bot/unsupported')
+         }
 diff --git a/src/host/folders.js b/src/host/folders.js
-index a97c3e3..6ca1c3a 100644
+index 8a073b3..d84fc19 100644
 --- a/src/host/folders.js
 +++ b/src/host/folders.js
-@@ -147,7 +147,7 @@ export function install(rt) {
+@@ -173,7 +173,7 @@ export function install(rt) {
      if (path === await realTeam()) return path
      const clash = await rt.privateClash(path)
      if (clash) throw new Error(`${text} is in or around the folder of ${clash.name}, a private Bot, so it cannot be the team workspace`)
@@ -735,23 +793,23 @@ index a97c3e3..6ca1c3a 100644
      await rt.save()
      return path
 diff --git a/src/host/prompt.js b/src/host/prompt.js
-index 1185a19..4dca57e 100644
+index eb2f1b6..2eb98ed 100644
 --- a/src/host/prompt.js
 +++ b/src/host/prompt.js
 @@ -27,7 +27,7 @@ const TEAM_RULES = [
    '- web_search results say which search backend answered. If web_search fails, never guess URLs or present pages you remember as search results: use a browser tool if you have one, otherwise tell the user that search is unavailable and the reason it gave.',
    '- A file the user attaches reaches you as a saved path, and the read tool opens text files only. A PDF, scanned or not, opens through the office skill: load it, then look at the pages with office_render (or the office-render skill when the catalog offers that instead). If that cannot run here, for example because your model does not accept images, say so and tell the user what to send instead; never answer only that the file cannot be read.',
-   '- Your conversations are long-lived. When one grows long, either its older messages are condensed in place into a summary you wrote (a "[Checkpoint N]" message), or it moves on to a fresh part that opens with a handoff note you wrote and your latest messages (a "[Handoff · part N]" message). What leaves your working context stays saved. When you need the exact earlier wording or a detail the summary or note does not show in full (a full path, a figure, every item of a complete list or a final summary), call read_own_chat with words to look for, or with part N to read the note that closed an earlier part; never fill such a detail in from memory. Each line it returns starts with an anchor such as [part 2 #1234 · 10-08 14:22]; pass the anchor as around to read what was said around it.',
--  '- For multi-step or slow work in your own chat or a group chat, call task_start to run it in a background task while the chat stays free. Pass follow-ups with task_send, stop one with task_stop, inspect with task_list, and read long results with task_read. Slow shell commands move to background jobs on their own after the configured wait. On local CLI agents, a background task starts a separate CLI session with a recent summary (use workdir for a separate folder or worktree when editing files).',
-+  '- For multi-step or slow work in your own chat or a group chat, call task_start to run it in a background task while the chat stays free. Pass follow-ups with task_send, stop one with task_stop, inspect with task_list, and read long results with task_read. Slow shell commands move to background jobs on their own after the configured wait.',
+   '- Your conversations are long-lived. When one grows long, either its older messages are condensed in place into a summary you wrote (a "[Checkpoint N]" message), or it moves on to a fresh part that opens with a handoff note you wrote and your latest messages (a "[Handoff · part N]" message). Everything that leaves your working context stays saved as a searchable evidence archive. When you need exact earlier wording, a file or command history, a past error, a pruned tool output, or any detail the summary or note does not show in full, use read_own_chat instead of guessing from memory: view "overview" maps all your parts, background tasks, and group parts; query (with scope "messages"|"tools"|"all", part, tool, file, or only_errors) searches messages and tool calls; view "browse" (with part and before_seq/after_seq, plus include_tools) paginates chronologically; around (plus offset for long messages) expands any [part N #seq] anchor; part N reads a closing handoff note; call_id (plus offset) recalls full tool output; task and group inspect your own background tasks and group parts.',
+-  '- Slow shell commands move to DSH native background jobs on their own after the configured wait, and their results return automatically when done. For parallel multi-step work, delegate to another Bot with delegate_work.',
++  '- Slow shell commands move to background jobs on their own after the configured wait, and their results return automatically when done. For parallel multi-step work, delegate to another Bot with delegate_work.',
    `- Load the ds-bot-manual skill when the user asks how to use or configure DS Bot, what it can do, or wants a tour, and before changing DS Bot settings yourself; if you have no skill loader, use your read tool to open ${JSON.stringify(join(manualDirectory(), 'SKILL.md'))} and its linked references directly. Read the relevant references and respect their user-only controls and approvals.`,
    '- Reply in the user\'s language.',
  ].join('\n')
 diff --git a/src/host/providers.js b/src/host/providers.js
-index d5c5649..bae903a 100644
+index c1d5b19..049149b 100644
 --- a/src/host/providers.js
 +++ b/src/host/providers.js
-@@ -278,6 +278,7 @@ export function install(rt) {
+@@ -424,6 +424,7 @@ export function install(rt) {
      const providers = []
      const addable = []
      for (const entry of ctx.llm.listConfigurableProviders()) {
@@ -760,10 +818,10 @@ index d5c5649..bae903a 100644
        if (entry.settingsNs === PI_AI && profile === undefined) {
          if (entry.declared !== true) addable.push({ id: entry.provider, name: entry.displayName })
 diff --git a/src/host/roster.js b/src/host/roster.js
-index 655db7b..f3f5581 100644
+index cbde75f..0e4818a 100644
 --- a/src/host/roster.js
 +++ b/src/host/roster.js
-@@ -74,7 +74,7 @@ export function install(rt) {
+@@ -175,7 +175,7 @@ export function install(rt) {
      }
      const path = rt.defaultTeamFolder()
      await mkdir(path, { recursive: true })
@@ -772,7 +830,7 @@ index 655db7b..f3f5581 100644
      state.workspaceId = workspace.id
      await rt.save()
      return workspace.id
-@@ -1341,10 +1341,16 @@ export function install(rt) {
+@@ -1972,10 +1972,16 @@ export function install(rt) {
      }
    }
  
@@ -840,7 +898,7 @@ index c2f1025..dd7e43e 100644
  Connected remote servers can have **Read-only** enabled. It exposes only tools marked read-only by the server. Unmarked tools count as writes. Default mailbox sends need user confirmation; configured send rules may allow direct sending, but private Bots still require confirmation. Check the current tool catalog for service-specific and mail tools: these depend on connected accounts.
  
 diff --git a/src/host/skills/ds-bot-manual/references/getting-started.md b/src/host/skills/ds-bot-manual/references/getting-started.md
-index b6a7690..044b354 100644
+index b6a7690..6b8a978 100644
 --- a/src/host/skills/ds-bot-manual/references/getting-started.md
 +++ b/src/host/skills/ds-bot-manual/references/getting-started.md
 @@ -1,24 +1,9 @@
@@ -876,10 +934,10 @@ index b6a7690..044b354 100644
 -Sources: root README.md (Install, Setup, Main bot); docs/vision.md; docs/plans/2026-10-16-desktop-app.md; src/client/settings.js; src/host/tools.js.
 +Call `list_bots` before proposing a new team. A Main Bot can call `create_bot` and `create_group`. A regular Bot can explain setup or ask a Main Bot through `message_bot`. Never ask for API keys in chat.
 diff --git a/src/host/skills/ds-bot-manual/references/models.md b/src/host/skills/ds-bot-manual/references/models.md
-index 820c5d8..58c6541 100644
+index fca9677..79add16 100644
 --- a/src/host/skills/ds-bot-manual/references/models.md
 +++ b/src/host/skills/ds-bot-manual/references/models.md
-@@ -1,20 +1,16 @@
+@@ -1,27 +1,22 @@
  # Models, providers and thinking
  
 -A provider supplies model access. Each DS Bot-model Bot has its own model and optional thinking level. Switching a model is different from signing in to a provider or switching to a local agent CLI.
@@ -889,12 +947,12 @@ index 820c5d8..58c6541 100644
  
  ## Steps
  
--1. The user opens **Settings → Models → Providers** to configure provider access.
+-1. The user opens **Settings → Models → Providers** and then one provider to set its API key, endpoint, models (add, order, context window, max output, image input, reasoning levels) and retry policy. **Add a provider** adds a known provider or a **Custom API** endpoint.
 +1. ArkFlow supplies the signed-in account’s models. In team **Settings → Models → Providers**, expand a provider to see its models. For new Bots choose **General → Default model**.
  2. Open **Settings → Bots**, select the Bot, then **Model** to choose its model and supported thinking level.
  3. Use **Settings → Bot models** to review model choices across the team. **Settings → Usage** shows usage information.
  
--In the standalone desktop app, the user can open **OpenAI** (or select it under **Add a provider → Known provider**) and choose **Sign in with ChatGPT** to use their ChatGPT plan without an OpenAI API key. This requires OS-backed secure storage. If prompted, choose **Enable plan usage**, then select a model from **ChatGPT (plan)** for the Bot. The user can refresh models or sign out from that provider row.
+-In the standalone desktop app, the user can open **OpenAI** (or select it under **Add a provider**) and choose **Sign in with ChatGPT** to use their ChatGPT plan without an OpenAI API key. This requires OS-backed secure storage. If prompted, choose **Enable plan usage**, then select a model from **ChatGPT (plan)** for the Bot. The user can refresh models or sign out on that provider's page.
 -
  Call `list_bot_models` for exact provider/model refs and supported thinking levels for models in use. Call `list_bots` to see the current assignment. Use `update_bot` with model or effort only for the user's requested choice. An empty effort returns to the model's default. Every Bot can change itself; a Main Bot can change another Bot.
  
@@ -903,15 +961,16 @@ index 820c5d8..58c6541 100644
  
  ## Problems
  
-@@ -22,6 +18,5 @@ For `create_bot`, if the user has not named a model, leave model out. The host c
+ - A model ref must exist in the current catalog. Do not guess provider names.
  - Missing credentials are not fixed by repeating the same request. Ask the user to configure the provider securely.
  - Thinking levels differ by model. Do not send an unsupported effort value.
- - Changing models does not give a text-only model image support. Explain when a screenshot or scanned document needs an image-capable model.
+-- Changing models does not give a text-only model image support. Explain when a screenshot or scanned document needs an image-capable model. If the model does take images, the user can turn on **Images** for it on its provider's page.
 -- Local agents use the CLI's own model access and tool behavior. Check **Local agents**, not just the shared model list.
++- Changing models does not give a text-only model image support. Explain when a screenshot or scanned document needs an image-capable model.
  
- Sources: README.md (Bot, Local agents); src/host/tools.js (list_bot_models, create_bot, update_bot); src/client/settings.js, bot-models-page.js, bot-settings.js; docs/plans/2026-11-13-bot-models.md.
+ Sources: README.md (Bot, Local agents); src/host/tools.js (list_bot_models, create_bot, update_bot); src/client/settings.js, providers-page.js, model-editor.js, bot-models-page.js, bot-settings.js; docs/plans/2026-11-13-bot-models.md.
 diff --git a/src/host/skills/ds-bot-manual/references/remote-access.md b/src/host/skills/ds-bot-manual/references/remote-access.md
-index 8417714..77dbb5d 100644
+index 8417714..5c9c094 100644
 --- a/src/host/skills/ds-bot-manual/references/remote-access.md
 +++ b/src/host/skills/ds-bot-manual/references/remote-access.md
 @@ -1,28 +1,7 @@
@@ -1006,7 +1065,7 @@ index 6d809bb..27a131e 100644
 -Sources: src/client/settings.js (NAV_GROUPS), settings-overview.js, settings-palette.js, bot-settings.js; src/host/tools.js, connectors/index.js, secrets.js, api/index.js.
 +Sources: src/client/settings.js (SETTINGS_PAGES), settings-shell.js, bot-settings.js; src/host/tools.js, connectors/index.js, secrets.js.
 diff --git a/src/host/skills/ds-bot-manual/references/troubleshooting.md b/src/host/skills/ds-bot-manual/references/troubleshooting.md
-index c38d5de..e12d9ce 100644
+index c38d5de..a6451fc 100644
 --- a/src/host/skills/ds-bot-manual/references/troubleshooting.md
 +++ b/src/host/skills/ds-bot-manual/references/troubleshooting.md
 @@ -24,7 +24,7 @@ An error such as GLIBC_2.27 not found while loading libghostty-vt.so comes from
@@ -1019,7 +1078,7 @@ index c38d5de..e12d9ce 100644
  - Approval denial is not a transient failure. Do not retry through a different tool.
  
 diff --git a/src/host/store.js b/src/host/store.js
-index b2a7ee4..adbb088 100644
+index 6070d5b..9e6c6ae 100644
 --- a/src/host/store.js
 +++ b/src/host/store.js
 @@ -10,7 +10,7 @@ import { replaceFile } from './files.js'
@@ -1031,7 +1090,7 @@ index b2a7ee4..adbb088 100644
  import { cleanSemver } from '../shared/semver.js'
  
  // A table read that sees only the keys the table holds itself. Ids that come from
-@@ -494,6 +494,14 @@ export function install(rt) {
+@@ -760,6 +760,14 @@ export function install(rt) {
        foldedOpenParts = true
      }
      if (migrateLocalRoutes(state)) migrated = true
@@ -1047,10 +1106,10 @@ index b2a7ee4..adbb088 100644
      if (!Array.isArray(state.mainBotIds)) state.mainBotIds = []
      if ('mainBotId' in state) {
 diff --git a/src/host/tools.js b/src/host/tools.js
-index 34eb7fb..2167923 100644
+index 415dcc5..511c16e 100644
 --- a/src/host/tools.js
 +++ b/src/host/tools.js
-@@ -1104,7 +1104,7 @@ export function install(rt) {
+@@ -1446,7 +1446,7 @@ export function install(rt) {
        instructions: { type: 'string', description: 'Replacement instructions' },
        color: { type: 'string', description: `One of ${[...COLORS, ...EXTRA_COLORS].join(', ')}` },
        avatar: { ...AVATAR_PARAM, description: `${AVATAR_PARAM.description} An empty string removes the photo and shows the Bot's character again.` },
@@ -1059,11 +1118,11 @@ index 34eb7fb..2167923 100644
        effort: { type: 'string', description: 'Thinking level for the Bot\'s model, as list_bot_models shows; an empty string returns to the model\'s default' },
        work_dir: { ...WORK_DIR_PARAM, description: `${WORK_DIR_PARAM.description}; an empty string returns it to the team workspace` },
        extra_dirs: EXTRA_DIRS_PARAM,
-@@ -2482,6 +2482,7 @@ export function install(rt) {
+@@ -3279,6 +3279,7 @@ export function install(rt) {
      let changed = false
      const tools = options.tools.map((tool) => {
-       if (!tool.name?.startsWith('mcp__') || tool.parameters === undefined) return tool
-+      if (tool.name.startsWith('mcp__jianying__')) return tool
-       let entry = plainSchemas.get(tool.parameters)
-       if (entry === undefined) {
-         const plain = plainToolSchema(tool.parameters)
+       if (tool === null || typeof tool !== 'object' || tool.parameters === null || typeof tool.parameters !== 'object') return tool
++      if (tool.name?.startsWith('mcp__jianying__')) return tool
+       const connector = tool.name?.startsWith('mcp__') === true
+       const cache = connector ? plainSchemas : resolvedSchemas
+       let entry = cache.get(tool.parameters)

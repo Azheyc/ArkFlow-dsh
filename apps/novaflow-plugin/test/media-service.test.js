@@ -44,6 +44,22 @@ async function fixture(t,options={}) {
 }
 async function final(service,job){const deadline=Date.now()+2000;while(job.status==='running'&&Date.now()<deadline){await new Promise(resolve=>setTimeout(resolve,5));job=await service.generationResult({id:job.id})}return job}
 
+test('explicit Seedream and Seedance requests honor exact catalog IDs for one job', async t => {
+  const seedream = imageRoute('seedream-v4', 'images')
+  const seedance = {...rows[3],model_id:'seedance-v2'}
+  const h = await fixture(t,{rows:[...rows,seedream,seedance]})
+  const {owner} = await h.service.preferences([])
+  await h.service.setModel({owner,kind:'image',model:rows[0].model_id,group:rows[0].group_id})
+  await h.service.setModel({owner,kind:'video',model:rows[3].model_id,group:rows[3].group_id})
+  const before = (await h.service.listModels()).selected
+  const image = await h.service.generateImage({prompt:'海报',requested_model:seedream.model_id})
+  const video = await h.service.generateVideo({prompt:'海浪',requested_model:seedance.model_id})
+  assert.equal(image.model,seedream.model_id); assert.equal(video.model,seedance.model_id)
+  assert.deepEqual(h.requests.filter(r=>r.method==='POST').map(r=>JSON.parse(r.body).model),[seedream.model_id,seedance.model_id])
+  await assert.rejects(h.service.generateImage({prompt:'海报',requested_model:'unavailable'}),code('MEDIA_MODEL_UNAVAILABLE'))
+  assert.deepEqual((await h.service.listModels()).selected,before)
+})
+
 test('media catalog refresh changes labels and pricing while selections and requests keep the group ID', async t => {
   const group = '研发 A'
   const details = {[group]: {name:'图像', description:'标准', ratio:0.5}}

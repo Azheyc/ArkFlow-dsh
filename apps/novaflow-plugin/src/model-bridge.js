@@ -1,4 +1,5 @@
 import { ORIGIN, equalSecret } from './protocol.js'
+import { observePlatformFailures, platformHttpFailure } from './model-failures.js'
 
 const PREFIX = '/novaflow/models/'
 const BODY_LIMIT = 16 * 1024 * 1024
@@ -31,14 +32,14 @@ function responsesBody(api, payload, original) {
 
 const loopback = address => address === '::1' || address === '127.0.0.1' || address === '::ffff:127.0.0.1'
 class BridgeError extends Error {
-  constructor(status, code) { super(code); this.status = status; this.code = code }
+  constructor(status, code, publicMessage) { super(code); this.status = status; this.code = code; this.publicMessage = publicMessage }
 }
-function fail(res, status, code) {
+function fail(res, status, code, message = 'ArkFlow model request could not be completed. Check account access and retry.') {
   if (res.destroyed || res.writableEnded) return
   // Once an SSE response started, terminate it instead of injecting JSON into its protocol.
   if (res.headersSent) { res.destroy(); return }
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store, private', 'Referrer-Policy': 'no-referrer', 'Connection': 'close' })
-  res.end(JSON.stringify({ error: { type: 'novaflow_bridge_error', code, message: 'ArkFlow model request could not be completed. Check account access and retry.' } }))
+  res.end(JSON.stringify({ error: { type: 'novaflow_bridge_error', code, message } }))
 }
 function aborted(signal) {
   if (signal.aborted) throw new BridgeError(signal.reason === 'timeout' ? 504 : 503, signal.reason === 'timeout' ? 'BRIDGE_TIMEOUT' : 'BRIDGE_CANCELLED')
@@ -159,19 +160,21 @@ export function createModelBridge({ account, origin, fetchImpl = globalThis.fetc
       let token; try { token = await interruptible(account.accessToken(),controller.signal) } catch(error) { if (error instanceof BridgeError) throw error; throw new BridgeError(401,'ACCOUNT_SIGN_IN_REQUIRED') }
       aborted(controller.signal)
       if (typeof token !== 'string' || !token) throw new BridgeError(401,'ACCOUNT_SIGN_IN_REQUIRED')
+      const personalAccount = account.state?.account?.role === 'personal'
       upstream = await interruptible(fetchImpl(ORIGIN + ENDPOINTS[route.api] + (anthropicBeta ? '?beta=true' : ''), {
         method:'POST',body: responsesBody(route.api, payload, body),redirect:'error',signal:controller.signal,
         headers:{'Content-Type':'application/json',Accept:'application/json, text/event-stream',Authorization:`Bearer ${token}`,'X-NovaFlow-Group':route.encodedGroup,...protocolHeaders},
       }),controller.signal)
       aborted(controller.signal)
       if (!upstream.ok) {
-        await upstream.body?.cancel().catch(()=>{})
-        if (upstream.status === 401 && typeof account.rejectToken === 'function') {
+        const failure = await platformHttpFailure(upstream, personalAccount, promise => interruptible(promise, controller.signal))
+        if (failure?.code === 'ARKFLOW_AUTHORIZATION_INVALID' && typeof account.rejectToken === 'function') {
           // Account invalidation may itself clear this bridge and abort this request.
           // Preserve the authoritative 401 instead of turning that cleanup into 503.
           await interruptible(Promise.resolve().then(()=>account.rejectToken(token)),controller.signal).catch(()=>{})
         }
-        throw new BridgeError(upstream.status >= 400 && upstream.status < 600 ? upstream.status : 502, upstream.status === 401 ? 'ACCOUNT_TOKEN_REJECTED' : 'UPSTREAM_ERROR')
+        const status = upstream.status >= 400 && upstream.status < 600 ? upstream.status : 502
+        throw new BridgeError(status, failure?.code ?? 'UPSTREAM_ERROR', failure?.message)
       }
       const type = upstream.headers.get('content-type') || ''
       if (!/^(application\/json|text\/event-stream)(?:\s*;|$)/i.test(type)) { await upstream.body?.cancel().catch(()=>{}); throw new BridgeError(502,'UPSTREAM_RESPONSE_INVALID') }
@@ -189,7 +192,7 @@ export function createModelBridge({ account, origin, fetchImpl = globalThis.fetc
     } catch(error) {
       if (controller?.signal.aborted && !(error instanceof BridgeError)) {
         fail(res,controller.signal.reason === 'timeout' ? 504 : 503,controller.signal.reason === 'timeout' ? 'BRIDGE_TIMEOUT' : 'BRIDGE_CANCELLED')
-      } else if (error instanceof BridgeError) fail(res,error.status,error.code)
+      } else if (error instanceof BridgeError) fail(res,error.status,error.code,error.publicMessage)
       else fail(res,502,'UPSTREAM_UNAVAILABLE')
     } finally {
       clearTimeout(timer); res.removeListener('close',onClose)
@@ -198,7 +201,7 @@ export function createModelBridge({ account, origin, fetchImpl = globalThis.fetc
       else if (upstream?.body && !upstream.body.locked) await upstream.body.cancel().catch(()=>{})
     }
   }
-  async function platformFetch(provider, key, input, init) {
+  async function platformFetch(provider, key, input, init, reportFailure) {
     const route = routes.get(provider)
     if (!route || !equalSecret(key, route.key)) throw new BridgeError(401, 'ACCOUNT_SIGN_IN_REQUIRED')
     const request = new Request(input, init), url = new URL(request.url)
@@ -215,6 +218,7 @@ export function createModelBridge({ account, origin, fetchImpl = globalThis.fetc
     if (!route.models.some(model => model.id === payload?.model)) throw new BridgeError(400, 'MODEL_NOT_ALLOWED')
     const token = await interruptible(account.accessToken(), signal)
     if (!token) throw new BridgeError(401, 'ACCOUNT_SIGN_IN_REQUIRED')
+    const personalAccount = account.state?.account?.role === 'personal'
     const headers = new Headers({Authorization: `Bearer ${token}`, 'X-NovaFlow-Group': route.encodedGroup, 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream'})
     if (route.api === 'anthropic-messages') for (const name of ['anthropic-version','anthropic-beta']) {
       const value = request.headers.get(name)
@@ -227,11 +231,17 @@ export function createModelBridge({ account, origin, fetchImpl = globalThis.fetc
         await response.body?.cancel().catch(()=>{})
         throw new BridgeError(502, 'UPSTREAM_RESPONSE_INVALID')
       }
-      return new Response(response.body, {status:response.status, headers:{'content-type':type}})
+      const body = reportFailure && response.body && /^text\/event-stream(?:\s*;|$)/i.test(type)
+        ? observePlatformFailures(response.body, personalAccount, reportFailure) : response.body
+      return new Response(body, {status:response.status, headers:{'content-type':type}})
     }
-    await response.body?.cancel().catch(()=>{})
-    if (response.status === 401) await account.rejectToken?.(token)
-    return Response.json({error:{message:'ArkFlow model request failed',code:'UPSTREAM_ERROR'}},{status:response.status})
+    const failure = await platformHttpFailure(response, personalAccount, promise => interruptible(promise, signal))
+    if (!response.body?.locked && !response.bodyUsed) await response.body?.cancel().catch(()=>{})
+    if (failure) reportFailure?.(failure)
+    if (failure?.code === 'ARKFLOW_AUTHORIZATION_INVALID') {
+      await interruptible(Promise.resolve().then(() => account.rejectToken?.(token)), signal).catch(() => {})
+    }
+    return Response.json({error:failure ?? {message:'ArkFlow model request failed',code:'UPSTREAM_ERROR'}},{status:response.status})
   }
   return {setRoutes,clear,dispose,handler,platformFetch}
 }

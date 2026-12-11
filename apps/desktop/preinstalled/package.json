@@ -4,15 +4,15 @@
   "version": "1.0.0",
   "dependencies": {
     "@michengai/dsh-archive-manager": "1.6.0",
-    "@michengai/dsh-skills-manager": "1.5.5",
+    "@michengai/dsh-skills-manager": "1.5.8",
     "@tonydua/dsh-web-search-exa": "0.2.3",
-    "@xmanrui/dsh-im": "5.10.0",
-    "billion-context": "0.1.218",
-    "ds-bot": "0.4.2",
-    "dsh-auto-memory": "1.11.0",
+    "@xmanrui/dsh-im": "5.12.0",
+    "billion-context": "0.1.219",
+    "ds-bot": "0.4.7",
+    "dsh-auto-memory": "1.13.0",
     "dsh-ffmpeg": "0.7.23",
     "dsh-ops": "0.5.7",
     "dsh-rewind-plugin": "0.26.0",
-    "dshmarket": "1.85.0"
+    "dshmarket": "1.86.1"
   }
 }

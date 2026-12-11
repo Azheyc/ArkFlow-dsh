@@ -744,6 +744,13 @@ export class ReactLoopAgent implements Agent {
       toolHistory: session.toolHistory(),
       ...header.tools !== undefined ? { tools: header.tools } : {},
       sessionId: this.session.id,
+      turn: position.turn,
+      onExecutionModel: (model: string) => {
+        signal.throwIfAborted()
+        const previous = session.requestContext()?.routed
+        if (previous?.turn === position.turn && previous.model === model) return
+        session.append('request/context', { ...requestContext, routed: { turn: position.turn, model } })
+      },
       signal,
     }))
     return request

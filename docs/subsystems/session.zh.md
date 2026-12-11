@@ -214,6 +214,8 @@ interface EpochHeader {
 ```ts type-equiv
 /** Registration-bound metadata for one resolved model route. */
 interface RequestContext {
+  /** Execution model selected by an automatic router for this specific conversation turn. */
+  routed?: { turn: number; model: string }
   /** Registered provider route the metadata belongs to. */
   provider: string
   /** Provider-owned model id the metadata belongs to. */
