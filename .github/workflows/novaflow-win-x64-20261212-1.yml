@@ -1,0 +1,143 @@
+name: ArkFlow Windows x64 20261212.1
+on:
+  workflow_dispatch:
+  push:
+    branches: ['build/arkflow-win-x64-rc5-20261212.1']
+    paths: ['.github/workflows/novaflow-win-x64-20261212-1.yml']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-2025
+    timeout-minutes: 100
+    env:
+      DSH_PACKAGING_PRESET: test
+      DSH_TELEMETRY_DISABLED: '1'
+      DSH_GATE_CONCURRENCY: '4'
+      NOVAFLOW_VERSION: '0.2.2-rc.5.20261212.1'
+      NOVAFLOW_SOURCE: '6e0feef8c7dc0409c259a89924cd1e8d22bc1ce0'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: 6e0feef8c7dc0409c259a89924cd1e8d22bc1ce0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v5
+      - name: Verify source and install dependencies
+        shell: pwsh
+        run: |
+          if ((git rev-parse HEAD) -ne $env:NOVAFLOW_SOURCE) { throw 'Source SHA mismatch' }
+          pnpm install --frozen-lockfile
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Package ArkFlow
+        shell: pwsh
+        run: |
+          $env:DSH_PACKAGING_CONFIG_DIR = (Resolve-Path apps/desktop/novaflow-release).Path
+          pnpm --filter @deepseek-ai/dsh-desktop exec tsx scripts/package-target.ts win-x64 --unsigned --build-version $env:NOVAFLOW_VERSION
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify fresh installation
+        shell: pwsh
+        run: |
+          $installer = (Resolve-Path "apps/desktop/.desktop-build/targets/win-x64/unsigned-artifacts/ArkFlow-$env:NOVAFLOW_VERSION-win-x64.exe").Path
+          $installDir = Join-Path $env:RUNNER_TEMP 'NovaFlowReleaseQA'
+          if (Test-Path $installDir) { throw 'Install directory already exists' }
+          $installation = Start-Process -FilePath $installer -ArgumentList '/S', "/D=$installDir" -Wait -PassThru
+          if ($installation.ExitCode -ne 0) { throw "Installer exited $($installation.ExitCode)" }
+          if (!(Test-Path (Join-Path $installDir 'NovaFlow.exe'))) { throw 'Installed executable missing' }
+          $node = Get-ChildItem (Join-Path $installDir 'resources/runtime') -Recurse -File -Filter node.exe | Select-Object -First 1
+          if (!$node) { throw 'Bundled Node.js missing' }
+          & $node.FullName -e 'if (process.platform !== "win32" || process.arch !== "x64") process.exit(1); console.log(process.version)'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $size = (Get-ChildItem $installDir -Recurse -File -Force | Measure-Object Length -Sum).Sum
+          Write-Output "NovaFlow installed file bytes: $size"
+      - name: Verify upgrade from the previous release
+        shell: pwsh
+        run: |
+          $current = (Resolve-Path "apps/desktop/.desktop-build/targets/win-x64/unsigned-artifacts/ArkFlow-$env:NOVAFLOW_VERSION-win-x64.exe").Path
+          $freshDir = Join-Path $env:RUNNER_TEMP 'NovaFlowReleaseQA'
+          $uninstaller = Get-ChildItem $freshDir -File -Filter 'Uninstall*.exe' | Select-Object -First 1
+          if (!$uninstaller) { throw 'Uninstaller missing' }
+          $removed = Start-Process -FilePath $uninstaller.FullName -ArgumentList '/S' -Wait -PassThru
+          if ($removed.ExitCode -ne 0) { throw "Uninstaller exited $($removed.ExitCode)" }
+          $old = Join-Path $env:RUNNER_TEMP 'previous-novaflow.exe'
+          $oldUrl = 'https://github.com/Azheyc/ArkFlow-dsh/releases/download/v0.2.2-rc.5.20261211.2/ArkFlow-0.2.2-rc.5.20261211.2-win-x64.exe'
+          curl.exe --fail --location --retry 3 --connect-timeout 20 --max-time 360 --output $old $oldUrl
+          if ($LASTEXITCODE -ne 0) { throw 'Previous release download failed' }
+          if ((Get-FileHash $old -Algorithm SHA256).Hash -ne 'eb193ba24d5efe17990864b6b8a5fe09216a5c860b36e916989d46d7fdb1a046') { throw 'Previous asset checksum mismatch' }
+          $path = Join-Path $env:RUNNER_TEMP 'NovaFlowUpgradeQA'
+          $before = Start-Process -FilePath $old -ArgumentList '/S', "/D=$path" -Wait -PassThru
+          $exe = Join-Path $path 'NovaFlow.exe'
+          if ($before.ExitCode -ne 0 -or !(Test-Path $exe)) { throw 'Previous release installation failed' }
+          $beforeHash = (Get-FileHash $exe).Hash
+          $profile = Join-Path $env:APPDATA 'NovaFlow'
+          New-Item -ItemType Directory -Path $profile -Force | Out-Null
+          $marker = Join-Path $profile 'arkflow-upgrade-fixture.txt'
+          Set-Content -Path $marker -Value 'retained data'
+          $after = Start-Process -FilePath $current -ArgumentList '/S', "/D=$path" -Wait -PassThru
+          if ($after.ExitCode -ne 0 -or !(Test-Path $exe) -or (Get-FileHash $exe).Hash -eq $beforeHash) { throw 'In-place upgrade did not replace the executable' }
+          if ((Get-Content $marker) -ne 'retained data') { throw 'User profile was not retained' }
+          if ((Get-Item $exe).VersionInfo.ProductName -ne 'ArkFlow') { throw 'Windows application metadata has the wrong brand' }
+          $installedNode = Get-ChildItem (Join-Path $path 'resources/runtime') -Recurse -File -Filter node.exe | Select-Object -First 1
+          if (!$installedNode) { throw 'Bundled Node.js missing after upgrade' }
+          & $installedNode.FullName -e 'if (process.platform !== "win32" || process.arch !== "x64") process.exit(1); console.log(process.version)'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Write-Output 'Previous installer checksum, in-place replacement, profile retention and bundled runtime verified'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arkflow-win-x64-rc5-20261212.1
+          compression-level: 0
+          if-no-files-found: error
+          path: |
+            apps/desktop/.desktop-build/targets/win-x64/unsigned-artifacts/ArkFlow-*.exe
+            apps/desktop/.desktop-build/targets/win-x64/unsigned-artifacts/ArkFlow-*.exe.blockmap
+
+  upload:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_VERSION: '0.2.2-rc.5.20261212.1'
+      RELEASE_SOURCE: '6e0feef8c7dc0409c259a89924cd1e8d22bc1ce0'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: 6e0feef8c7dc0409c259a89924cd1e8d22bc1ce0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v5
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          name: arkflow-win-x64-rc5-20261212.1
+          path: windows
+      - name: Generate metadata and upload verified assets to the matching draft
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$RELEASE_SOURCE"
+          draft=$(gh release view "v$RELEASE_VERSION" -R "$GITHUB_REPOSITORY" --json isDraft,targetCommitish,body)
+          test "$(jq -r '.isDraft' <<< "$draft")" = true
+          test "$(jq -r '.targetCommitish' <<< "$draft")" = "$RELEASE_SOURCE"
+          jq -r '.body' <<< "$draft" > notes.md
+          node apps/desktop/scripts/prepare-novaflow-release.mjs windows "$RELEASE_VERSION" notes.md
+          (cd windows && sha256sum -c SHA256SUMS)
+          while read -r sum name; do
+            actual=$(gh release view "v$RELEASE_VERSION" -R "$GITHUB_REPOSITORY" --json assets --jq ".assets[] | select(.name == \"$name\") | .digest")
+            if [ -z "$actual" ]; then
+              gh release upload "v$RELEASE_VERSION" -R "$GITHUB_REPOSITORY" "windows/$name"
+              actual=$(gh release view "v$RELEASE_VERSION" -R "$GITHUB_REPOSITORY" --json assets --jq ".assets[] | select(.name == \"$name\") | .digest")
+            fi
+            test "$actual" = "sha256:$sum"
+          done < windows/SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-release-metadata-20261212.1
+          path: |
+            windows/SHA256SUMS
+            windows/*.yml
