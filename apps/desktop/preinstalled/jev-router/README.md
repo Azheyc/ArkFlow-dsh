@@ -8,4 +8,4 @@ New accounts default to automatic model selection with high reasoning effort. A 
 
 The client sends its five model descriptions to JEV once per turn. The signed-in account supplies the JEV route and credential. The client uses local classification if the request times out or the answer is invalid. Once execution begins, eligible failover uses another authorized group for the same model.
 
-Sol handles straightforward execution, including calls to media generation tools. Astra handles complex implementations. Opus handles visual design, polished creative work, complex planning and evidence synthesis. Sonnet handles copy, structured writing and image or document understanding. Haiku handles short answers, summaries and translation. Media tools can use `requested_model` to select a specific authorized media model for one call.
+Sol handles straightforward execution, including calls to media generation tools. Astra handles complex implementations, planning, creative and text work. Haiku handles short answers, summaries, translation and format conversion. Media tools can use `requested_model` to select a specific authorized media model for one call.

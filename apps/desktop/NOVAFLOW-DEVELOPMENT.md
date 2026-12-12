@@ -16,7 +16,7 @@ The macOS bundle is `ArkFlow.app`. When upgrading from `NovaFlow.app`, quit and 
 | --- | --- |
 | Welcome, automatic authorization validation | src/novaflow-account-backend.ts, src/client/WelcomePage.tsx; [account integration](../novaflow-plugin/INTEGRATION.md) |
 | Account, balance, model synchronization | apps/novaflow-plugin; [integration](../novaflow-plugin/INTEGRATION.md) takes precedence over historical standalone-plugin instructions |
-| Automatic model routing | [Routing integration](preinstalled/jev-router/README.md) and `apps/novaflow-plugin/src/auto-router.js`. The account supplies the execution catalog and JEV connection. The client owns the routing rules. The composer shows the execution model during and after the turn. Model selection and execution are billed separately. |
+| Automatic model routing | [Routing integration](preinstalled/jev-router/README.md) and `apps/novaflow-plugin/src/auto-router.js`. The account supplies the execution catalog and JEV connection. The client owns the routing rules. Sol handles straightforward execution, Astra handles complex implementation, planning, creative and text work, and Haiku handles short answers and conversions. Execution uses one authorized model and group, and returns its error directly. The composer shows the execution model during and after the turn. Model selection and execution are billed separately. |
 | Model controls | `apps/novaflow-plugin/client.js` registers model refresh in the composer model picker and Settings → Models. The settings page shows the time since the last successful sync. The picker’s rankings button opens Model Rankings. |
 | Offline plugin seeding | preinstalled/package.json, scripts/prepare-novaflow-preinstalled.ts, src/novaflow-preinstalled.ts |
 | Plugin market account access | The account plugin uses the platform’s `identity_scope` to control market activation. Enterprise sign-in removes the market routes and client entry. Account changes re-evaluate access. |
@@ -104,7 +104,7 @@ Preinstalled packages inside ASAR require recursive read/write copying, not nati
 
 ## Releases and handoff
 
-The current release baseline is [v0.2.2-rc.5.20261211.2](https://github.com/Azheyc/ArkFlow-dsh/releases/tag/v0.2.2-rc.5.20261211.2) for macOS Apple Silicon and Windows x64. The release tag identifies the installer source.
+The current release baseline is [v0.2.2-rc.5.20261212.1](https://github.com/Azheyc/ArkFlow-dsh/releases/tag/v0.2.2-rc.5.20261212.1) for macOS Apple Silicon and Windows x64. The release tag identifies the installer source.
 
 Follow the [ArkFlow release manual](novaflow-release/README.md). Source is published to Azheyc/ArkFlow-dsh main; the local customization branch can retain its own name. The upstream origin is reference-only; the novaflow remote is the fork. Never reuse an already published version or overwrite its assets. Current unsigned releases do not claim a verified publisher. Both update channels currently receive the same release through gh-proxy.com.
 

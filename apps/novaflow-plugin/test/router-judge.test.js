@@ -11,8 +11,7 @@ const input = {task:'写宣传文案',context:'新品'}
 
 test('each desktop choice reaches its exact authorized execution route through the device judge', async () => {
   const routes = {
-    sol:'gpt-6.2-sol', astra:'gpt-6.2-astra', opus:'claude-opus-5-5', sonnet:'claude-sonnet-5-5',
-    haiku:'claude-haiku-5.5',
+    sol:'gpt-6.2-sol', astra:'gpt-6.3-astra', haiku:'claude-haiku-5.5',
   }
   const models = [...new Set(Object.values(routes))].map(id => ({id, provider:'test',ratio:1}))
   for (const [choice, model] of Object.entries(routes)) {
@@ -47,9 +46,9 @@ test('sends client routing rules with the existing device credential and catalog
     assert.deepEqual(request, {model:'actual-model',state:input})
     assert.equal(questions.route.type, 'choice')
     assert.match(questions.route.instructions, /本轮最终交付/)
-    return Response.json({answers:{route:{choice:'sonnet'}}})
+    return Response.json({answers:{route:{choice:'astra'}}})
   })
-  assert.equal(result,'structured')
+  assert.equal(result,'complex')
 })
 
 test('funding and access failures are fatal; upstream unavailability permits local classification', async () => {

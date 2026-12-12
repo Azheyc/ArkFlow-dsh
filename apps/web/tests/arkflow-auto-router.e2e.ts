@@ -15,9 +15,9 @@ const fixture = process.env.ARKFLOW_ROUTER_LOCAL_FIXTURE
 const packageId = '@zrxparley/dsh-jev-harness'
 const cases = [
   ['操作浏览器打开页面', 'gpt-6.2-sol'],
-  ['给我 CAD 重建方案', 'claude-opus-5-5'],
-  ['按方案改图，编辑 CAD', 'gpt-6.2-astra'],
-  ['撰写新品宣传文案', 'claude-sonnet-5-5'],
+  ['给我 CAD 重建方案', 'gpt-6.3-astra'],
+  ['按方案改图，编辑 CAD', 'gpt-6.3-astra'],
+  ['撰写新品宣传文案', 'gpt-6.3-astra'],
 ] as const
 
 it.skipIf(!fixture)('routes four desktop turns through a device-authenticated loopback platform', async () => {

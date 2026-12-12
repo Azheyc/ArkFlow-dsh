@@ -3,14 +3,14 @@ import test from 'node:test'
 import { createAutoRouter, effortFor, localCategory } from '../src/auto-router.js'
 
 const user = (text, id = 'user-1') => ({ id, role: 'user', source: { kind: 'user' }, content: [{ type: 'text', text }] })
-const sol = 'gpt-6.2-sol', astra = 'gpt-6.2-astra', opus = 'claude-opus-5-5', sonnet = 'claude-sonnet-5-5'
+const sol = 'gpt-6.2-sol', astra = 'gpt-6.3-astra', opus = 'claude-opus-5-5'
 const route = (id, provider = 'primary', ratio = 1) => ({ id, provider, ratio })
 const args = (text, turn = 1, sessionId = 'session-A') => ({ provider: 'jev', model: 'auto', sessionId, turn, messages: [user(text)] })
 const ok = { type: 'finish', reason: { kind: 'stop' } }
 const err = code => ({ type: 'finish', reason: { kind: 'error', failure: { code, message: 'detail', requestId: 'platform-request' } } })
 const text = { type: 'text-delta', index: 0, text: 'hello' }
 const collect = stream => Array.fromAsync(stream)
-function fixture({ models = [sol, astra, opus, sonnet].map(id => route(id)), classify = () => 'simple', reply = () => [text, ok] } = {}) {
+function fixture({ models = [sol, astra, opus].map(id => route(id)), classify = () => 'simple', reply = () => [text, ok] } = {}) {
   const state = { accountKey: 'first', models }, judgments = [], attempts = [], records = []
   const router = createAutoRouter({
     llm: { async prepareCall(config) { return { config, stream(options) { attempts.push(options); return reply(options) } } } },
@@ -39,6 +39,26 @@ test('local classification distinguishes the deliverable, not just the domain', 
   assert.equal(localCategory('继续', 'copy'), 'copy')
 })
 
+test('planning, complex, media editing, creative and evidence work all execute on GPT-6.3 Astra', async () => {
+  for (const category of ['plan', 'complex', 'editing', 'creative', 'evidence', 'copy', 'structured']) {
+    const f = fixture({ classify: () => category })
+    await collect(f.router.stream(args(category)))
+    assert.equal(f.attempts.at(-1).model, astra, category)
+    assert.equal(f.records.at(-1).category, category)
+  }
+})
+
+test('GPT-6.3 Astra errors return directly without switching model or group', async () => {
+  const announced = []
+  const f = fixture({ models: [route(astra, 'a', 2), route(astra, 'b', 1), route(opus, 'c', 1)],
+    classify: () => 'copy', reply: () => [err('ARKFLOW_MODEL_UNAVAILABLE')] })
+  const request = { ...args('写一条宣传文案'), onExecutionModel: model => announced.push(model) }
+  assert.deepEqual(await collect(f.router.stream(request)), [err('ARKFLOW_MODEL_UNAVAILABLE')])
+  assert.deepEqual(f.attempts.map(row => [row.provider, row.model]), [['a', astra]])
+  assert.deepEqual(announced, [astra])
+  assert.deepEqual(f.records.map(row => [row.model, row.success]), [[astra, false]])
+})
+
 test('each user turn classifies once; tools and parallel sessions keep their own route', async () => {
   const f = fixture({ classify: ({ task }) => ({ '写稿': 'copy', '规划': 'plan', '执行': 'complex' })[task] })
   const first = args('规划')
@@ -47,33 +67,32 @@ test('each user turn classifies once; tools and parallel sessions keep their own
   await collect(f.router.stream({ ...first, messages: [user('tool snapshot', 'later')] }))
   await collect(f.router.stream(args('执行', 2)))
   assert.equal(f.judgments.length, 3)
-  assert.deepEqual(f.attempts.filter(row => row.sessionId === 'session-A').map(row => row.model), [opus, opus, opus, astra])
-  assert.equal(f.attempts.find(row => row.sessionId === 'session-B').model, sonnet)
+  assert.deepEqual(f.attempts.filter(row => row.sessionId === 'session-A').map(row => row.model), [astra, astra, astra, astra])
+  assert.equal(f.attempts.find(row => row.sessionId === 'session-B').model, astra)
   await collect(f.router.stream({ ...args('title'), purpose: 'session-title' }))
   assert.equal(f.judgments.length, 3)
   assert.equal(f.router.providerRetryPolicy().maxRetries, 0)
 })
 
-test('prefers highest multiplier; a retryable failure before content switches groups but not models', async () => {
-  const f = fixture({ models: [route(sonnet, 'unknown', undefined), route(sonnet, 'cheaper', 0.6), route(sonnet, 'expensive', 2), route(opus, 'other', 9)],
-    classify: () => 'structured', reply: q => q.provider === 'expensive' ? [{ type: 'block-start', index: 0, blockType: 'text' }, { ...text, text: '' }, { type: 'usage', usage: {} }, err('RATE_LIMIT')] : [text, ok] })
+test('prefers the highest multiplier group and returns its error without retrying', async () => {
+  const f = fixture({ models: [route(astra, 'unknown', undefined), route(astra, 'cheaper', 0.6), route(astra, 'expensive', 2)],
+    classify: () => 'structured', reply: () => [err('RATE_LIMIT')] })
   delete f.state.models[0].ratio
   const request = args('写稿')
-  assert.deepEqual(await collect(f.router.stream(request)), [text, ok])
-  await collect(f.router.stream(request))
-  assert.deepEqual(f.records.map(row => [row.provider, row.success]), [['expensive', false], ['cheaper', true], ['cheaper', true]])
+  assert.deepEqual(await collect(f.router.stream(request)), [err('RATE_LIMIT')])
+  assert.deepEqual(f.records.map(row => [row.provider, row.success]), [['expensive', false]])
   assert.equal(f.judgments.length, 1)
-  f.state.models = [route(opus)]
+  f.state.models = [route(sol)]
   await assert.rejects(collect(f.router.stream(request)), { code: 'ARKFLOW_ACCESS_FORBIDDEN' })
-  f.state.models = [route(sonnet, 'available')]
+  f.state.models = [route(astra, 'available')]
   await collect(f.router.stream(args('另一篇', 2)))
-  assert.equal(f.attempts.at(-1).model, sonnet)
+  assert.equal(f.attempts.at(-1).model, astra)
 })
 
-test('all Sonnet groups can fail without sending the task to another model', async () => {
-  const f = fixture({ models: [route(sonnet, 'a', 1), route(sonnet, 'b', 2), route(opus)], classify: () => 'structured', reply: () => [err('ARKFLOW_MODEL_UNAVAILABLE')] })
+test('another Astra group is not tried when the selected group fails', async () => {
+  const f = fixture({ models: [route(astra, 'a', 1), route(astra, 'b', 2), route(sol)], classify: () => 'structured', reply: () => [err('ARKFLOW_MODEL_UNAVAILABLE')] })
   assert.deepEqual(await collect(f.router.stream(args('脚本'))), [err('ARKFLOW_MODEL_UNAVAILABLE')])
-  assert.deepEqual(f.attempts.map(row => row.provider), ['b', 'a'])
+  assert.deepEqual(f.attempts.map(row => row.provider), ['b'])
 })
 
 test('terminal account and caller errors stop immediately; partial content or tools prevent replay', async () => {
@@ -107,7 +126,7 @@ test('judge degradation uses local fallback and short context; no injected tool 
   const received = await collect(f.router.stream(original))
   assert.deepEqual(received, [text, ok])
   assert.equal(f.records[0].source, 'local')
-  assert.equal(f.records[0].model, sonnet)
+  assert.equal(f.records[0].model, astra)
   assert.match(f.judgments[0].task, /短视频脚本/)
   assert.doesNotMatch(JSON.stringify(f.judgments), /test-token|private/)
   assert.deepEqual(f.attempts[0].messages, original.messages)
@@ -157,8 +176,7 @@ test('shipped LLM runtime discovers auto and preserves actual tool calls, contro
     }
     async *stream(options) {
       invoked.push(options)
-      if (options.provider === 'primary') yield err('RATE_LIMIT')
-      else { yield toolCall; yield { type: 'finish', reason: { kind: 'tool-calls' } } }
+      yield toolCall; yield { type: 'finish', reason: { kind: 'tool-calls' } }
     }
   }
   ctx.llm.registerAdapter(['primary', 'backup'], new Execution())
@@ -179,7 +197,7 @@ test('shipped LLM runtime discovers auto and preserves actual tool calls, contro
   assert.deepEqual(output, [toolCall, { type: 'finish', reason: { kind: 'tool-calls' } }])
   assert.equal(classified.length, 1)
   assert.deepEqual(invoked.map(o => [o.provider, o.model, o.maxTokens, o.temperature, o.stop, o.tools, o.reasoningEffort]), [
-    ['primary', astra, 128, 0, ['XY'], tools, 'high'], ['backup', astra, 128, 0, ['XY'], tools, 'low'],
+    ['primary', astra, 128, 0, ['XY'], tools, 'high'],
   ])
 })
 
@@ -220,9 +238,9 @@ test('installed JEV bundle registers with a late account service and exposes rou
   assert.equal((await ctx.llm.listModels('jev'))[0].id, 'auto')
   assert.deepEqual(endpoint.methods, ['GET'])
   const read = () => endpoint.fetch(new Request(`http://localhost${endpoint.path}`))
-  record({ accountKey: 'first', source: 'jev', category: 'copy', provider: 'low', groupName: '文本稳定组', ratio: 1, model: sonnet, success: true, task: 'private', accessToken: 'private' })
+  record({ accountKey: 'first', source: 'jev', category: 'copy', provider: 'low', groupName: '文本稳定组', ratio: 1, model: astra, success: true, task: 'private', accessToken: 'private' })
   const [row] = await (await read()).json()
-  assert.deepEqual(row, { id: 1, time: row.time, source: 'jev', category: 'copy', group: '文本稳定组', ratio: 1, model: sonnet, success: true })
+  assert.deepEqual(row, { id: 1, time: row.time, source: 'jev', category: 'copy', group: '文本稳定组', ratio: 1, model: astra, success: true })
   allowed = false
   assert.equal((await read()).status, 403)
   allowed = true
@@ -235,13 +253,13 @@ test('installed JEV bundle registers with a late account service and exposes rou
 test('provider cache affinity is stable within a route and isolated across models and groups', async () => {
   const f = fixture({ models: [route(sol,'a',2),route(sol,'b',1),route(astra,'b',1)],
     classify: ({ task }) => task === 'cad' ? 'complex' : 'simple',
-    reply: options => options.provider === 'a' ? [err('RATE_LIMIT')] : [text, ok],
+    reply: () => [text, ok],
   })
   await collect(f.router.stream(args('browser',1)))
   await collect(f.router.stream(args('browser',1)))
   await collect(f.router.stream(args('cad',2)))
-  const [a,b,reuse,c] = f.attempts.map(call => call.providerSessionId)
+  const [a,reuse,c] = f.attempts.map(call => call.providerSessionId)
   assert.ok(f.attempts.every(call => call.sessionId === 'session-A'))
-  assert.equal(b,reuse)
-  assert.equal(new Set([a,b,c]).size,3)
+  assert.equal(a,reuse)
+  assert.equal(new Set([a,c]).size,2)
 })

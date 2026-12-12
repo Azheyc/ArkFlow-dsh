@@ -16,7 +16,7 @@ macOS 应用包为 `ArkFlow.app`。从 `NovaFlow.app` 升级时，先退出并�
 | --- | --- |
 | 开屏、自动校验授权 | src/novaflow-account-backend.ts、src/client/WelcomePage.tsx；[账户整合](../novaflow-plugin/INTEGRATION.zh.md) |
 | 账户、余额、模型同步 | apps/novaflow-plugin；[整合说明](../novaflow-plugin/INTEGRATION.zh.md)优先于历史独立插件说明 |
-| 自动模型路由 | [路由接入说明](preinstalled/jev-router/README.zh.md)与 `apps/novaflow-plugin/src/auto-router.js`。账户提供执行模型目录和 JEV 连接，客户端维护路由规则。会话在运行中和结束后显示执行模型。模型选择与任务执行分别计费。 |
+| 自动模型路由 | [路由接入说明](preinstalled/jev-router/README.zh.md)与 `apps/novaflow-plugin/src/auto-router.js`。账户提供执行模型目录和 JEV 连接，客户端维护路由规则。Sol 处理简单执行，Astra 承担复杂实现、方案、创作和文本工作，Haiku 处理简答与转换。执行只使用一个授权模型和分组，调用失败直接返回错误。会话在运行中和结束后显示执行模型。模型选择与任务执行分别计费。 |
 | 模型控件 | `apps/novaflow-plugin/client.js` 在会话模型选择器及「设置 → 模型」注册刷新入口。设置页显示距上次成功同步的时间。模型选择页提供排行榜入口。 |
 | 离线预装 | preinstalled/package.json、scripts/prepare-novaflow-preinstalled.ts、src/novaflow-preinstalled.ts |
 | 插件市场账户权限 | 账户插件根据平台的 `identity_scope` 控制市场加载。登录企业账号后，Host 撤下市场接口和客户端入口。权限随身份切换重新计算。 |
@@ -104,7 +104,7 @@ ASAR 中的预装包必须递归读取并写出，不能使用原生 cpSync。�
 
 ## 发布与交接
 
-当前发布基线为 [v0.2.2-rc.5.20261211.2](https://github.com/Azheyc/ArkFlow-dsh/releases/tag/v0.2.2-rc.5.20261211.2)，提供 macOS Apple Silicon 与 Windows x64 安装包。开发分支中的后续提交以发行标签为安装包源码边界。
+当前发布基线为 [v0.2.2-rc.5.20261212.1](https://github.com/Azheyc/ArkFlow-dsh/releases/tag/v0.2.2-rc.5.20261212.1)，提供 macOS Apple Silicon 与 Windows x64 安装包。开发分支中的后续提交以发行标签为安装包源码边界。
 
 遵循 [ArkFlow 发布手册](novaflow-release/README.zh.md)。源码发布到 Azheyc/ArkFlow-dsh 的 main，本地定制分支可保留独立名称。上游 origin 仅供参考，novaflow remote 指向个人仓库。不得复用已发布版本或覆盖资产。当前未签名发行不声称具备已验证发布者身份，两个更新频道目前通过 gh-proxy.com 接收同一版本。
 

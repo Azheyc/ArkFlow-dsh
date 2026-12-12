@@ -5,19 +5,17 @@ import { AUTO_DEFAULT_EFFORT, MODEL_CAPACITY } from './model-policy.js'
 // receives the complete request. Only the short classification input is redacted.
 const modelsByCategory = {
   simple: ['gpt-6.2-sol'],
-  complex: ['gpt-6.2-astra'],
-  plan: ['claude-opus-5-5'],
-  media: ['gpt-6.2-sol'], editing: ['gpt-6.2-astra'], creative: ['claude-opus-5-5'],
-  brief: ['claude-haiku-5-5', 'claude-haiku-5.5'], structured: ['claude-sonnet-5-5'], evidence: ['claude-opus-5-5'],
-  copy: ['claude-sonnet-5-5'],
+  complex: ['gpt-6.3-astra'],
+  plan: ['gpt-6.3-astra'],
+  media: ['gpt-6.2-sol'], editing: ['gpt-6.3-astra'], creative: ['gpt-6.3-astra'],
+  brief: ['claude-haiku-5-5', 'claude-haiku-5.5'], structured: ['gpt-6.3-astra'], evidence: ['gpt-6.3-astra'],
+  copy: ['gpt-6.3-astra'],
 }
-const serviceFailures = new Set(['ARKFLOW_MODEL_UNAVAILABLE', 'RATE_LIMIT', 'SERVER', 'HTTP_502', 'HTTP_503', 'HTTP_504'])
 const retryPolicy = Object.freeze({ mode: 'normal', maxRetries: 0, retryableCodes: Object.freeze(['RATE_LIMIT', 'SERVER']), initialDelayMs: 500, maxDelayMs: 10000, jitterRatio: 0 })
 const accountFailures = new Set(['ACCOUNT_BALANCE_INSUFFICIENT', 'ACCOUNT_QUOTA', 'QUOTA', 'ACCOUNT_SIGN_IN_REQUIRED', 'ARKFLOW_AUTHORIZATION_INVALID', 'ARKFLOW_ACCESS_FORBIDDEN', 'AUTH'])
 const autoDescription = [
-  'Sol 处理明确、简单的执行，也负责调用图片和视频生成。Astra 负责要求高、约束多的复杂实现。',
-  'Opus 负责 PPT、网页等追求美观的设计、创意终稿、复杂方案和多来源证据综合。',
-  'Sonnet 负责中文文案、结构化写作和图文理解，Haiku 处理简答、摘要和翻译。',
+  'Sol 处理明确、简单的执行，也负责调用图片和视频生成。Astra 负责复杂实现、方案规划与文本创作。',
+  'Haiku 处理简答、摘要、翻译和格式转换。',
   '所示倍率为执行分组倍率。路由判定另计费，额度消耗可能较高。',
 ].join('\n')
 const autoEfforts = Object.freeze(['low', 'medium', 'high', 'xhigh'].map(id => Object.freeze({ id, name: id.charAt(0).toUpperCase() + id.slice(1) })))
@@ -200,20 +198,20 @@ export function createAutoRouter({ llm, routingState, classify, onRoute }) {
     const state = requireState(routingState())
     const accountKey = state.accountKey
     const selection = await turnDecision(options, state, accountKey)
-    const rows = candidates(requireState(routingState(), accountKey), selection.model)
-    if (!rows.length) throw routeError('ARKFLOW_ACCESS_FORBIDDEN', `当前账户已无权使用 ${selection.model}。`)
-    const preferred = rows.findIndex(row => row.provider === selection.preferred)
-    if (preferred > 0) rows.unshift(...rows.splice(preferred, 1))
+    const current = requireState(routingState(), accountKey)
+    const model = modelsByCategory[selection.category].find(id => candidates(current, id).length)
+    if (!model) throw routeError('ARKFLOW_ACCESS_FORBIDDEN', `当前账户没有可用于此任务的模型（${modelsByCategory[selection.category].join('、')}）。`)
+    const rows = candidates(current, model)
     const messages = restoreReplay(options.messages)
     const { temperature, maxTokens, stop, reasoningEffort, onExecutionModel, ...streamOptions } = options
     options.signal?.throwIfAborted()
-    if (!options.purpose) onExecutionModel?.(selection.model)
     const controls = Object.fromEntries(Object.entries({ temperature, maxTokens, stop }).filter(([, value]) => value !== undefined))
     const withEffort = (base, info) => {
       const effort = effortFor(reasoningEffort, info.reasoning)
       return effort === undefined ? base : { ...base, reasoningEffort: effort }
     }
-    for (const [index, row] of rows.entries()) {
+    if (!options.purpose) onExecutionModel?.(model)
+    for (const row of rows.slice(0, 1)) {
       options.signal?.throwIfAborted()
       requireState(routingState(), accountKey)
       const record = (success, code) => onRoute?.({ accountKey, sessionId: options.sessionId, turn: options.turn, category: selection.category, source: selection.source,
@@ -243,15 +241,12 @@ export function createAutoRouter({ llm, routingState, classify, onRoute }) {
         if (!terminal) throw routeError('STREAM_CLOSED', '模型响应在返回完成状态前中断。')
       } catch (error) {
         record(false, error?.code)
-        if (options.signal?.aborted || delivered || index === rows.length - 1 || !serviceFailures.has(error?.code)) throw error
-        continue
+        throw error
       }
       const kind = terminal.reason.kind
       const code = terminal.reason.failure?.code
       const ok = kind !== 'error' && kind !== 'aborted'
       record(ok, code)
-      if (kind === 'error' && !delivered && serviceFailures.has(code) && index + 1 < rows.length) continue
-      if (ok) selection.preferred = row.provider
       yield* pending
       yield wrapReplay(terminal, row)
       return
